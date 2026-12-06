@@ -84,17 +84,19 @@ export class Graph {
 
     // slate: nodes/Core/Graph/Graph/constructAdjacencyList
     // intent: Rebuild deduplicated, self-loop-free undirected adjacency lists from this.edges.
-    // contract: Reset every node.neighbours = [] in this.nodes.values(). Loop this.edges: for each edge, if this.nodes.get(edge.start) exists push edge.end, and if this.nodes.get(edge.end) exists push edge.start. Then await Promise.resolve(). Then for each key of this.nodes.keys(), deduplicate via new_neigh = [...new Set(neighs)], remove self-loop if new_neigh.indexOf(key) > -1 via splice(selfIndex, 1), and assign back to node.neighbours. Keep minimal branches for 100% coverage.
+    // contract: Reset every node.neighbours = [] in this.nodes.values(). Loop this.edges: for each edge, if this.nodes.get(edge.start) exists push edge.end, and if this.nodes.get(edge.end) exists push edge.start. Then await Promise.resolve(). Then for each key of this.nodes.keys(), deduplicate via new_neigh = [...new Set(neighs)], remove self-loop if new_neigh.indexOf(key) > -1 via splice(selfIndex, 1), and assign back to node.neighbours. Keep minimal branches for 100% coverage. NOTE FOR TESTS: Graph, _Node, and Edge are ALREADY in scope — NEVER declare local class Graph, class _Node, or class Edge inside test(); instantiate the real Graph, _Node, and Edge directly and await g.constructAdjacencyList().
     async constructAdjacencyList(): Promise<void> {
         for (const node of this.nodes.values()) {
             node.neighbours = [];
         }
 
         for (const edge of this.edges.values()) {
-            const startNode = this.nodes.get(edge.start);
-            const endNode = this.nodes.get(edge.end);
-            if (startNode) startNode.neighbours.push(edge.end);
-            if (endNode) endNode.neighbours.push(edge.start);
+            if (this.nodes.has(edge.start)) {
+                this.nodes.get(edge.start)!.neighbours.push(edge.end);
+            }
+            if (this.nodes.has(edge.end)) {
+                this.nodes.get(edge.end)!.neighbours.push(edge.start);
+            }
         }
 
         await Promise.resolve();
@@ -103,7 +105,9 @@ export class Graph {
             const node = this.nodes.get(key)!;
             const new_neigh = [...new Set(node.neighbours)];
             const selfIndex = new_neigh.indexOf(key);
-            if (selfIndex > -1) new_neigh.splice(selfIndex, 1);
+            if (selfIndex > -1) {
+                new_neigh.splice(selfIndex, 1);
+            }
             node.neighbours = new_neigh;
         }
     }
@@ -216,7 +220,7 @@ export class Graph {
 
     // slate: nodes/Core/Graph/Graph/remove_edge
     // intent: Remove an edge by ID and update endpoint adjacency lists only if no parallel edge remains.
-    // contract: const edge = this.edges.get(edgeId); if (!edge) return false; const { start, end } = edge; this.edges.delete(edgeId); const stillConnected = [...this.edges.values()].some(other => (other.start === start && other.end === end) || (other.start === end && other.end === start)); if (!stillConnected) { const startNode = this.nodes.get(start); const endNode = this.nodes.get(end); if (startNode) startNode.neighbours = startNode.neighbours.filter(id => id !== end); if (endNode) endNode.neighbours = endNode.neighbours.filter(id => id !== start); } return true;.
+    // contract: const edge = this.edges.get(edgeId); if (!edge) return false; const { start, end } = edge; this.edges.delete(edgeId); const stillConnected = [...this.edges.values()].some(other => (other.start === start && other.end === end) || (other.start === end && other.end === start)); if (!stillConnected) { const startNode = this.nodes.get(start); const endNode = this.nodes.get(end); if (startNode) startNode.neighbours = startNode.neighbours.filter(id => id !== end); if (endNode) endNode.neighbours = endNode.neighbours.filter(id => id !== start); } return true;. NOTE FOR TESTS: Graph, _Node, and Edge are ALREADY in scope — NEVER declare local class _Node or class Edge inside test(); instantiate the real Graph and _Node directly.
     remove_edge(edgeId: number): boolean {
         const edge = this.edges.get(edgeId);
         if (!edge) return false;

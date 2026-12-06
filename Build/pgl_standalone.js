@@ -54,14 +54,12 @@ class rn {
   }
   // slate: nodes/Core/Graph/Graph/constructAdjacencyList
   // intent: Rebuild deduplicated, self-loop-free undirected adjacency lists from this.edges.
-  // contract: Reset every node.neighbours = [] in this.nodes.values(). Loop this.edges: for each edge, if this.nodes.get(edge.start) exists push edge.end, and if this.nodes.get(edge.end) exists push edge.start. Then await Promise.resolve(). Then for each key of this.nodes.keys(), deduplicate via new_neigh = [...new Set(neighs)], remove self-loop if new_neigh.indexOf(key) > -1 via splice(selfIndex, 1), and assign back to node.neighbours. Keep minimal branches for 100% coverage.
+  // contract: Reset every node.neighbours = [] in this.nodes.values(). Loop this.edges: for each edge, if this.nodes.get(edge.start) exists push edge.end, and if this.nodes.get(edge.end) exists push edge.start. Then await Promise.resolve(). Then for each key of this.nodes.keys(), deduplicate via new_neigh = [...new Set(neighs)], remove self-loop if new_neigh.indexOf(key) > -1 via splice(selfIndex, 1), and assign back to node.neighbours. Keep minimal branches for 100% coverage. NOTE FOR TESTS: Graph, _Node, and Edge are ALREADY in scope — NEVER declare local class Graph, class _Node, or class Edge inside test(); instantiate the real Graph, _Node, and Edge directly and await g.constructAdjacencyList().
   async constructAdjacencyList() {
     for (const e of this.nodes.values())
       e.neighbours = [];
-    for (const e of this.edges.values()) {
-      const n = this.nodes.get(e.start), i = this.nodes.get(e.end);
-      n && n.neighbours.push(e.end), i && i.neighbours.push(e.start);
-    }
+    for (const e of this.edges.values())
+      this.nodes.has(e.start) && this.nodes.get(e.start).neighbours.push(e.end), this.nodes.has(e.end) && this.nodes.get(e.end).neighbours.push(e.start);
     await Promise.resolve();
     for (const e of this.nodes.keys()) {
       const n = this.nodes.get(e), i = [...new Set(n.neighbours)], r = i.indexOf(e);
@@ -149,7 +147,7 @@ class rn {
   }
   // slate: nodes/Core/Graph/Graph/remove_edge
   // intent: Remove an edge by ID and update endpoint adjacency lists only if no parallel edge remains.
-  // contract: const edge = this.edges.get(edgeId); if (!edge) return false; const { start, end } = edge; this.edges.delete(edgeId); const stillConnected = [...this.edges.values()].some(other => (other.start === start && other.end === end) || (other.start === end && other.end === start)); if (!stillConnected) { const startNode = this.nodes.get(start); const endNode = this.nodes.get(end); if (startNode) startNode.neighbours = startNode.neighbours.filter(id => id !== end); if (endNode) endNode.neighbours = endNode.neighbours.filter(id => id !== start); } return true;.
+  // contract: const edge = this.edges.get(edgeId); if (!edge) return false; const { start, end } = edge; this.edges.delete(edgeId); const stillConnected = [...this.edges.values()].some(other => (other.start === start && other.end === end) || (other.start === end && other.end === start)); if (!stillConnected) { const startNode = this.nodes.get(start); const endNode = this.nodes.get(end); if (startNode) startNode.neighbours = startNode.neighbours.filter(id => id !== end); if (endNode) endNode.neighbours = endNode.neighbours.filter(id => id !== start); } return true;. NOTE FOR TESTS: Graph, _Node, and Edge are ALREADY in scope — NEVER declare local class _Node or class Edge inside test(); instantiate the real Graph and _Node directly.
   remove_edge(e) {
     const n = this.edges.get(e);
     if (!n) return !1;
@@ -666,11 +664,12 @@ async function kh(t, e, n, i) {
     for (const _ of r.keys()) s.has(_) || s.set(_, a);
   }
   const c = /* @__PURE__ */ new Map();
-  for (const [_, p] of s) {
-    const m = c.get(p) || [];
-    m.push(_), c.set(p, m);
+  for (let _ = 0; _ <= a; _++) c.set(_, []);
+  for (const _ of r.keys()) {
+    const p = s.get(_);
+    c.get(p).push(_);
   }
-  const l = /* @__PURE__ */ new Map(), h = i.x, f = i.y, d = i.z;
+  const l = /* @__PURE__ */ new Map(), { x: h, y: f, z: d } = i;
   for (const _ of r.keys()) {
     const p = s.get(_), m = p * n, T = c.get(p), E = 2 * Math.PI * (T.indexOf(_) / T.length);
     l.set(_, new gt(Math.sin(E) * m + h, -m + f, Math.cos(E) * m + d));
@@ -16432,10 +16431,10 @@ class r_ {
   }
   // slate: nodes/Drawing/GraphDrawer/GraphDrawer3d/init
   // intent: Initialize PerspectiveCamera, Scene, WebGLRenderer, lights, OrbitControls, and log init duration.
-  // contract: Exact steps: const t1 = performance.now(); this.camera = new THREE.PerspectiveCamera(); this.scene = new THREE.Scene(); this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true }); this.renderer.setSize(this.width, this.height); this.renderer.setClearColor(0xff00ff, 0); this.camera.aspect = this.width / this.height; this.camera.updateProjectionMatrix(); this.scene.add(new THREE.AmbientLight(0xffffff)); const DirectionalLight = new THREE.DirectionalLight(0xffffff, 1); DirectionalLight.position.set(0, 10, 0); this.scene.add(DirectionalLight); this.controls = new OrbitControls(this.camera, this.renderer.domElement); this.camera.position.set(0, 100, 100); this.controls.autoRotate = true; this.controls.maxPolarAngle = Math.PI * 0.5; this.controls.maxDistance = 10000; this.controls.minDistance = 10; this.controls.update(); const t2 = performance.now(); console.log("initialization has finished"); console.log(`Time to initialize ${t2 - t1} milliseconds`);. NOTE FOR TESTS: In `check`, ALWAYS pass `canvas: {} as HTMLCanvasElement` (NEVER call `document.createElement` because Node verification has no `document`), only assert properties defined on `this` (`d.camera.aspect`, `d.controls.autoRotate`, `d.scene.children.length === 2`), do NOT use jest/vi.
+  // contract: Exact steps: const t1 = performance.now(); MUST call this.camera = new THREE.PerspectiveCamera(); with ZERO arguments (preserving Three.js defaults fov=50, near=0.1, far=2000; do NOT pass 75 or 1000). this.scene = new THREE.Scene(); this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true }); this.renderer.setSize(this.width, this.height); this.renderer.setClearColor(0xff00ff, 0); this.camera.aspect = this.width / this.height; this.camera.updateProjectionMatrix(); this.scene.add(new THREE.AmbientLight(0xffffff)); const DirectionalLight = new THREE.DirectionalLight(0xffffff, 1); DirectionalLight.position.set(0, 10, 0); this.scene.add(DirectionalLight); this.controls = new OrbitControls(this.camera, this.renderer.domElement); this.camera.position.set(0, 100, 100); this.controls.autoRotate = true; this.controls.maxPolarAngle = Math.PI * 0.5; this.controls.maxDistance = 10000; this.controls.minDistance = 10; this.controls.update(); const t2 = performance.now(); console.log("initialization has finished"); console.log(`Time to initialize ${t2 - t1} milliseconds`);. NOTE FOR TESTS: await d.init(); assert d.camera.fov === 50, d.camera.far === 2000, d.camera.aspect === 1.5, d.controls.autoRotate === true, d.scene.children.length === 2; pass canvas: {} as HTMLCanvasElement; NEVER call document.createElement or jest/vi.
   async init() {
     const e = performance.now();
-    this.camera = new Bt(75, this.width / this.height, 0.1, 1e3), this.scene = new og(), this.renderer = new ag({ canvas: this.canvas, antialias: !0 }), this.renderer.setSize(this.width, this.height), this.renderer.setClearColor(16711935, 0), this.camera.aspect = this.width / this.height, this.camera.updateProjectionMatrix(), this.scene.add(new vg(16777215));
+    this.camera = new Bt(), this.scene = new og(), this.renderer = new ag({ canvas: this.canvas, antialias: !0 }), this.renderer.setSize(this.width, this.height), this.renderer.setClearColor(16711935, 0), this.camera.aspect = this.width / this.height, this.camera.updateProjectionMatrix(), this.scene.add(new vg(16777215));
     const n = new _g(16777215, 1);
     n.position.set(0, 10, 0), this.scene.add(n), this.controls = new Vg(this.camera, this.renderer.domElement), this.camera.position.set(0, 100, 100), this.controls.autoRotate = !0, this.controls.maxPolarAngle = Math.PI * 0.5, this.controls.maxDistance = 1e4, this.controls.minDistance = 10, this.controls.update();
     const i = performance.now();

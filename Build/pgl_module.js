@@ -57,14 +57,12 @@ class N {
   }
   // slate: nodes/Core/Graph/Graph/constructAdjacencyList
   // intent: Rebuild deduplicated, self-loop-free undirected adjacency lists from this.edges.
-  // contract: Reset every node.neighbours = [] in this.nodes.values(). Loop this.edges: for each edge, if this.nodes.get(edge.start) exists push edge.end, and if this.nodes.get(edge.end) exists push edge.start. Then await Promise.resolve(). Then for each key of this.nodes.keys(), deduplicate via new_neigh = [...new Set(neighs)], remove self-loop if new_neigh.indexOf(key) > -1 via splice(selfIndex, 1), and assign back to node.neighbours. Keep minimal branches for 100% coverage.
+  // contract: Reset every node.neighbours = [] in this.nodes.values(). Loop this.edges: for each edge, if this.nodes.get(edge.start) exists push edge.end, and if this.nodes.get(edge.end) exists push edge.start. Then await Promise.resolve(). Then for each key of this.nodes.keys(), deduplicate via new_neigh = [...new Set(neighs)], remove self-loop if new_neigh.indexOf(key) > -1 via splice(selfIndex, 1), and assign back to node.neighbours. Keep minimal branches for 100% coverage. NOTE FOR TESTS: Graph, _Node, and Edge are ALREADY in scope — NEVER declare local class Graph, class _Node, or class Edge inside test(); instantiate the real Graph, _Node, and Edge directly and await g.constructAdjacencyList().
   async constructAdjacencyList() {
     for (const t of this.nodes.values())
       t.neighbours = [];
-    for (const t of this.edges.values()) {
-      const e = this.nodes.get(t.start), o = this.nodes.get(t.end);
-      e && e.neighbours.push(t.end), o && o.neighbours.push(t.start);
-    }
+    for (const t of this.edges.values())
+      this.nodes.has(t.start) && this.nodes.get(t.start).neighbours.push(t.end), this.nodes.has(t.end) && this.nodes.get(t.end).neighbours.push(t.start);
     await Promise.resolve();
     for (const t of this.nodes.keys()) {
       const e = this.nodes.get(t), o = [...new Set(e.neighbours)], s = o.indexOf(t);
@@ -152,7 +150,7 @@ class N {
   }
   // slate: nodes/Core/Graph/Graph/remove_edge
   // intent: Remove an edge by ID and update endpoint adjacency lists only if no parallel edge remains.
-  // contract: const edge = this.edges.get(edgeId); if (!edge) return false; const { start, end } = edge; this.edges.delete(edgeId); const stillConnected = [...this.edges.values()].some(other => (other.start === start && other.end === end) || (other.start === end && other.end === start)); if (!stillConnected) { const startNode = this.nodes.get(start); const endNode = this.nodes.get(end); if (startNode) startNode.neighbours = startNode.neighbours.filter(id => id !== end); if (endNode) endNode.neighbours = endNode.neighbours.filter(id => id !== start); } return true;.
+  // contract: const edge = this.edges.get(edgeId); if (!edge) return false; const { start, end } = edge; this.edges.delete(edgeId); const stillConnected = [...this.edges.values()].some(other => (other.start === start && other.end === end) || (other.start === end && other.end === start)); if (!stillConnected) { const startNode = this.nodes.get(start); const endNode = this.nodes.get(end); if (startNode) startNode.neighbours = startNode.neighbours.filter(id => id !== end); if (endNode) endNode.neighbours = endNode.neighbours.filter(id => id !== start); } return true;. NOTE FOR TESTS: Graph, _Node, and Edge are ALREADY in scope — NEVER declare local class _Node or class Edge inside test(); instantiate the real Graph and _Node directly.
   remove_edge(t) {
     const e = this.edges.get(t);
     if (!e) return !1;
@@ -663,24 +661,25 @@ function Yt(n, t) {
 async function Vt(n, t, e, o) {
   const s = n.get_adjacency(), i = await H(n, t);
   let r = 0;
-  for (const m of i.values()) m > r && (r = m);
-  if ([...s.keys()].some((m) => !i.has(m))) {
+  for (const p of i.values()) p > r && (r = p);
+  if ([...s.keys()].some((p) => !i.has(p))) {
     r += 1;
-    for (const m of s.keys()) i.has(m) || i.set(m, r);
+    for (const p of s.keys()) i.has(p) || i.set(p, r);
   }
   const c = /* @__PURE__ */ new Map();
-  for (const [m, y] of i) {
-    const _ = c.get(y) || [];
-    _.push(m), c.set(y, _);
+  for (let p = 0; p <= r; p++) c.set(p, []);
+  for (const p of s.keys()) {
+    const y = i.get(p);
+    c.get(y).push(p);
   }
-  const l = /* @__PURE__ */ new Map(), d = o.x, h = o.y, u = o.z;
-  for (const m of s.keys()) {
-    const y = i.get(m), _ = y * e, S = c.get(y), D = 2 * Math.PI * (S.indexOf(m) / S.length);
-    l.set(m, new E(Math.sin(D) * _ + d, -_ + h, Math.cos(D) * _ + u));
+  const l = /* @__PURE__ */ new Map(), { x: d, y: h, z: u } = o;
+  for (const p of s.keys()) {
+    const y = i.get(p), _ = y * e, S = c.get(y), D = 2 * Math.PI * (S.indexOf(p) / S.length);
+    l.set(p, new E(Math.sin(D) * _ + d, -_ + h, Math.cos(D) * _ + u));
   }
   n.apply_position_map(l);
-  const f = Q(n, 1), p = await pt(f, 12, 5);
-  return { pmap: l, emap: p };
+  const f = Q(n, 1), m = await pt(f, 12, 5);
+  return { pmap: l, emap: m };
 }
 function Kt(n, t) {
   const e = /* @__PURE__ */ new Map(), o = /* @__PURE__ */ new Map();
@@ -723,27 +722,27 @@ function mt(n, t) {
 }
 async function qt(n, t, e = 1e3, o = 1, s = 1) {
   const i = n.get_adjacency(), { posMapX: r, posMapY: a } = Kt(i, e);
-  for (let m = 0; m < t; m++)
+  for (let p = 0; p < t; p++)
     for (const y of i.keys())
       $t(y, n, i, r, a, o, s);
   const c = /* @__PURE__ */ new Map();
-  for (const m of r.keys())
-    c.set(m, new E(r.get(m), 0, a.get(m)));
+  for (const p of r.keys())
+    c.set(p, new E(r.get(p), 0, a.get(p)));
   const l = [], d = [], h = [];
-  for (const m of c.values())
-    l.push(m.x), d.push(m.y), h.push(m.z);
-  const u = I(l), f = I(d), p = I(h);
-  return mt(c, new E(-u, -f, -p));
+  for (const p of c.values())
+    l.push(p.x), d.push(p.y), h.push(p.z);
+  const u = I(l), f = I(d), m = I(h);
+  return mt(c, new E(-u, -f, -m));
 }
 function $t(n, t, e, o, s, i, r) {
   const a = e.get(n), c = o.get(n), l = s.get(n), d = [], h = [];
   a.forEach((z) => {
     d.push(o.get(z)), h.push(s.get(z));
   });
-  const u = I(d), f = I(h), p = [], m = [];
+  const u = I(d), f = I(h), m = [], p = [];
   for (const z of t.nodes.keys())
-    z !== n && (p.push(o.get(z) - c), m.push(s.get(z) - l));
-  const y = I(p), _ = I(m), S = r * 1 / (y * y), D = r * 1 / (_ * _), P = i * (u - c), At = i * (f - l), Nt = i * (0 - c), kt = i * (0 - l);
+    z !== n && (m.push(o.get(z) - c), p.push(s.get(z) - l));
+  const y = I(m), _ = I(p), S = r * 1 / (y * y), D = r * 1 / (_ * _), P = i * (u - c), At = i * (f - l), Nt = i * (0 - c), kt = i * (0 - l);
   o.set(n, S + Nt + P + c), s.set(n, D + kt + At + l);
 }
 function Qt(n, t) {
@@ -958,10 +957,10 @@ function ue(n, t, e, o, s, i, r, a) {
   let c = t, l = e;
   const d = c, h = n.length;
   for (let u = 0; u < h; u++) {
-    const f = n[u], p = u > 0 ? n[u - 1] : f, m = u < h - 1 ? n[u + 1] : f;
+    const f = n[u], m = u > 0 ? n[u - 1] : f, p = u < h - 1 ? n[u + 1] : f;
     for (let y = -1; y <= 1; y += 2) {
       const _ = c * 3;
-      o[_] = f.x, o[_ + 1] = f.y, o[_ + 2] = f.z, s[_] = p.x, s[_ + 1] = p.y, s[_ + 2] = p.z, i[_] = m.x, i[_ + 1] = m.y, i[_ + 2] = m.z, r[c] = y, c++;
+      o[_] = f.x, o[_ + 1] = f.y, o[_ + 2] = f.z, s[_] = m.x, s[_ + 1] = m.y, s[_ + 2] = m.z, i[_] = p.x, i[_ + 1] = p.y, i[_ + 2] = p.z, r[c] = y, c++;
     }
   }
   for (let u = 0; u < h - 1; u++) {
@@ -988,11 +987,11 @@ function gt(n, t, e, o = 2) {
   const s = [], i = [], r = [];
   for (const [h, u] of n.entries()) {
     if (u.points.length < 2) continue;
-    const f = u.points.map((p) => new g.Vector3(p.x * t, p.y * t, p.z * t));
+    const f = u.points.map((m) => new g.Vector3(m.x * t, m.y * t, m.z * t));
     s.push(f);
-    for (let p = 0; p < f.length - 1; p++) {
-      const m = f[p], y = f[p + 1];
-      i.push(m.x, m.y, m.z), i.push(y.x, y.y, y.z), r.push(h);
+    for (let m = 0; m < f.length - 1; m++) {
+      const p = f[m], y = f[m + 1];
+      i.push(p.x, p.y, p.z), i.push(y.x, y.y, y.z), r.push(h);
     }
   }
   const a = new g.Group();
@@ -1006,7 +1005,7 @@ function gt(n, t, e, o = 2) {
     d.matrixWorld.copy(l.matrixWorld);
     const f = [];
     d.raycast(h, f);
-    for (const p of f) u.push({ ...p, object: l });
+    for (const m of f) u.push({ ...m, object: l });
   }, l.onBeforeRender = (h) => {
     h.getSize(c.uniforms.resolution.value);
   }, a.add(l), a;
@@ -1025,8 +1024,8 @@ function me(n, t = 16, e = 16777215, o = 10) {
   for (const [c, l] of n) {
     const d = s[a], h = 2 * d * Math.PI, u = Math.ceil(h / t), f = new g.CylinderGeometry(d, d, 10, u);
     f.name = String(c);
-    const p = new g.Mesh(f, r);
-    p.position.set(l.x, l.y, l.z), i.add(p), a += 1;
+    const m = new g.Mesh(f, r);
+    m.position.set(l.x, l.y, l.z), i.add(m), a += 1;
   }
   return i;
 }
@@ -1188,14 +1187,14 @@ function Pe(n, t = 1, e = 1, o = 16777215, s = 1) {
   d.add(new g.Points(c, l));
   const h = c.getAttribute("position");
   return { group: d, updatePositions: (f) => {
-    const p = h.array;
+    const m = h.array;
     if (f instanceof Float32Array)
-      for (let m = 0; m < r * 3; m++)
-        p[m] = f[m] * t;
+      for (let p = 0; p < r * 3; p++)
+        m[p] = f[p] * t;
     else
-      for (let m = 0; m < r; m++) {
-        const y = f.get(i[m]);
-        p[m * 3] = y.x * t, p[m * 3 + 1] = y.y * t, p[m * 3 + 2] = y.z * t;
+      for (let p = 0; p < r; p++) {
+        const y = f.get(i[p]);
+        m[p * 3] = y.x * t, m[p * 3 + 1] = y.y * t, m[p * 3 + 2] = y.z * t;
       }
     h.needsUpdate = !0;
   } };
@@ -1828,10 +1827,10 @@ class He {
   }
   // slate: nodes/Drawing/GraphDrawer/GraphDrawer3d/init
   // intent: Initialize PerspectiveCamera, Scene, WebGLRenderer, lights, OrbitControls, and log init duration.
-  // contract: Exact steps: const t1 = performance.now(); this.camera = new THREE.PerspectiveCamera(); this.scene = new THREE.Scene(); this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true }); this.renderer.setSize(this.width, this.height); this.renderer.setClearColor(0xff00ff, 0); this.camera.aspect = this.width / this.height; this.camera.updateProjectionMatrix(); this.scene.add(new THREE.AmbientLight(0xffffff)); const DirectionalLight = new THREE.DirectionalLight(0xffffff, 1); DirectionalLight.position.set(0, 10, 0); this.scene.add(DirectionalLight); this.controls = new OrbitControls(this.camera, this.renderer.domElement); this.camera.position.set(0, 100, 100); this.controls.autoRotate = true; this.controls.maxPolarAngle = Math.PI * 0.5; this.controls.maxDistance = 10000; this.controls.minDistance = 10; this.controls.update(); const t2 = performance.now(); console.log("initialization has finished"); console.log(`Time to initialize ${t2 - t1} milliseconds`);. NOTE FOR TESTS: In `check`, ALWAYS pass `canvas: {} as HTMLCanvasElement` (NEVER call `document.createElement` because Node verification has no `document`), only assert properties defined on `this` (`d.camera.aspect`, `d.controls.autoRotate`, `d.scene.children.length === 2`), do NOT use jest/vi.
+  // contract: Exact steps: const t1 = performance.now(); MUST call this.camera = new THREE.PerspectiveCamera(); with ZERO arguments (preserving Three.js defaults fov=50, near=0.1, far=2000; do NOT pass 75 or 1000). this.scene = new THREE.Scene(); this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true }); this.renderer.setSize(this.width, this.height); this.renderer.setClearColor(0xff00ff, 0); this.camera.aspect = this.width / this.height; this.camera.updateProjectionMatrix(); this.scene.add(new THREE.AmbientLight(0xffffff)); const DirectionalLight = new THREE.DirectionalLight(0xffffff, 1); DirectionalLight.position.set(0, 10, 0); this.scene.add(DirectionalLight); this.controls = new OrbitControls(this.camera, this.renderer.domElement); this.camera.position.set(0, 100, 100); this.controls.autoRotate = true; this.controls.maxPolarAngle = Math.PI * 0.5; this.controls.maxDistance = 10000; this.controls.minDistance = 10; this.controls.update(); const t2 = performance.now(); console.log("initialization has finished"); console.log(`Time to initialize ${t2 - t1} milliseconds`);. NOTE FOR TESTS: await d.init(); assert d.camera.fov === 50, d.camera.far === 2000, d.camera.aspect === 1.5, d.controls.autoRotate === true, d.scene.children.length === 2; pass canvas: {} as HTMLCanvasElement; NEVER call document.createElement or jest/vi.
   async init() {
     const t = performance.now();
-    this.camera = new g.PerspectiveCamera(75, this.width / this.height, 0.1, 1e3), this.scene = new g.Scene(), this.renderer = new g.WebGLRenderer({ canvas: this.canvas, antialias: !0 }), this.renderer.setSize(this.width, this.height), this.renderer.setClearColor(16711935, 0), this.camera.aspect = this.width / this.height, this.camera.updateProjectionMatrix(), this.scene.add(new g.AmbientLight(16777215));
+    this.camera = new g.PerspectiveCamera(), this.scene = new g.Scene(), this.renderer = new g.WebGLRenderer({ canvas: this.canvas, antialias: !0 }), this.renderer.setSize(this.width, this.height), this.renderer.setClearColor(16711935, 0), this.camera.aspect = this.width / this.height, this.camera.updateProjectionMatrix(), this.scene.add(new g.AmbientLight(16777215));
     const e = new g.DirectionalLight(16777215, 1);
     e.position.set(0, 10, 0), this.scene.add(e), this.controls = new Se(this.camera, this.renderer.domElement), this.camera.position.set(0, 100, 100), this.controls.autoRotate = !0, this.controls.maxPolarAngle = Math.PI * 0.5, this.controls.maxDistance = 1e4, this.controls.minDistance = 10, this.controls.update();
     const o = performance.now();
@@ -1892,24 +1891,24 @@ function We() {
   return {
     cluster(n, t) {
       const { distanceThreshold: e } = t, o = n.get_position_map(), s = [];
-      for (const [f, p] of o) s.push({ point: p, nodeId: f });
+      for (const [f, m] of o) s.push({ point: m, nodeId: f });
       if (s.length === 0) return { nodeToCluster: /* @__PURE__ */ new Map(), clusterCentroids: /* @__PURE__ */ new Map(), clusterIds: [] };
       const i = Ve(s, e), r = new Xe();
-      for (const [f, p] of i)
-        for (const m of p) r.union(f, m);
+      for (const [f, m] of i)
+        for (const p of m) r.union(f, p);
       const a = /* @__PURE__ */ new Map();
       let c = 0;
       const l = /* @__PURE__ */ new Map(), d = /* @__PURE__ */ new Map();
       for (const { nodeId: f } of s) {
-        const p = r.find(f);
-        a.has(p) || a.set(p, c++);
-        const m = a.get(p);
-        l.set(f, m), d.has(m) || d.set(m, []), d.get(m).push(f);
+        const m = r.find(f);
+        a.has(m) || a.set(m, c++);
+        const p = a.get(m);
+        l.set(f, p), d.has(p) || d.set(p, []), d.get(p).push(f);
       }
       const h = /* @__PURE__ */ new Map();
-      for (const [f, p] of d) {
-        const m = p.map((y) => o.get(y));
-        h.set(f, ft(m));
+      for (const [f, m] of d) {
+        const p = m.map((y) => o.get(y));
+        h.set(f, ft(p));
       }
       const u = [...d.keys()];
       return { nodeToCluster: l, clusterCentroids: h, clusterIds: u };
@@ -2018,37 +2017,37 @@ function It(n, t, e, o, s, i = 0) {
     return { cx: y / D, cy: _ / D, cz: S / D, count: D, size: s, children: null, point: null };
   }
   const r = t + s, a = e + s, c = o + s, l = s / 2, d = tn(n, r, a, c), h = [];
-  let u = 0, f = 0, p = 0, m = 0;
+  let u = 0, f = 0, m = 0, p = 0;
   for (let y = 0; y < 8; y++) {
     if (d[y].length === 0) continue;
     const [_, S, D] = Je[y], P = It(d[y], t + _ * s, e + S * s, o + D * s, l, i + 1);
-    h.push(P), u += P.cx * P.count, f += P.cy * P.count, p += P.cz * P.count, m += P.count;
+    h.push(P), u += P.cx * P.count, f += P.cy * P.count, m += P.cz * P.count, p += P.count;
   }
-  return { cx: u / m, cy: f / m, cz: p / m, count: m, size: s, children: h, point: null };
+  return { cx: u / p, cy: f / p, cz: m / p, count: p, size: s, children: h, point: null };
 }
 function q(n, t, e, o, s, i, r, a) {
   if (n === null) return;
   const c = n.cx - t, l = n.cy - e, d = n.cz - o, h = c * c + l * l + d * d;
   if (h < 1e-20) {
     if (n.children)
-      for (const p of n.children)
-        q(p, t, e, o, s, i, r, a);
+      for (const m of n.children)
+        q(m, t, e, o, s, i, r, a);
     return;
   }
   const u = Math.sqrt(h);
   if (n.point !== null) {
     if (n.point.index === s) return;
-    const p = i / h;
-    a.fx -= c * p, a.fy -= l * p, a.fz -= d * p;
+    const m = i / h;
+    a.fx -= c * m, a.fy -= l * m, a.fz -= d * m;
     return;
   }
   if (n.size / u < r || n.children === null) {
-    const p = i * n.count / h;
-    a.fx -= c * p, a.fy -= l * p, a.fz -= d * p;
+    const m = i * n.count / h;
+    a.fx -= c * m, a.fy -= l * m, a.fz -= d * m;
     return;
   }
-  for (const p of n.children)
-    q(p, t, e, o, s, i, r, a);
+  for (const m of n.children)
+    q(m, t, e, o, s, i, r, a);
 }
 function tn(n, t, e, o) {
   const s = [[], [], [], [], [], [], [], []];
@@ -2096,39 +2095,39 @@ function nn(n, t, e, o, s, i, r, a, c, l) {
 }
 function on(n, t, e) {
   let o = 1 / 0, s = 1 / 0, i = 1 / 0, r = -1 / 0, a = -1 / 0, c = -1 / 0;
-  for (let p = 0; p < e; p++) {
-    const m = n[p * 3], y = n[p * 3 + 1], _ = n[p * 3 + 2];
-    t[p].x = m, t[p].y = y, t[p].z = _, m < o && (o = m), m > r && (r = m), y < s && (s = y), y > a && (a = y), _ < i && (i = _), _ > c && (c = _);
+  for (let m = 0; m < e; m++) {
+    const p = n[m * 3], y = n[m * 3 + 1], _ = n[m * 3 + 2];
+    t[m].x = p, t[m].y = y, t[m].z = _, p < o && (o = p), p > r && (r = p), y < s && (s = y), y > a && (a = y), _ < i && (i = _), _ > c && (c = _);
   }
   const l = 1e-6, d = Math.max(r - o, a - s, c - i, l) / 2 + l, h = (o + r) / 2, u = (s + a) / 2, f = (i + c) / 2;
   return It(t, h - d, u - d, f - d, d);
 }
 function Tn(n, t = {}) {
   const e = sn(t), o = n.get_node_ids_order(), s = o.length, i = n.get_adjacency(), r = /* @__PURE__ */ new Map();
-  for (let p = 0; p < s; p++) r.set(o[p], p);
+  for (let m = 0; m < s; m++) r.set(o[m], m);
   const a = new Float32Array(s * 3);
-  for (let p = 0; p < s; p++)
-    a[p * 3] = Math.random() * e.simulationBound, a[p * 3 + 1] = Math.random() * e.simulationBound, a[p * 3 + 2] = Math.random() * e.simulationBound;
+  for (let m = 0; m < s; m++)
+    a[m * 3] = Math.random() * e.simulationBound, a[m * 3 + 1] = Math.random() * e.simulationBound, a[m * 3 + 2] = Math.random() * e.simulationBound;
   const c = {
     force: x.create(),
     diff: x.create(),
     neighborAvg: x.create(),
     posI: x.create(),
     posJ: x.create()
-  }, l = e.useOctree && s >= e.octreeThreshold, d = l ? Array.from({ length: s }, (p, m) => ({ x: 0, y: 0, z: 0, index: m })) : [];
-  return { step: (p) => {
-    for (let m = 0; m < Math.max(1, e.iterationsPerStep); m++) {
+  }, l = e.useOctree && s >= e.octreeThreshold, d = l ? Array.from({ length: s }, (m, p) => ({ x: 0, y: 0, z: 0, index: p })) : [];
+  return { step: (m) => {
+    for (let p = 0; p < Math.max(1, e.iterationsPerStep); p++) {
       const y = l ? on(a, d, s) : null;
       for (let _ = 0; _ < s; _++)
         nn(_, s, a, o, i, r, e, c, l, y);
     }
   }, getPositions: () => a, getPositionMap: () => {
-    const p = /* @__PURE__ */ new Map();
-    for (let m = 0; m < s; m++) {
-      const y = o[m], _ = a[m * 3], S = a[m * 3 + 1], D = a[m * 3 + 2];
-      p.set(y, new E(_, S, D));
+    const m = /* @__PURE__ */ new Map();
+    for (let p = 0; p < s; p++) {
+      const y = o[p], _ = a[p * 3], S = a[p * 3 + 1], D = a[p * 3 + 2];
+      m.set(y, new E(_, S, D));
     }
-    return p;
+    return m;
   } };
 }
 function sn(n) {
@@ -2150,9 +2149,9 @@ const rn = {
 function an(n, t, e) {
   const o = t.length, s = n.get_adjacency(), i = t.map((u) => {
     const f = [];
-    for (const p of s.get(u)) {
-      const m = e.get(p);
-      m !== void 0 && f.push(m);
+    for (const m of s.get(u)) {
+      const p = e.get(m);
+      p !== void 0 && f.push(p);
     }
     return Uint32Array.from(f);
   }), r = new Int32Array(o), a = new Uint32Array(o), c = new Int32Array(o).fill(-1);
@@ -2161,8 +2160,8 @@ function an(n, t, e) {
     if (c[u] !== -1) continue;
     at(u, i, r, a);
     let f = 0;
-    for (let p = 0; p < o; p++)
-      r[p] >= 0 && (c[p] = u, f++);
+    for (let m = 0; m < o; m++)
+      r[m] >= 0 && (c[m] = u, f++);
     l += f * (f - 1) / 2;
   }
   const d = {
@@ -2199,12 +2198,12 @@ async function In(n, t = {}) {
   let h = 0;
   return {
     step(u) {
-      const f = Math.max(1, s.epochsPerStep), p = h;
-      for (let m = 0; m < f && h < s.tMax; m++) {
+      const f = Math.max(1, s.epochsPerStep), m = h;
+      for (let p = 0; p < f && h < s.tMax; p++) {
         const y = s.useSchedule ? a(h) : s.learningRate;
         fn(l, r, c, y, s.dimensions), h++;
       }
-      h !== p && un(l, o, s, d);
+      h !== m && un(l, o, s, d);
     },
     getPositions() {
       return l;
@@ -2212,8 +2211,8 @@ async function In(n, t = {}) {
     getPositionMap() {
       const u = /* @__PURE__ */ new Map();
       for (let f = 0; f < o; f++) {
-        const p = i.get(e[f]), m = l[p * 3], y = l[p * 3 + 1], _ = l[p * 3 + 2];
-        u.set(e[f], new E(m, y, _));
+        const m = i.get(e[f]), p = l[m * 3], y = l[m * 3 + 1], _ = l[m * 3 + 2];
+        u.set(e[f], new E(p, y, _));
       }
       return u;
     }
@@ -2270,8 +2269,8 @@ function un(n, t, e, o) {
     }
     let l = 0;
     for (let d = 0; d < t; d++) {
-      const h = d * 3, u = n[h], f = n[h + 1], p = n[h + 2], m = Math.sqrt(s === 3 ? u * u + f * f + p * p : u * u + f * f);
-      m > l && (l = m);
+      const h = d * 3, u = n[h], f = n[h + 1], m = n[h + 2], p = Math.sqrt(s === 3 ? u * u + f * f + m * m : u * u + f * f);
+      p > l && (l = p);
     }
     if (l > 0) {
       const d = e.scaleBound / l;
@@ -2301,8 +2300,8 @@ function fn(n, t, e, o, s) {
   hn(t, e);
   const i = 1e-12;
   for (let r = 0; r < t.d.length; r++) {
-    const a = t.i[r], c = t.j[r], l = t.d[r], d = Math.min(o / (l * l), 1), h = n[a * 3] - n[c * 3], u = n[a * 3 + 1] - n[c * 3 + 1], f = s === 3 ? n[a * 3 + 2] - n[c * 3 + 2] : 0, p = Math.max(Math.sqrt(h * h + u * u + f * f), i), m = d * (p - l) / (2 * p);
-    n[a * 3] -= m * h, n[a * 3 + 1] -= m * u, s === 3 && (n[a * 3 + 2] -= m * f), n[c * 3] += m * h, n[c * 3 + 1] += m * u, s === 3 && (n[c * 3 + 2] += m * f);
+    const a = t.i[r], c = t.j[r], l = t.d[r], d = Math.min(o / (l * l), 1), h = n[a * 3] - n[c * 3], u = n[a * 3 + 1] - n[c * 3 + 1], f = s === 3 ? n[a * 3 + 2] - n[c * 3 + 2] : 0, m = Math.max(Math.sqrt(h * h + u * u + f * f), i), p = d * (m - l) / (2 * m);
+    n[a * 3] -= p * h, n[a * 3 + 1] -= p * u, s === 3 && (n[a * 3 + 2] -= p * f), n[c * 3] += p * h, n[c * 3 + 1] += p * u, s === 3 && (n[c * 3 + 2] += p * f);
   }
 }
 function pn(n, t) {

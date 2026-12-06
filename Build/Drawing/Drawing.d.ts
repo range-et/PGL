@@ -8,7 +8,7 @@ export declare function DrawEdgeBundling(lineMap: Map<number, Line>, iterations:
 export declare function DrawEdgeLines(graph: Graph, divDistance: number): Map<number, Line>;
 export declare function DrawEdgeLinesDivisions(graph: Graph, numberOfDivs: number): Map<number, Line>;
 export declare function HivePlot(graph: Graph, selectedNode: number, step: number, startPosition: Point): Promise<{
-    pmap: Map<number, Point>;
+    pmap: Map<any, any>;
     emap: Map<number, Line>;
 }>;
 export declare function initKamada2DPositions(adjList: Map<number, number[]>, simulationBound: number): {
