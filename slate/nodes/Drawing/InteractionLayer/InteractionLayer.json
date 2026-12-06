@@ -1,0 +1,42 @@
+{
+  "slate": 3,
+  "name": "InteractionLayer",
+  "language": "typescript",
+  "kind": "class",
+  "intent": "Opt-in Three.js Raycaster picking, hover, and drag-to-reposition layer for GraphDrawer3d.",
+  "contract": "Holds Three.js scene/camera/domElement/graph/options/raycaster/mouse/hover/drag/controls and bound DOM handler fields.",
+  "context": [
+    "Core/Graph/Graph",
+    "Drawing/InteractionLayer/InteractionOptions"
+  ],
+  "imports": [
+    "import * as THREE from \"three\";",
+    "import type { OrbitControls } from \"three/examples/jsm/controls/OrbitControls\";"
+  ],
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Drawing/InteractionLayer.ts",
+  "exported": true,
+  "code": [
+    "export class InteractionLayer {",
+    "    private scene: THREE.Scene;",
+    "    private camera: THREE.Camera;",
+    "    private domElement: HTMLElement;",
+    "    private graph: Graph;",
+    "    private options: InteractionOptions;",
+    "    private raycaster: THREE.Raycaster;",
+    "    private mouse: THREE.Vector2;",
+    "    private hoverEnabled: boolean;",
+    "    private lastHoverNodeId: number | null;",
+    "    private lastHoverEdgeId: number | null;",
+    "    private dragNodeId: number | null;",
+    "    private wasDragging: boolean;",
+    "    private controls: OrbitControls | undefined;",
+    "    private boundOnClick: (e: MouseEvent) => void;",
+    "    private boundOnPointerMove: (e: PointerEvent) => void;",
+    "    private boundOnPointerDown: (e: PointerEvent) => void;",
+    "    private boundOnPointerUp: (e: PointerEvent) => void;",
+    "}"
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "slate": 3,
+  "name": "enableInteraction",
+  "language": "typescript",
+  "classOwner": "Drawing/GraphDrawer/GraphDrawer3d",
+  "intent": "Replace any active InteractionLayer with a newly constructed InteractionLayer over scene, camera, renderer.domElement, and options.graph.",
+  "contract": "Call this.disableInteraction(); const opts = { ...options, controls: options.controls ?? this.controls }; this.interactionLayer = new InteractionLayer(this.scene, this.camera, this.renderer.domElement, options.graph, opts);.",
+  "context": [
+    "Core/Graph/Graph",
+    "Drawing/GraphDrawer/GraphDrawer3d/constructor",
+    "Drawing/GraphDrawer/GraphDrawer3d/disableInteraction",
+    "Drawing/InteractionLayer/InteractionLayer",
+    "Drawing/InteractionLayer/InteractionLayer/constructor",
+    "Drawing/InteractionLayer/InteractionOptions"
+  ],
+  "cases": [
+    {
+      "name": "enable_interaction",
+      "code": "{ const dom = Object.assign(new EventTarget(), { offsetWidth: 100, offsetHeight: 100 }); const d = new GraphDrawer3d({ canvas: {} as HTMLCanvasElement, width: 100, height: 100 }); d.scene = new THREE.Scene(); d.camera = new THREE.PerspectiveCamera(); d.renderer = { domElement: dom } as unknown as THREE.WebGLRenderer; d.controls = { enabled: true } as unknown as never; d.enableInteraction({ graph: new Graph(new Map(), new Map()) }); if (!d.interactionLayer) throw new Error('expected interactionLayer'); }"
+    }
+  ],
+  "check": [
+    "test('enableInteraction', () => {",
+    "    const dom = Object.assign(new EventTarget(), { offsetWidth: 100, offsetHeight: 100 });",
+    "    const d = new GraphDrawer3d({ canvas: {} as HTMLCanvasElement, width: 100, height: 100 });",
+    "    d.scene = new THREE.Scene();",
+    "    d.camera = new THREE.PerspectiveCamera();",
+    "    d.renderer = { domElement: dom } as unknown as THREE.WebGLRenderer;",
+    "    d.controls = { enabled: true } as unknown as never;",
+    "    const graph = new Graph(new Map(), new Map());",
+    "    d.enableInteraction({ graph });",
+    "    expect(d.interactionLayer).toBeDefined();",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Drawing/GraphDrawer/GraphDrawer3d/enableInteraction",
+    "state": "passed",
+    "timestamp": 1796555550148,
+    "sourceHash": "sha256:6c0cdc9d92d1208086bba28d933b4434aa6f64f68dc1b538c9d6b78a5fe7db15",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2,
+    "retryCount": 1
+  },
+  "describedBy": "human",
+  "locked": false,
+  "imports": [
+    "import * as THREE from \"three\";"
+  ],
+  "extension": ".ts",
+  "verifyMocks": {
+    "three/examples/jsm/controls/OrbitControls": "export class OrbitControls { autoRotate = false; maxPolarAngle = 0; maxDistance = 0; minDistance = 0; enabled = true; constructor(..._a: any[]) {} update(): void {} }"
+  },
+  "code": [
+    "enableInteraction(options: InteractionOptions): void {",
+    "    this.disableInteraction();",
+    "    const opts = { ...options, controls: options.controls ?? this.controls };",
+    "    this.interactionLayer = new InteractionLayer(this.scene, this.camera, this.renderer.domElement, options.graph, opts);",
+    "}"
+  ]
+}

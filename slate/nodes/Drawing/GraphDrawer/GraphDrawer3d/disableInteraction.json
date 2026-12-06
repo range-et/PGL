@@ -1,0 +1,52 @@
+{
+  "slate": 3,
+  "name": "disableInteraction",
+  "language": "typescript",
+  "classOwner": "Drawing/GraphDrawer/GraphDrawer3d",
+  "intent": "Dispose the active InteractionLayer if present and clear the reference.",
+  "contract": "If (this.interactionLayer) { this.interactionLayer.dispose(); this.interactionLayer = undefined; }.",
+  "context": [
+    "Drawing/GraphDrawer/GraphDrawer3d/constructor",
+    "Drawing/InteractionLayer/InteractionLayer",
+    "Drawing/InteractionLayer/InteractionLayer/dispose"
+  ],
+  "cases": [
+    {
+      "name": "disable_interaction",
+      "code": "{ const d = new GraphDrawer3d({ canvas: {} as HTMLCanvasElement, width: 100, height: 100 }); d.disableInteraction(); if (d.interactionLayer !== undefined) throw new Error('expected undefined'); }"
+    }
+  ],
+  "check": [
+    "test('disableInteraction', () => {",
+    "    const d = new GraphDrawer3d({ canvas: {} as HTMLCanvasElement, width: 100, height: 100 });",
+    "    d.disableInteraction();",
+    "    if (d.interactionLayer !== undefined) throw new Error('expected undefined');",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Drawing/GraphDrawer/GraphDrawer3d/disableInteraction",
+    "state": "passed",
+    "timestamp": 1796555512869,
+    "sourceHash": "sha256:19ef5f591ade7bf7e2468411ac9c90bb0337c7bc139f31a6a886542a33e9f0a0",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "imports": [
+    "import * as THREE from \"three\";"
+  ],
+  "extension": ".ts",
+  "verifyMocks": {
+    "three/examples/jsm/controls/OrbitControls": "export class OrbitControls { autoRotate = false; maxPolarAngle = 0; maxDistance = 0; minDistance = 0; enabled = true; constructor(..._a: any[]) {} update(): void {} }"
+  },
+  "code": [
+    "disableInteraction(): void {",
+    "    if (this.interactionLayer) {",
+    "        this.interactionLayer.dispose();",
+    "        this.interactionLayer = undefined;",
+    "    }",
+    "}"
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "slate": 3,
+  "name": "fireHoverCallbacks",
+  "language": "typescript",
+  "classOwner": "Drawing/InteractionLayer/InteractionLayer",
+  "intent": "Fire onNodeHover and onEdgeHover transition callbacks when hovered node or edge changes.",
+  "contract": "buildNodePickDetails and buildEdgePickDetails are in scope (do NOT import). If (this.options.onNodeHover): if (nodeId != null) { if (nodeId !== this.lastHoverNodeId) { this.lastHoverNodeId = nodeId; this.options.onNodeHover(buildNodePickDetails(this.graph, nodeId)); } } else { if (this.lastHoverNodeId != null) { this.lastHoverNodeId = null; this.options.onNodeHover(null); } } If (this.options.onEdgeHover): if (edgeId != null) { if (edgeId !== this.lastHoverEdgeId) { this.lastHoverEdgeId = edgeId; const details = buildEdgePickDetails(this.graph, edgeId); if (details) this.options.onEdgeHover(details); } } else { if (this.lastHoverEdgeId != null) { this.lastHoverEdgeId = null; this.options.onEdgeHover(null); } }",
+  "context": [
+    "Core/Graph/Graph",
+    "Drawing/InteractionLayer/buildNodePickDetails",
+    "Drawing/InteractionLayer/buildEdgePickDetails",
+    "Drawing/InteractionLayer/InteractionLayer/constructor"
+  ],
+  "cases": [
+    {
+      "name": "hover_transitions",
+      "code": "{ const dom = Object.assign(new EventTarget(), { offsetWidth: 100, offsetHeight: 100 }) as unknown as HTMLElement; const g = new Graph(new Map(), new Map()); let nCalls = 0; const l = new InteractionLayer(new THREE.Scene(), new THREE.PerspectiveCamera(), dom, g, { graph: g, onNodeHover: () => { nCalls++; } }); const fn = (l as unknown as { fireHoverCallbacks(n: number | null, e: number | null): void }).fireHoverCallbacks.bind(l); fn(1, null); fn(1, null); fn(null, null); if (nCalls !== 2) throw new Error('bad hover count ' + nCalls); }"
+    }
+  ],
+  "check": [
+    "test('fireHoverCallbacks', () => {",
+    "    const dom = Object.assign(new EventTarget(), { offsetWidth: 100, offsetHeight: 100 }) as unknown as HTMLElement;",
+    "    const g = new Graph(new Map(), new Map());",
+    "    let nCalls = 0;",
+    "    const l = new InteractionLayer(new THREE.Scene(), new THREE.PerspectiveCamera(), dom, g, { graph: g, onNodeHover: () => { nCalls++; } });",
+    "    const fn = (l as unknown as { fireHoverCallbacks(n: number | null, e: number | null): void }).fireHoverCallbacks.bind(l);",
+    "    fn(1, null);",
+    "    fn(1, null);",
+    "    fn(null, null);",
+    "    if (nCalls !== 2) throw new Error('bad hover count ' + nCalls);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Drawing/InteractionLayer/InteractionLayer/fireHoverCallbacks",
+    "state": "passed",
+    "timestamp": 1796555180430,
+    "sourceHash": "sha256:9c48272d7077e196e915b36102bad96794774fe3b99194a420365a35c89f0060",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "imports": [
+    "import * as THREE from \"three\";"
+  ],
+  "extension": ".ts",
+  "verifyMocks": {
+    "three/examples/jsm/controls/OrbitControls": "export class OrbitControls { enabled = true; autoRotate = false; maxPolarAngle = 0; maxDistance = 0; minDistance = 0; constructor(_cam?: unknown, _dom?: unknown) {} update(): void {} }"
+  },
+  "code": [
+    "private fireHoverCallbacks(nodeId: number | null, edgeId: number | null): void {",
+    "    if (this.options.onNodeHover) {",
+    "        if (nodeId != null) {",
+    "            if (nodeId !== this.lastHoverNodeId) {",
+    "                this.lastHoverNodeId = nodeId;",
+    "                this.options.onNodeHover(buildNodePickDetails(this.graph, nodeId));",
+    "            }",
+    "        } else {",
+    "            if (this.lastHoverNodeId != null) {",
+    "                this.lastHoverNodeId = null;",
+    "                this.options.onNodeHover(null);",
+    "            }",
+    "        }",
+    "    }",
+    "",
+    "    if (this.options.onEdgeHover) {",
+    "        if (edgeId != null) {",
+    "            if (edgeId !== this.lastHoverEdgeId) {",
+    "                this.lastHoverEdgeId = edgeId;",
+    "                const details = buildEdgePickDetails(this.graph, edgeId);",
+    "                if (details) this.options.onEdgeHover(details);",
+    "            }",
+    "        } else {",
+    "            if (this.lastHoverEdgeId != null) {",
+    "                this.lastHoverEdgeId = null;",
+    "                this.options.onEdgeHover(null);",
+    "            }",
+    "        }",
+    "    }",
+    "}"
+  ]
+}

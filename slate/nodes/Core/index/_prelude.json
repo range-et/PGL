@@ -1,0 +1,19 @@
+{
+  "slate": 3,
+  "name": "_prelude",
+  "language": "typescript",
+  "kind": "prelude",
+  "intent": "Barrel re-exports for Core module.",
+  "contract": "Verbatim re-exports matching Src/Core/index.ts.",
+  "context": [],
+  "locked": true,
+  "imports": [],
+  "uses": [],
+  "modulePath": "Core/index.ts",
+  "extension": ".ts",
+  "code": [
+    "export { default as Graph } from \"./Graph\";",
+    "export { default as _Node } from \"./_Node\";",
+    "export { default as Edge } from \"./Edge\";"
+  ]
+}

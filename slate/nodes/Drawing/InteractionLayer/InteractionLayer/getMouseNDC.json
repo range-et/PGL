@@ -1,0 +1,69 @@
+{
+  "slate": 3,
+  "name": "getMouseNDC",
+  "language": "typescript",
+  "classOwner": "Drawing/InteractionLayer/InteractionLayer",
+  "intent": "Compute normalized device coordinates in this.mouse from DOM mouse/pointer event.",
+  "contract": "Let el = this.domElement as HTMLCanvasElement; target = event.target as HTMLElement. If (target === el) { this.mouse.x = (event.offsetX / el.offsetWidth) * 2 - 1; this.mouse.y = -(event.offsetY / el.offsetHeight) * 2 + 1; } else { const rect = el.getBoundingClientRect(); this.mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1; this.mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1; }",
+  "context": [
+    "Core/Graph/Graph",
+    "Drawing/InteractionLayer/InteractionLayer/constructor"
+  ],
+  "cases": [
+    {
+      "name": "ndc_direct_and_child",
+      "code": "{ const dom = Object.assign(new EventTarget(), { offsetWidth: 100, offsetHeight: 100, getBoundingClientRect: () => ({ left: 10, top: 20, width: 100, height: 100 }) }) as unknown as HTMLElement; const g = new Graph(new Map(), new Map()); const l = new InteractionLayer(new THREE.Scene(), new THREE.PerspectiveCamera(), dom, g, { graph: g }); (l as unknown as { getMouseNDC(e: unknown): void; mouse: THREE.Vector2 }).getMouseNDC({ target: dom, offsetX: 50, offsetY: 50 }); const m = (l as unknown as { mouse: THREE.Vector2 }).mouse; if (m.x !== 0 || m.y !== 0) throw new Error('bad ndc'); }"
+    }
+  ],
+  "check": [
+    "test('getMouseNDC', () => {",
+    "    const dom = Object.assign(new EventTarget(), {",
+    "        offsetWidth: 100,",
+    "        offsetHeight: 100,",
+    "        getBoundingClientRect: () => ({ left: 10, top: 20, width: 100, height: 100 })",
+    "    }) as unknown as HTMLElement;",
+    "    ",
+    "    const g = new Graph(new Map(), new Map());",
+    "    const l = new InteractionLayer(new THREE.Scene(), new THREE.PerspectiveCamera(), dom, g, { graph: g });",
+    "    ",
+    "    (l as any).getMouseNDC({ target: dom, offsetX: 50, offsetY: 50 });",
+    "    const m = (l as any).mouse;",
+    "    ",
+    "    expect(m.x).toBeCloseTo(0);",
+    "    expect(m.y).toBeCloseTo(0);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Drawing/InteractionLayer/InteractionLayer/getMouseNDC",
+    "state": "passed",
+    "timestamp": 1796555190357,
+    "sourceHash": "sha256:155a26fa4f5615b403949129e87c1c0b2294e88221914488bd99e1b58e66f0d6",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "imports": [
+    "import * as THREE from \"three\";"
+  ],
+  "extension": ".ts",
+  "verifyMocks": {
+    "three/examples/jsm/controls/OrbitControls": "export class OrbitControls { enabled = true; autoRotate = false; maxPolarAngle = 0; maxDistance = 0; minDistance = 0; constructor(_cam?: unknown, _dom?: unknown) {} update(): void {} }"
+  },
+  "code": [
+    "private getMouseNDC(event: MouseEvent | PointerEvent): void {",
+    "    const el = this.domElement as HTMLCanvasElement;",
+    "    const target = event.target as HTMLElement;",
+    "    ",
+    "    if (target === el) {",
+    "        this.mouse.x = (event.offsetX / el.offsetWidth) * 2 - 1;",
+    "        this.mouse.y = -(event.offsetY / el.offsetHeight) * 2 + 1;",
+    "    } else {",
+    "        const rect = el.getBoundingClientRect();",
+    "        this.mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;",
+    "        this.mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;",
+    "    }",
+    "}"
+  ]
+}

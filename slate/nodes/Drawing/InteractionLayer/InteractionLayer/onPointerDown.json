@@ -1,0 +1,66 @@
+{
+  "slate": 3,
+  "name": "onPointerDown",
+  "language": "typescript",
+  "classOwner": "Drawing/InteractionLayer/InteractionLayer",
+  "intent": "Start node drag on primary mouse button if a node is picked.",
+  "contract": "Set this.wasDragging = false; if (event.button !== 0) return; Call this.getMouseNDC(event); const { nodeId } = this.pick(); If (nodeId != null && this.options.enableNodeDrag && this.options.onNodeDrag) { this.dragNodeId = nodeId; if (this.controls) this.controls.enabled = false; }",
+  "context": [
+    "Core/Graph/Graph",
+    "Core/_Node/_Node",
+    "HelperClasses/Point/Point",
+    "Drawing/InteractionLayer/InteractionLayer/getMouseNDC",
+    "Drawing/InteractionLayer/InteractionLayer/pick",
+    "Drawing/InteractionLayer/InteractionLayer/constructor"
+  ],
+  "cases": [
+    {
+      "name": "pointer_down_drag",
+      "code": "{ const dom = Object.assign(new EventTarget(), { offsetWidth: 100, offsetHeight: 100 }) as unknown as HTMLElement; const g = new Graph(new Map(), new Map()); const ctrl = { enabled: true }; const l = new InteractionLayer(new THREE.Scene(), new THREE.PerspectiveCamera(), dom, g, { graph: g, enableNodeDrag: true, onNodeDrag: () => {}, controls: ctrl as unknown as never }); (l as unknown as { pick(): { nodeId: number | null; edgeId: number | null } }).pick = () => ({ nodeId: 3, edgeId: null }); dom.dispatchEvent(Object.assign(new Event('pointerdown'), { button: 0, offsetX: 50, offsetY: 50 })); if (ctrl.enabled !== false) throw new Error('expected controls disabled'); }"
+    }
+  ],
+  "check": [
+    "test('onPointerDown', () => {",
+    "    const dom = Object.assign(new EventTarget(), { offsetWidth: 100, offsetHeight: 100 }) as unknown as HTMLElement;",
+    "    const g = new Graph(new Map(), new Map());",
+    "    const ctrl = { enabled: true };",
+    "    const l = new InteractionLayer(new THREE.Scene(), new THREE.PerspectiveCamera(), dom, g, { graph: g, enableNodeDrag: true, onNodeDrag: () => {}, controls: ctrl as unknown as never });",
+    "    ",
+    "    (l as unknown as { pick(): { nodeId: number | null; edgeId: number | null } }).pick = () => ({ nodeId: 3, edgeId: null });",
+    "    ",
+    "    dom.dispatchEvent(Object.assign(new Event('pointerdown'), { button: 0, offsetX: 50, offsetY: 50 } as PointerEvent));",
+    "    ",
+    "    expect(ctrl.enabled).toBe(false);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Drawing/InteractionLayer/InteractionLayer/onPointerDown",
+    "state": "passed",
+    "timestamp": 1796555387051,
+    "sourceHash": "sha256:b6f9236ea77cc0ba92cc2834bd4b8efb250e58735460a8c84532508e951c47d0",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "imports": [
+    "import * as THREE from \"three\";"
+  ],
+  "extension": ".ts",
+  "verifyMocks": {
+    "three/examples/jsm/controls/OrbitControls": "export class OrbitControls { enabled = true; autoRotate = false; maxPolarAngle = 0; maxDistance = 0; minDistance = 0; constructor(_cam?: unknown, _dom?: unknown) {} update(): void {} }"
+  },
+  "code": [
+    "private onPointerDown(event: PointerEvent): void {",
+    "    this.wasDragging = false;",
+    "    if (event.button !== 0) return;",
+    "    this.getMouseNDC(event);",
+    "    const { nodeId } = this.pick();",
+    "    if (nodeId != null && this.options.enableNodeDrag && this.options.onNodeDrag) {",
+    "        this.dragNodeId = nodeId;",
+    "        if (this.controls) this.controls.enabled = false;",
+    "    }",
+    "}"
+  ]
+}

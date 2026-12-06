@@ -196,3 +196,51 @@ Living log of friction points, harness bugs, edge cases, and verification teleme
   - `npm run test:coverage`: **`24/24` test files (`102/102` tests), `100%` Stmts / `100%` Branch / `100%` Funcs / `100%` Lines** across every file (including `LayoutOutput.test.ts` snapshots and `Build.test.ts`)
   - `npm run test:performance`: **`2/2` files (`3/3` tests)**
   - `npx vite build` + `npx vite build --mode standalone`: **PASSED** (preserving lazy `Build/dwt_1005-*.mjs` chunk)
+
+---
+
+## Wave 4 (InteractionLayer, GraphDrawer, Barrel Index Files) & Final Completion
+
+### `F-17` — Extensionless `OrbitControls` import under Slate's `Bundler` TypeScript check
+- **Status:** Resolved (via `verifyMocks`)
+- **Location:** `Drawing/InteractionLayer/*`, `Drawing/GraphDrawer/GraphDrawer3d/*`
+- **What happened:** Slate's isolated per-node TS verification (`verification_runner.ts`) configures `moduleResolution: Bundler`, under which `three/package.json` `"exports"` (`"./examples/jsm/*": "./examples/jsm/*"`) rejects extensionless `'three/examples/jsm/controls/OrbitControls'`, while `test/unit/GraphDrawerLifecycle.test.ts` mocks that exact extensionless specifier.
+- **Workaround:** Added top-level `"verifyMocks"` shims for `"three/examples/jsm/controls/OrbitControls"` on affected nodes so isolated verification resolves cleanly without changing the compiled `Src/` import specifier expected by Vite and Vitest mocks.
+
+### `F-18` — Top-level `verifyMocks` key placement and Node `EventTarget.dispatchEvent` error swallowing
+- **Status:** Resolved
+- **Location:** `Drawing/InteractionLayer/*`
+- **What happened:**
+  1. `parseNode` (`slate_folder.ts`) promotes unknown top-level JSON keys into `node.extra`, so `"verifyMocks"` must live at the top level of the node JSON rather than nested under `"extra": { "verifyMocks": ... }`.
+  2. Node WHATWG `EventTarget.dispatchEvent` catches listener exceptions rather than propagating them, causing listener methods (`onClick`, `onPointerDown`, `onPointerMove`) forged before their leaf callees (`getMouseNDC`, `pick`, `getDragPosition`) to mask stub `"Not implemented"` errors during early checks.
+- **Resolution:** Placed `verifyMocks` at top level and forged `InteractionLayer` leaf methods before event handler methods.
+
+### `F-19` — Headless `GraphDrawer3d/init` mock requirements and no-DOM test constraint
+- **Status:** Resolved (`1` attempt after fix)
+- **Location:** `Drawing/GraphDrawer/GraphDrawer3d/init`
+- **What happened:** `init()` constructs `THREE.PerspectiveCamera`, `THREE.Scene`, `THREE.WebGLRenderer({ canvas, antialias })`, `THREE.AmbientLight`, `THREE.DirectionalLight`, and `new OrbitControls(this.camera, this.renderer.domElement)`. Without a variadic `"three"` mock (exposing `renderer.domElement`) and explicit contract guidance forbidding `document.createElement('canvas')` in Node verification tests, generated tests threw `ReferenceError: document is not defined`.
+- **Resolution:** Supplied variadic `"three"` + `"three/examples/jsm/controls/OrbitControls"` `verifyMocks` and constrained `check` generation to pass `{ canvas: {} as HTMLCanvasElement }`.
+
+### `F-20` — Type-vs-value import collision (`OrbitControls`) and dead branch in `InteractionLayer/dispose`
+- **Status:** Resolved (`100%` V8 branch/stmt coverage restored)
+- **Location:** `Drawing/GraphDrawer/GraphDrawer3dOptions`, `Drawing/InteractionLayer/InteractionLayer/dispose`
+- **What happened:**
+  1. `slate_compile` flagged a name collision in `Drawing/GraphDrawer.ts` because `GraphDrawer3dOptions` used `import type { OrbitControls }` while `GraphDrawer3d` used `import { OrbitControls }` from `"three/examples/jsm/controls/OrbitControls"`. Aligned `GraphDrawer3dOptions` to `import { OrbitControls }`.
+  2. Initial forged `InteractionLayer.dispose()` inserted `if (!this.domElement) return;`, leaving line 117 (`99.39%` Stmts / `99.13%` Branch) below PGL's `100%` Vitest coverage gate.
+- **Resolution:** Tightened `InteractionLayer/dispose` contract to exact listener removals with no `if`-guard (and manual wrapper verification instead of `jest.spyOn`), re-forged (`1` attempt, `5494ms`), and re-compiled.
+
+---
+
+## Wave 4 & Final Migration Telemetry Summary (`42 / 42` Modules)
+
+- **Modules ported & compiled:** **`42 / 42`** (`library: []`, `allowLibraryInOutDir: false`, `+9` in Wave 4: `Drawing/InteractionLayer.ts`, `Drawing/GraphDrawer.ts`, and all `7` barrel `index.ts` files).
+- **Total Slate nodes:** **`210`** (`140` forged atomic stubs + `70` class/type/prelude/epilogue structural definitions).
+- **Two-Tier split:** **`140 / 140`** atomic functions and methods forged by `qwen/qwen3-coder-next` via OpenRouter (**`0`** frontier-written implementation LOC).
+- **Final 6-Gate Verification Results:**
+  1. `slate_compile`: **`ok: true`**, **`42 / 42`** files written to `Src/`, `diagnostics: []`.
+  2. `slate_verify_ci --require-tests`: **`PASSED 4/4`**, `0` warnings (`[1/4 Schema] PASS` 210 nodes / 0 flows, `[2/4 Stub] PASS` strict typing / JPL-60 <=60 lines / intent+contract, `[3/4 Code] PASS` parity files=42, drift files=42, `[4/4 Test] PASS` covered=140/140, missing=0, testFiles=26).
+  3. Strict `tsc --target es2016 --lib ES2016,DOM` on `Src/index.ts`: **`0` errors**.
+  4. `npm run test:coverage`: **`24/24` test files (`102/102` tests) PASSED**, **`100%` Stmts / `100%` Branch / `100%` Funcs / `100%` Lines** across all files.
+  5. `npm run test:performance`: **`2/2` files (`3/3` tests) PASSED** (`100k-node chain` clusterByDistance in `430ms`).
+  6. `npx vite build` + `npx vite build --mode standalone`: **PASSED**, preserving lazy `Build/dwt_1005-C8KXz1aw.mjs` (`57.75 kB`) and `Build/dwt_1005-C-ThS_oR.js` (`39.74 kB`).
+  7. `npm run test:examples`: **`19/19` example pages PASSED** (`examples.html` + `1_ZKC_simple.html`..`18_Growing_graph.html`).

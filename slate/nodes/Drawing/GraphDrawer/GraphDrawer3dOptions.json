@@ -1,0 +1,35 @@
+{
+  "slate": 3,
+  "name": "GraphDrawer3dOptions",
+  "language": "typescript",
+  "kind": "type",
+  "intent": "Options parameter type accepted by GraphDrawer3d constructor.",
+  "contract": "Exact structural type matching GraphDrawer.ts constructor options.",
+  "context": [
+    "Core/Graph/Graph"
+  ],
+  "imports": [
+    "import * as THREE from \"three\";",
+    "import { OrbitControls } from \"three/examples/jsm/controls/OrbitControls\";"
+  ],
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Drawing/GraphDrawer.ts",
+  "exported": false,
+  "code": [
+    "type GraphDrawer3dOptions = {",
+    "    canvas: HTMLCanvasElement;",
+    "    width: number;",
+    "    height: number;",
+    "    graph?: Graph;",
+    "    geometryMap?: Map<any, any>;",
+    "    materialMap?: Map<any, any>;",
+    "    meshMap?: Map<any, any>;",
+    "    controls?: OrbitControls;",
+    "    renderer?: THREE.WebGLRenderer;",
+    "    camera?: THREE.PerspectiveCamera;",
+    "    scene?: THREE.Scene;",
+    "};"
+  ]
+}

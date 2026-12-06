@@ -1,0 +1,23 @@
+{
+  "slate": 3,
+  "name": "_epilogue",
+  "language": "typescript",
+  "kind": "epilogue",
+  "intent": "Default export object wrapping GraphDrawer3d.",
+  "contract": "Export GraphDrawer3d as default property object matching Drawing/GraphDrawer.ts.",
+  "context": [
+    "Drawing/GraphDrawer/GraphDrawer3d"
+  ],
+  "locked": true,
+  "imports": [],
+  "uses": [
+    "Drawing/GraphDrawer/GraphDrawer3d"
+  ],
+  "modulePath": "Drawing/GraphDrawer.ts",
+  "extension": ".ts",
+  "code": [
+    "export default {",
+    "    GraphDrawer3d,",
+    "};"
+  ]
+}

@@ -5,17 +5,7 @@
   "compile": {
     "outDir": "Src"
   },
-  "library": [
-    "Src/Core/index.ts",
-    "Src/Drawing/GraphDrawer.ts",
-    "Src/Drawing/index.ts",
-    "Src/Drawing/InteractionLayer.ts",
-    "Src/GraphAlgorithms/index.ts",
-    "Src/HelperClasses/index.ts",
-    "Src/index.ts",
-    "Src/Models/index.ts",
-    "Src/SampleData/index.ts"
-  ],
+  "library": [],
   "ci": {
     "srcRoots": [
       "Src"
@@ -24,7 +14,7 @@
       "test"
     ],
     "requireTests": true,
-    "allowLibraryInOutDir": true
+    "allowLibraryInOutDir": false
   },
   "llm": {
     "provider": "openrouter",

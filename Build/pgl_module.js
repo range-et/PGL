@@ -1,304 +1,253 @@
-import * as y from "three";
-import { Controls as Zt, Vector3 as Y, MOUSE as st, TOUCH as et, Quaternion as yt, Spherical as _t, Vector2 as H, Ray as Xt, Plane as Wt, MathUtils as qt } from "three";
-import * as $t from "gl-matrix";
-class K {
-  /**
-   * Construct an edge
-   *
-   * @param start Start index of the edge based on the array of nodes
-   * @param end End index of the edge based on the array of nodes
-   * @param data - Optional data; "ldata" is reserved for line geometry used when drawing the edge
-   */
-  constructor(t, e, n = {}) {
-    this.start = t, this.end = e, this.data = { ...n };
+import * as g from "three";
+import { Controls as Lt, Vector3 as A, MOUSE as B, TOUCH as j, Quaternion as tt, Spherical as et, Vector2 as T, Ray as Ct, Plane as zt, MathUtils as jt } from "three";
+import * as Ot from "gl-matrix";
+class k {
+  // slate: nodes/Core/Edge/Edge/constructor
+  // intent: Construct an Edge from start, end, and optional data.
+  // contract: Assign this.start = start; this.end = end; this.data = { ...data }; with zero extra branches.
+  constructor(t, e, o = {}) {
+    this.start = t, this.end = e, this.data = { ...o };
   }
 }
-class V {
-  /**
-   * Construct a graph object (no initializing)
-   *
-   * @param nodes - Map of all the nodes associated with the graph
-   * @param edges - Map of all the edges associated with the graph
-   */
+class N {
+  // slate: nodes/Core/Graph/Graph/constructor
+  // intent: Construct a Graph from node and edge maps without building adjacency yet.
+  // contract: Assign this.nodes = nodes; this.edges = edges;. Compute let maxEdgeId = -1; loop for (const id of edges.keys()) if (id > maxEdgeId) maxEdgeId = id; (never spread keys so 200k+ edges never overflow stack). Set this._nextEdgeId = maxEdgeId + 1.
   constructor(t, e) {
     this.nodes = t, this.edges = e;
-    let n = -1;
-    for (const o of e.keys()) o > n && (n = o);
-    this._nextEdgeId = n + 1;
+    let o = -1;
+    for (const s of e.keys())
+      s > o && (o = s);
+    this._nextEdgeId = o + 1;
   }
-  // test function
-  /**
-   * Prints out a snapshot of data associated with this graph like how many nodes and how many edges
-   */
-  printData() {
-    const t = "This is a graph with " + this.nodes.size + " nodes and " + this.edges.size + " edges";
-    console.log(t);
-  }
-  /**
-   * Initializes the graph and constructs the node adjacency list.
-   * Async to avoid blocking the main thread on large graphs.
-   */
-  async initialize() {
-    await this.constructAdjacencyList();
-  }
-  /**
-   * Official create method to make a graph based on a set of nodes and edges.
-   * Auto-initializes the graph and sets all adjacency lists in memory.
-   *
-   * @param nodes - map of nodes
-   * @param edges - map of edges
-   * @returns initialized graph
-   */
-  static async create(t, e) {
-    const n = new V(t, e);
-    return await n.initialize(), n;
-  }
-  /**
-   * Constructs the adjacency list representation for the graph.
-   * Async to allow yielding on large graphs and avoid hanging the browser.
-   */
-  async constructAdjacencyList() {
-    for (const t of this.nodes.values()) t.neighbours = [];
-    this.edges.forEach((t) => {
-      const e = t.start, n = t.end;
-      this.nodes.get(e) && this.nodes.get(e).neighbours.push(n), this.nodes.get(n) && this.nodes.get(n).neighbours.push(e);
-    }), await Promise.resolve();
-    for (const t of this.nodes.keys()) {
-      const e = this.nodes.get(t).neighbours, n = [...new Set(e)], o = n.indexOf(t);
-      o > -1 && n.splice(o, 1), this.nodes.get(t).neighbours = n;
-    }
-  }
-  // add a node
-  /**
-   * Add a node to the graph.
-   * @param nodeID - The node ID
-   * @param data - Data associated with the node
-   */
-  add_node(t, e) {
-    this.nodes.set(t, e);
-  }
-  // add an edge
-  /**
-   * Add an edge to the graph
-   * @param start - Starting index of the edge
-   * @param end - The end index of the edge
-   * @param data - data associated with the edge
-   */
-  add_edge(t, e, n = {}) {
-    const o = new K(t, e, n), i = this._nextEdgeId++;
-    this.edges.set(i, o);
+  // slate: nodes/Core/Graph/Graph/add_edge
+  // intent: Add an edge with auto-incremented ID and update undirected neighbours on existing non-self-loop endpoints.
+  // contract: Edge and EdgeData are already in scope (do NOT import). Create const newEdge = new Edge(start, end, data); const edgeId = this._nextEdgeId++; this.edges.set(edgeId, newEdge); const startNode = this.nodes.get(start); const endNode = this.nodes.get(end); if (start !== end) { if (startNode && !startNode.neighbours.includes(end)) startNode.neighbours.push(end); if (endNode && !endNode.neighbours.includes(start)) endNode.neighbours.push(start); }.
+  add_edge(t, e, o = {}) {
+    const s = new k(t, e, o), i = this._nextEdgeId++;
+    this.edges.set(i, s);
     const r = this.nodes.get(t), a = this.nodes.get(e);
     t !== e && (r && !r.neighbours.includes(e) && r.neighbours.push(e), a && !a.neighbours.includes(t) && a.neighbours.push(t));
   }
-  /**
-   * Remove an edge by ID. Updates adjacency lists.
-   * Call {@link constructAdjacencyList} after bulk removals if you need a clean adjacency state.
-   *
-   * @param edgeId - The edge ID (from add_edge or edges Map key)
-   * @returns true if the edge existed and was removed, false otherwise
-   */
-  remove_edge(t) {
-    const e = this.edges.get(t);
-    if (!e) return !1;
-    const { start: n, end: o } = e;
-    if (this.edges.delete(t), ![...this.edges.values()].some(
-      (r) => r.start === n && r.end === o || r.start === o && r.end === n
-    )) {
-      const r = this.nodes.get(n), a = this.nodes.get(o);
-      r && (r.neighbours = r.neighbours.filter((c) => c !== o)), a && (a.neighbours = a.neighbours.filter((c) => c !== n));
+  // slate: nodes/Core/Graph/Graph/add_node
+  // intent: Insert or replace a _Node in this.nodes by nodeID.
+  // contract: Call this.nodes.set(nodeID, data);.
+  add_node(t, e) {
+    this.nodes.set(t, e);
+  }
+  // slate: nodes/Core/Graph/Graph/apply_drawing_maps
+  // intent: Apply optional node position map and edge line map to the graph.
+  // contract: Point and Line are already in scope (do NOT import). If (layout.pmap) this.apply_position_map(layout.pmap); if (layout.emap) this.apply_edge_pos_maps(layout.emap);.
+  apply_drawing_maps(t) {
+    t.pmap && this.apply_position_map(t.pmap), t.emap && this.apply_edge_pos_maps(t.emap);
+  }
+  // slate: nodes/Core/Graph/Graph/apply_edge_pos_maps
+  // intent: Merge Line geometry (ldata) from a Map<number, Line> onto matching edges.
+  // contract: Line is already in scope (do NOT import). For each key of data.keys(), set this.edges.get(key)!.data = { ...this.edges.get(key)!.data, ldata: data.get(key) }; with zero extra null-check branches.
+  apply_edge_pos_maps(t) {
+    for (const e of t.keys())
+      this.edges.get(e).data = { ...this.edges.get(e).data, ldata: t.get(e) };
+  }
+  // slate: nodes/Core/Graph/Graph/apply_position_map
+  // intent: Merge pos coordinates from a Map<number, Point> onto matching nodes.
+  // contract: Point is already in scope (do NOT import). For each n of data.keys(), set this.nodes.get(n)!.data = { ...this.nodes.get(n)!.data, pos: data.get(n) }; with zero extra null-check branches.
+  apply_position_map(t) {
+    for (const e of t.keys())
+      this.nodes.get(e).data = { ...this.nodes.get(e).data, pos: t.get(e) };
+  }
+  // slate: nodes/Core/Graph/Graph/constructAdjacencyList
+  // intent: Rebuild deduplicated, self-loop-free undirected adjacency lists from this.edges.
+  // contract: Reset every node.neighbours = [] in this.nodes.values(). Loop this.edges: for each edge, if this.nodes.get(edge.start) exists push edge.end, and if this.nodes.get(edge.end) exists push edge.start. Then await Promise.resolve(). Then for each key of this.nodes.keys(), deduplicate via new_neigh = [...new Set(neighs)], remove self-loop if new_neigh.indexOf(key) > -1 via splice(selfIndex, 1), and assign back to node.neighbours. Keep minimal branches for 100% coverage.
+  async constructAdjacencyList() {
+    for (const t of this.nodes.values())
+      t.neighbours = [];
+    for (const t of this.edges.values()) {
+      const e = this.nodes.get(t.start), o = this.nodes.get(t.end);
+      e && e.neighbours.push(t.end), o && o.neighbours.push(t.start);
     }
-    return !0;
+    await Promise.resolve();
+    for (const t of this.nodes.keys()) {
+      const e = this.nodes.get(t), o = [...new Set(e.neighbours)], s = o.indexOf(t);
+      s > -1 && o.splice(s, 1), e.neighbours = o;
+    }
   }
-  /**
-   * Remove a node by ID and all edges incident to it. Updates adjacency lists
-   * for remaining nodes.
-   *
-   * @param nodeId - The node ID to remove
-   * @returns true if the node existed and was removed, false otherwise
-   */
-  remove_node(t) {
-    if (!this.nodes.has(t)) return !1;
-    for (const [e, n] of this.edges)
-      (n.start === t || n.end === t) && this.edges.delete(e);
-    this.nodes.delete(t);
-    for (const e of this.nodes.values())
-      e.neighbours = e.neighbours.filter((n) => n !== t);
-    return !0;
+  // slate: nodes/Core/Graph/Graph/create
+  // intent: Construct and asynchronously initialize a Graph from nodes and edges.
+  // contract: const g = new Graph(nodes, edges); await g.initialize(); return g;.
+  static async create(t, e) {
+    const o = new N(t, e);
+    return await o.initialize(), o;
   }
-  // get an adjacency list representation of the graph
-  // this only has the indices and not the actual data
-  // associated with the node to speed things up
-  /**
-   *
-   * @returns The adjacency lists associated with the graph
-   */
+  // slate: nodes/Core/Graph/Graph/get_adjacency
+  // intent: Return a Map from each node ID to its neighbours array.
+  // contract: Create SparseMap = new Map<number, number[]>(); iterate key of this.nodes.keys() setting SparseMap.set(key, this.nodes.get(key)!.neighbours); return SparseMap.
   get_adjacency() {
     const t = /* @__PURE__ */ new Map();
     for (const e of this.nodes.keys())
       t.set(e, this.nodes.get(e).neighbours);
     return t;
   }
-  // set position based on an array of positions
-  // this could be anything (we use kamada kawai )
-  /**
-   * Apply a position map based on some data
-   * @param data - the position map that has to be applied to the graph
-   */
-  apply_position_map(t) {
-    for (let e of t.keys())
-      this.nodes.get(e).data = {
-        ...this.nodes.get(e).data,
-        pos: t.get(e)
-      };
+  // slate: nodes/Core/Graph/Graph/get_adjacency_matrix
+  // intent: Build a row-major n-by-n Float32Array adjacency matrix and matching nodeIds order.
+  // contract: Call const nodeIds = this.get_node_ids_order(); const n = nodeIds.length; const matrix = new Float32Array(n * n); const adj = this.get_adjacency(); map nodeIds to indices 0..n-1, then for each row i read const neighbours = adj.get(nodeIds[i])!; (NO || [] fallback!) and set matrix[i * n + j] = 1 when nbId has index j !== undefined. Return { matrix, nodeIds }.
+  get_adjacency_matrix() {
+    const t = this.get_node_ids_order(), e = t.length, o = new Float32Array(e * e), s = this.get_adjacency(), i = /* @__PURE__ */ new Map();
+    for (let r = 0; r < e; r++)
+      i.set(t[r], r);
+    for (let r = 0; r < e; r++) {
+      const a = t[r], c = s.get(a);
+      for (const l of c) {
+        const d = i.get(l);
+        d !== void 0 && (o[r * e + d] = 1);
+      }
+    }
+    return { matrix: o, nodeIds: t };
   }
-  // create new edge pos representation
-  // same approach for applying the key data
-  /**
-   * Apply an line map to a graph
-   * @param data Line data that has to be applied to the graph
-   */
-  apply_edge_pos_maps(t) {
-    for (let e of t.keys())
-      this.edges.get(e).data = {
-        ...this.edges.get(e).data,
-        ldata: t.get(e)
-      };
-  }
-  // get the edge reps
-  // this returns all the edge map readings
-  /**
-   * get the current edge map
-   * @returns The current set of edges associated with the graph
-   */
+  // slate: nodes/Core/Graph/Graph/get_edge_map
+  // intent: Collect non-null ldata Line objects keyed by edge ID.
+  // contract: Line is already in scope (do NOT import). Create lines = new Map<number, Line>(); for each key of this.edges.keys(), const ldata = this.edges.get(key)!.data.ldata; if (ldata != null) lines.set(key, ldata); return lines.
   get_edge_map() {
     const t = /* @__PURE__ */ new Map();
     for (const e of this.edges.keys()) {
-      const n = this.edges.get(e).data.ldata;
-      n != null && t.set(e, n);
+      const o = this.edges.get(e).data.ldata;
+      o != null && t.set(e, o);
     }
     return t;
   }
-  // graph apply pos and edge map
-  /**
-   * Applies all the maps to the graph
-   * @param layout - Applies an object of maps associated with a graph: {pmap:(the position map), emap:(the edge map)}
-   */
-  apply_drawing_maps(t) {
-    t.pmap && this.apply_position_map(t.pmap), t.emap && this.apply_edge_pos_maps(t.emap);
-  }
-  // get the position map of the graph
-  /**
-   * Gets the position map and the edge map respectively
-   * @returns The position map and the edge map as pmap and emap
-   */
+  // slate: nodes/Core/Graph/Graph/get_map
+  // intent: Return both the node position map (pmap) and edge line map (emap).
+  // contract: Point and Line are already in scope (do NOT import). Return { pmap: this.get_position_map(), emap: this.get_edge_map() };.
   get_map() {
-    return {
-      pmap: this.get_position_map(),
-      emap: this.get_edge_map()
-    };
+    const t = this.get_position_map(), e = this.get_edge_map();
+    return { pmap: t, emap: e };
   }
-  /**
-   * Get the position of the nodes in the graph.
-   * Nodes without a defined `data.pos` are skipped.
-   *
-   * @returns The position map (node ID to PointLike)
-   */
-  get_position_map() {
-    var e, n;
-    const t = /* @__PURE__ */ new Map();
-    for (const o of this.nodes.keys()) {
-      const i = (n = (e = this.nodes.get(o)) == null ? void 0 : e.data) == null ? void 0 : n.pos;
-      i != null && t.set(o, i);
-    }
-    return t;
-  }
-  /**
-   * Returns a deterministic order of node IDs (same as iteration order of nodes).
-   * Use this order for adjacency matrix rows/columns, simulation buffers, and drawer indices.
-   * @returns Array of node IDs in stable order
-   */
+  // slate: nodes/Core/Graph/Graph/get_node_ids_order
+  // intent: Return node IDs in deterministic Map insertion order.
+  // contract: Return Array.from(this.nodes.keys());.
   get_node_ids_order() {
     return Array.from(this.nodes.keys());
   }
-  /**
-   * Returns the adjacency matrix and the node ID order. Dense form is for small/medium graphs;
-   * for very large graphs use get_adjacency() (sparse) instead.
-   * @returns { matrix: Float32Array (row-major n×n), nodeIds: number[] }
-   */
-  get_adjacency_matrix() {
-    const t = this.get_node_ids_order(), e = t.length, n = new Float32Array(e * e), o = this.get_adjacency(), i = /* @__PURE__ */ new Map();
-    t.forEach((r, a) => i.set(r, a));
-    for (let r = 0; r < e; r++) {
-      const a = t[r], c = o.get(a);
-      for (const h of c) {
-        const d = i.get(h);
-        d !== void 0 && (n[r * e + d] = 1);
-      }
+  // slate: nodes/Core/Graph/Graph/get_position_map
+  // intent: Collect non-null data.pos Point objects keyed by node ID.
+  // contract: Point is already in scope (do NOT import). Create pmap = new Map<number, Point>(); for each nodeId of this.nodes.keys(), const pos = this.nodes.get(nodeId)!.data.pos; if (pos != null) pmap.set(nodeId, pos); return pmap. Do NOT use optional chaining (?.) so there are zero extra nullish branches.
+  get_position_map() {
+    const t = /* @__PURE__ */ new Map();
+    for (const e of this.nodes.keys()) {
+      const o = this.nodes.get(e).data.pos;
+      o != null && t.set(e, o);
     }
-    return { matrix: n, nodeIds: t };
+    return t;
+  }
+  // slate: nodes/Core/Graph/Graph/initialize
+  // intent: Initialize the graph by constructing its node adjacency list.
+  // contract: await this.constructAdjacencyList();.
+  async initialize() {
+    await this.constructAdjacencyList();
+  }
+  // slate: nodes/Core/Graph/Graph/printData
+  // intent: Log a summary line reporting node and edge counts.
+  // contract: Call console.log("This is a graph with " + this.nodes.size + " nodes and " + this.edges.size + " edges");.
+  printData() {
+    console.log("This is a graph with " + this.nodes.size + " nodes and " + this.edges.size + " edges");
+  }
+  // slate: nodes/Core/Graph/Graph/remove_edge
+  // intent: Remove an edge by ID and update endpoint adjacency lists only if no parallel edge remains.
+  // contract: const edge = this.edges.get(edgeId); if (!edge) return false; const { start, end } = edge; this.edges.delete(edgeId); const stillConnected = [...this.edges.values()].some(other => (other.start === start && other.end === end) || (other.start === end && other.end === start)); if (!stillConnected) { const startNode = this.nodes.get(start); const endNode = this.nodes.get(end); if (startNode) startNode.neighbours = startNode.neighbours.filter(id => id !== end); if (endNode) endNode.neighbours = endNode.neighbours.filter(id => id !== start); } return true;.
+  remove_edge(t) {
+    const e = this.edges.get(t);
+    if (!e) return !1;
+    const { start: o, end: s } = e;
+    if (this.edges.delete(t), ![...this.edges.values()].some(
+      (r) => r.start === o && r.end === s || r.start === s && r.end === o
+    )) {
+      const r = this.nodes.get(o), a = this.nodes.get(s);
+      r && (r.neighbours = r.neighbours.filter((c) => c !== s)), a && (a.neighbours = a.neighbours.filter((c) => c !== o));
+    }
+    return !0;
+  }
+  // slate: nodes/Core/Graph/Graph/remove_node
+  // intent: Remove a node, all incident edges, and references to nodeId in remaining neighbours.
+  // contract: if (!this.nodes.has(nodeId)) return false; for (const [edgeId, edge] of this.edges) { if (edge.start === nodeId || edge.end === nodeId) this.edges.delete(edgeId); } this.nodes.delete(nodeId); for (const node of this.nodes.values()) { node.neighbours = node.neighbours.filter(id => id !== nodeId); } return true;.
+  remove_node(t) {
+    if (!this.nodes.has(t)) return !1;
+    for (const [e, o] of this.edges)
+      (o.start === t || o.end === t) && this.edges.delete(e);
+    this.nodes.delete(t);
+    for (const e of this.nodes.values())
+      e.neighbours = e.neighbours.filter((o) => o !== t);
+    return !0;
   }
 }
-class $ {
-  /**
-   * @param data - Data associated with the node; include "pos" (Point) for graph visuals
-   */
+class C {
+  // slate: nodes/Core/_Node/_Node/constructor
+  // intent: Construct a _Node by shallow-copying data and initializing neighbours to an empty array.
+  // contract: Set this.data = { ...data }; this.neighbours = []; with zero extra branches.
   constructor(t = {}) {
     this.data = { ...t }, this.neighbours = [];
   }
 }
-async function vt(s, t) {
-  const e = s.get_adjacency(), n = /* @__PURE__ */ new Map(), o = /* @__PURE__ */ new Set([t]), i = [t];
-  n.set(t, -1);
+async function ct(n, t) {
+  const e = n.get_adjacency(), o = /* @__PURE__ */ new Map(), s = /* @__PURE__ */ new Set([t]), i = [t];
+  o.set(t, -1);
   for (let r = 0; r < i.length; r++) {
     const a = i[r], c = e.get(a) ?? [];
-    for (let h = 0; h < c.length; h++) {
-      const d = c[h];
-      !o.has(d) && e.has(d) && (o.add(d), i.push(d), n.set(d, a));
-    }
-  }
-  return n;
-}
-async function dt(s, t) {
-  const e = await vt(s, t), n = /* @__PURE__ */ new Map();
-  for (const [i, r] of e)
-    n.set(i, i === t ? 0 : n.get(r) + 1);
-  const o = /* @__PURE__ */ new Map();
-  for (const i of s.nodes.keys()) {
-    const r = n.get(i);
-    r !== void 0 && o.set(i, r);
+    for (const l of c)
+      !s.has(l) && e.has(l) && (s.add(l), i.push(l), o.set(l, a));
   }
   return o;
 }
-async function Qt(s) {
-  const t = [...s.nodes.keys()];
+async function H(n, t) {
+  const e = await ct(n, t), o = /* @__PURE__ */ new Map();
+  for (const [i, r] of e)
+    o.set(i, i === t ? 0 : o.get(r) + 1);
+  const s = /* @__PURE__ */ new Map();
+  for (const i of n.nodes.keys()) {
+    const r = o.get(i);
+    r !== void 0 && s.set(i, r);
+  }
+  return s;
+}
+async function Rt(n) {
+  const t = [...n.nodes.keys()];
   if (t.length === 0) return { start: 0, end: 0, distance: 0 };
   if (t.length === 1) return { start: t[0], end: t[0], distance: 0 };
-  const e = s.get_adjacency(), n = t.filter((h) => e.get(h).length > 0), o = n.length > 0 ? n : t;
-  let i = o[Math.floor(Math.random() * o.length)], r = await dt(s, i), a = -1;
-  for (const h of r.keys()) {
-    const d = r.get(h);
-    d > a && (i = h, a = d);
-  }
-  const c = i;
-  r = await dt(s, i), a = -1;
-  for (const h of r.keys()) {
-    const d = r.get(h);
-    d > a && (i = h, a = d);
-  }
-  return { start: c, end: i, distance: a };
+  const e = n.get_adjacency(), o = t.filter((u) => e.get(u).length > 0), s = o.length > 0 ? o : t, i = s[Math.floor(Math.random() * s.length)], r = await H(n, i);
+  let a = i, c = 0;
+  for (const [u, f] of r)
+    f > c && (c = f, a = u);
+  const l = await H(n, a);
+  let d = a, h = 0;
+  for (const [u, f] of l)
+    f > h && (h = f, d = u);
+  return { start: a, end: d, distance: h };
 }
-async function Jt(s, t) {
-  const e = /* @__PURE__ */ new Map(), n = /* @__PURE__ */ new Map();
-  for (const r of t) {
-    const a = s.nodes.get(r);
-    a && e.set(r, new $(a.data));
+async function lt(n, t) {
+  const e = /* @__PURE__ */ new Map(), o = /* @__PURE__ */ new Map();
+  for (const i of t) {
+    const r = n.nodes.get(i);
+    r && e.set(i, new C(r.data));
   }
-  let o = 0;
-  for (const r of s.edges.values())
-    e.has(r.start) && e.has(r.end) && (n.set(o, new K(r.start, r.end, r.data)), o += 1);
-  return await V.create(e, n);
+  let s = 0;
+  for (const i of n.edges.values())
+    e.has(i.start) && e.has(i.end) && o.set(s++, new k(i.start, i.end, i.data));
+  return await N.create(e, o);
 }
-const Dt = { GraphDiameter: Qt, Dijkstra: dt, BFSSearch: vt, SelectSubgraph: Jt }, te = {
+const gn = { GraphDiameter: Rt, Dijkstra: H, BFSSearch: ct, SelectSubgraph: lt };
+class E {
+  // slate: nodes/HelperClasses/Point/Point/constructor
+  // intent: Construct a 3D Point from x, y, and z coordinates.
+  // contract: Assign this.x = x; this.y = y; this.z = z; with zero extra branches.
+  constructor(t, e, o) {
+    this.x = t, this.y = e, this.z = o;
+  }
+  // slate: nodes/HelperClasses/Point/Point/translate
+  // intent: Displace this Point in-place by adding another Point vector.
+  // contract: Mutate this.x += point.x; this.y += point.y; this.z += point.z; returning void.
+  translate(t) {
+    this.x += t.x, this.y += t.y, this.z += t.z;
+  }
+}
+const nt = {
   nodes: [
     0,
     1,
@@ -415,7 +364,17 @@ const Dt = { GraphDiameter: Qt, Dijkstra: dt, BFSSearch: vt, SelectSubgraph: Jt 
     [31, 33],
     [32, 33]
   ]
-}, ee = {
+};
+async function ht(n, t) {
+  const e = /* @__PURE__ */ new Map();
+  for (let s = 0; s < n.length; s++)
+    e.set(n[s], new C(n[s].data));
+  const o = /* @__PURE__ */ new Map();
+  for (let s = 0; s < t.length; s++)
+    o.set(s, new k(t[s][0], t[s][1], t[s].data));
+  return await N.create(e, o);
+}
+const yn = { ConstructGraphNodeEdgesList: ht }, K = {
   nodes: [
     { id: 0, px: 0.09083423378081436, py: 1.164162667707135, member: 0 },
     { id: 1, px: -0.5395391223661004, py: 0.8787097882002372, member: 0 },
@@ -533,445 +492,418 @@ const Dt = { GraphDiameter: Qt, Dijkstra: dt, BFSSearch: vt, SelectSubgraph: Jt 
     [32, 33]
   ]
 };
-async function ne(s, t) {
-  const e = /* @__PURE__ */ new Map();
-  for (let i = 0; i < s.length; i++) {
-    const r = new $(s[i].data);
-    e.set(s[i], r);
-  }
-  const n = /* @__PURE__ */ new Map();
-  for (let i = 0; i < t.length; i++) {
-    const r = new K(t[i][0], t[i][1], t[i].data);
-    n.set(i, r);
-  }
-  return await V.create(e, n);
-}
-const se = { ConstructGraphNodeEdgesList: ne };
-class L {
-  /**
-   * Constructs a point based on the x y z values
-   * @param x x value 
-   * @param y y value
-   * @param z z value 
-   */
-  constructor(t, e, n) {
-    this.x = t, this.y = e, this.z = n;
-  }
-  // Points are somewhat the same thing as a vector 
-  // So im using the same type instead of redeclaring the 
-  // Type
-  /**
-   * Displaces a point - note this method moves the existing point
-   * @param Point - Displacement vector (used as a point)
-   */
-  translate(t) {
-    this.x = this.x + t.x, this.y = this.y + t.y, this.z = this.z + t.z;
+class F {
+  // slate: nodes/HelperClasses/Line/Line/constructor
+  // intent: Construct a Line by cloning each Point from the input array.
+  // contract: Point is already in scope (do NOT import it). Initialize this.points = []; iterate points and push new Point(p.x, p.y, p.z) so mutating points later never mutates the caller inputs.
+  constructor(t) {
+    this.points = [];
+    for (let e = 0; e < t.length; e++) {
+      const o = t[e];
+      this.points.push(new E(o.x, o.y, o.z));
+    }
   }
 }
-function oe(s) {
+function I(n) {
   let t = 0;
-  for (let n = 0; n < s.length; n++)
-    t = t + s[n];
-  const e = t / s.length;
+  for (let o = 0; o < n.length; o++)
+    t += n[o];
+  const e = t / n.length;
   return Number.isNaN(e) ? 0 : e;
 }
-function ie(s, t) {
-  return Math.pow(
-    Math.pow(s.x - t.x, 2) + Math.pow(s.y - t.y, 2) + Math.pow(s.z - t.z, 2),
-    0.5
-  );
+function dt(n, t) {
+  const e = n.x - t.x, o = n.y - t.y, s = n.z - t.z;
+  return Math.sqrt(e * e + o * o + s * s);
 }
-function re(s, t) {
-  return Math.pow(s.x - t.x, 2) + Math.pow(s.y - t.y, 2) + Math.pow(s.z - t.z, 2);
+function ut(n, t) {
+  const e = n.x - t.x, o = n.y - t.y, s = n.z - t.z;
+  return e * e + o * o + s * s;
 }
-function ae(s, t) {
-  var e = new Array(t), n = s.length, o = new Array(n);
-  if (t > n)
-    throw new RangeError("getRandom: more elements taken than available");
+function Ut(n, t) {
+  const e = n.length;
+  if (t > e) throw new RangeError("getRandom: more elements taken than available");
+  const o = new Array(t), s = new Array(e);
+  let i = e;
   for (; t--; ) {
-    var i = Math.floor(Math.random() * n);
-    e[t] = s[i in o ? o[i] : i], o[i] = --n in o ? o[n] : n;
+    const r = Math.floor(Math.random() * i);
+    o[t] = n[r in s ? s[r] : r], s[r] = i - 1 in s ? s[i - 1] : i - 1, i--;
   }
-  return e;
-}
-function ce(s, t) {
-  const e = /* @__PURE__ */ new Map();
-  let n;
-  for (const o of s.keys())
-    n = Math.random(), n < t && e.set(o, s.get(o));
-  return e;
-}
-const B = {
-  calculateAverage: oe,
-  calculateDistance: ie,
-  calculateSquaredDistance: re,
-  getRandomSubset: ae,
-  getRandomSubset_map: ce
-};
-function N(s, t, e = -1 / 0, n = 1 / 0) {
-  if (!Number.isFinite(s) || s < e || s > n)
-    throw new RangeError(`${t} must be finite and between ${e} and ${n}`);
-}
-function q(s, t, e = 0) {
-  if (!Number.isSafeInteger(s) || s < e)
-    throw new RangeError(`${t} must be a safe integer >= ${e}`);
-}
-class rt {
-  /**
-   * Constructs a line from an array of points
-   * @param points an array of points
-   */
-  constructor(t) {
-    this.points = [], t.forEach((e) => {
-      const n = new L(e.x, e.y, e.z);
-      this.points.push(n);
-    });
-  }
-}
-function At(s, t, e) {
-  q(e, "divisions", 1);
-  const n = new L(s.x, s.y, s.z), o = new L(t.x, t.y, t.z), i = [];
-  for (let a = 0; a <= e; a++) {
-    const c = a / e, h = (1 - c) * n.x + c * o.x, d = (1 - c) * n.y + c * o.y, f = (1 - c) * n.z + c * o.z, m = new L(h, d, f);
-    i.push(m);
-  }
-  return new rt(i);
-}
-function le(s, t, e) {
-  N(e, "distance", Number.MIN_VALUE);
-  const n = B.calculateDistance(s, t), o = Math.round(n / e) + 2;
-  return At(s, t, o);
-}
-function he(s) {
-  if (s.length === 0) throw new RangeError("centroid requires at least one point");
-  let t = 0, e = 0, n = 0;
-  return s.forEach((i) => {
-    t += i.x, e += i.y, n += i.z;
-  }), t = t / s.length, e = e / s.length, n = n / s.length, new L(t, e, n);
-}
-const at = {
-  line_from_start_end_divisions: At,
-  line_from_start_end_distance: le,
-  centroid: he
-};
-async function de(s, t, e = 1e3, n = 1, o = 1) {
-  const i = s.get_adjacency(), r = /* @__PURE__ */ new Map(), a = /* @__PURE__ */ new Map();
-  let c, h;
-  for (const b of i.keys())
-    c = Math.random() * e, h = Math.random() * e, r.set(b, c), a.set(b, h);
-  for (let b = 0; b < t; b++) {
-    let M, E, C, x, v, S, A, z, R, T, P, I, U, Q;
-    for (const F of i.keys()) {
-      const J = i.get(F);
-      M = r.get(F), E = a.get(F), C = [], x = [], J.forEach((tt) => {
-        const Gt = r.get(tt), Kt = a.get(tt);
-        C.push(Gt), x.push(Kt);
-      }), P = B.calculateAverage(C), I = B.calculateAverage(x), v = [], S = [];
-      let ot, G, mt, gt;
-      for (const tt of s.nodes.keys())
-        tt != F && (mt = r.get(tt), gt = a.get(tt), ot = mt - M, G = gt - E, S.push(ot), v.push(G));
-      R = o * 1 / (B.calculateAverage(S) * B.calculateAverage(S)), T = o * 1 / (B.calculateAverage(v) * B.calculateAverage(v)), A = n * (P - M), z = n * (I - E), U = n * (0 - M), Q = n * (0 - E);
-      const Yt = R + U + A + M, Vt = T + Q + z + E;
-      r.set(F, Yt), a.set(F, Vt);
-    }
-  }
-  let d = /* @__PURE__ */ new Map();
-  for (const b of r.keys())
-    d.set(b, new L(r.get(b), 0, a.get(b)));
-  const f = [], m = [], u = [];
-  let l;
-  for (const b of d.keys())
-    l = d.get(b), f.push(l.x), m.push(l.y), u.push(l.z);
-  const p = B.calculateAverage(f), g = B.calculateAverage(m), w = B.calculateAverage(u), _ = new L(
-    -p,
-    -g,
-    -w
-  );
-  return d = It(d, _), d;
-}
-function ue(s) {
-  const t = s.get_adjacency(), e = /* @__PURE__ */ new Map(), n = /* @__PURE__ */ new Map();
-  for (const i of t.keys())
-    e.set(i, Math.random() * 200), n.set(i, Math.random() * 200);
-  const o = /* @__PURE__ */ new Map();
-  for (const i of e.keys())
-    o.set(i, new L(e.get(i), 0, n.get(i)));
   return o;
 }
-function Tt(s, t) {
+function Bt(n, t) {
   const e = /* @__PURE__ */ new Map();
-  let n, o, i;
-  for (const r of s.edges.keys()) {
-    n = s.edges.get(r), o = s.nodes.get(n.start).data.pos, i = s.nodes.get(n.end).data.pos;
-    const a = at.line_from_start_end_distance(
-      o,
-      i,
-      t
-    );
-    e.set(r, a);
-  }
+  for (const o of n.keys())
+    Math.random() < t && e.set(o, n.get(o));
   return e;
 }
-function pe(s, t) {
-  const e = /* @__PURE__ */ new Map();
-  let n, o, i;
-  for (const r of s.edges.keys()) {
-    n = s.edges.get(r), o = s.nodes.get(n.start).data.pos, i = s.nodes.get(n.end).data.pos;
-    const a = at.line_from_start_end_divisions(
-      o,
-      i,
-      t
-    );
-    e.set(r, a);
-  }
-  return e;
+const _n = {
+  calculateAverage: I,
+  calculateDistance: dt,
+  calculateSquaredDistance: ut,
+  getRandomSubset: Ut,
+  getRandomSubset_map: Bt
+};
+function b(n, t, e, o) {
+  const s = e === void 0 ? -1 / 0 : e, i = o === void 0 ? 1 / 0 : o;
+  if (!Number.isFinite(n) || n < s || n > i)
+    throw new RangeError(`${t} must be finite and between ${s} and ${i}`);
 }
-async function St(s, t, e) {
-  const n = /* @__PURE__ */ new Map();
-  for (let _ of s.keys())
-    n.set(_, new rt(s.get(_).points));
-  let o, i, r, a, c, h, d, f, m, u, l, p, g, w;
-  for (let _ = 0; _ < t; _++)
-    for (let b of n.keys()) {
-      o = n.get(b);
-      for (let M = 1; M < o.points.length - 1; M++) {
-        r = [], a = [], c = [], h = o.points[M];
-        for (let C of n.keys())
-          if (C != b) {
-            i = n.get(C);
-            for (let x = 1; x < i.points.length - 1; x++)
-              d = i.points[x], f = B.calculateSquaredDistance(h, d), f <= Math.pow(e, 2) && (m = d.x - h.x, u = d.y - h.y, l = d.z - h.z, r.push(m), a.push(u), c.push(l));
-          }
-        p = h.x + 0.8 * (B.calculateAverage(r) || 0), g = h.y + 0.8 * (B.calculateAverage(a) || 0), w = h.z + 0.8 * (B.calculateAverage(c) || 0);
-        const E = new L(p, g, w);
-        o.points[M] = E;
+function L(n, t, e = 0) {
+  if (!Number.isSafeInteger(n) || n < e)
+    throw new RangeError(`${t} must be a safe integer >= ${e}`);
+}
+function ft(n) {
+  if (n.length === 0)
+    throw new RangeError("centroid requires at least one point");
+  let t = 0, e = 0, o = 0;
+  for (const s of n)
+    t += s.x, e += s.y, o += s.z;
+  return new E(t / n.length, e / n.length, o / n.length);
+}
+function $(n, t, e) {
+  b(e, "distance", Number.MIN_VALUE);
+  const o = dt(n, t), s = Math.round(o / e) + 2;
+  return V(n, t, s);
+}
+function V(n, t, e) {
+  L(e, "divisions", 1);
+  const o = [];
+  for (let s = 0; s <= e; s++) {
+    const i = s / e;
+    o.push(new E(
+      (1 - i) * n.x + i * t.x,
+      (1 - i) * n.y + i * t.y,
+      (1 - i) * n.z + i * t.z
+    ));
+  }
+  return new F(o);
+}
+const wn = {
+  line_from_start_end_divisions: V,
+  line_from_start_end_distance: $,
+  centroid: ft
+};
+function Ft(n, t, e, o) {
+  const s = [], i = [], r = [];
+  for (const a of e.keys())
+    if (a !== n) {
+      const c = e.get(a);
+      for (let l = 1; l <= c.points.length - 2; l++) {
+        const d = c.points[l];
+        ut(t, d) <= o && (s.push(d.x - t.x), i.push(d.y - t.y), r.push(d.z - t.z));
       }
     }
-  return n;
+  return new E(
+    t.x + 0.8 * I(s),
+    t.y + 0.8 * I(i),
+    t.z + 0.8 * I(r)
+  );
 }
-function fe(s, t) {
+function Gt(n, t) {
   const e = /* @__PURE__ */ new Map();
-  for (let n of s.keys())
-    e.set(n, new rt(s.get(n).points));
-  for (const n of e.keys()) {
-    const o = e.get(n);
+  for (const [o, s] of n) {
+    const i = s.points.map((a) => new E(a.x, a.y, a.z)), r = new F(i);
+    e.set(o, r);
+  }
+  for (const o of e.values()) {
     if (o.points.length < 2) continue;
-    let i, r;
-    for (let a = 0; a < o.points.length; a++)
-      i = o.points[a], r = t * Math.sin(Math.PI * a / (o.points.length - 1)), i.y = i.y + r;
+    const s = o.points.length - 1;
+    for (let i = 0; i < o.points.length; i++) {
+      const r = Math.sin(Math.PI * i / s);
+      o.points[i].y += t * r;
+    }
   }
   return e;
 }
-function me(s, t, e) {
-  let n = 0, o, i;
-  const r = (a) => {
-    const c = a[t];
-    return typeof c == "number" ? c : Number(c) || 0;
+function Ht(n, t, e) {
+  const o = (i) => {
+    const r = i[t];
+    return typeof r == "number" ? r : Number(r) || 0;
   };
-  for (let a of s.nodes.values())
-    o = r(a.data), o >= n && (n = o);
-  for (const a of s.nodes.values())
-    o = r(a.data), i = n > 0 ? o / n * e : 0, i = Math.max(0, i), i = Math.min(e, i), a.data.pos.y = i;
+  let s = 0;
+  for (const i of n.nodes.values()) {
+    const r = o(i.data);
+    r >= s && (s = r);
+  }
+  for (const i of n.nodes.values()) {
+    const r = o(i.data);
+    let a = s > 0 ? r / s * e : 0;
+    a = Math.min(e, Math.max(0, a)), i.data.pos.y = a;
+  }
 }
-async function ge(s, t, e, n) {
-  const o = s.get_adjacency(), i = await Dt.Dijkstra(s, t);
+async function pt(n, t, e) {
+  const o = /* @__PURE__ */ new Map();
+  for (const [i, r] of n)
+    o.set(i, new F(r.points));
+  const s = Math.pow(e, 2);
+  for (let i = 0; i < t; i++)
+    for (const r of o.keys()) {
+      const a = o.get(r);
+      for (let c = 1; c < a.points.length - 1; c++)
+        a.points[c] = Ft(r, a.points[c], o, s);
+    }
+  return o;
+}
+function Q(n, t) {
+  const e = /* @__PURE__ */ new Map();
+  for (const o of n.edges.keys()) {
+    const s = n.edges.get(o), i = n.nodes.get(s.start).data.pos, r = n.nodes.get(s.end).data.pos;
+    e.set(o, $(i, r, t));
+  }
+  return e;
+}
+function Yt(n, t) {
+  const e = /* @__PURE__ */ new Map();
+  for (const o of n.edges.keys()) {
+    const s = n.edges.get(o), i = n.nodes.get(s.start).data.pos, r = n.nodes.get(s.end).data.pos;
+    e.set(o, V(i, r, t));
+  }
+  return e;
+}
+async function Vt(n, t, e, o) {
+  const s = n.get_adjacency(), i = await H(n, t);
   let r = 0;
-  for (const p of i.values()) p > r && (r = p);
-  if ([...o.keys()].some((p) => !i.has(p))) {
+  for (const m of i.values()) m > r && (r = m);
+  if ([...s.keys()].some((m) => !i.has(m))) {
     r += 1;
-    for (const p of o.keys()) i.has(p) || i.set(p, r);
+    for (const m of s.keys()) i.has(m) || i.set(m, r);
   }
   const c = /* @__PURE__ */ new Map();
-  for (let p = 0; p <= r; p++) {
-    const g = [];
-    for (const w of i.keys())
-      p == i.get(w) && g.push(w);
-    c.set(p, g);
+  for (const [m, y] of i) {
+    const _ = c.get(y) || [];
+    _.push(m), c.set(y, _);
   }
-  const h = /* @__PURE__ */ new Map(), d = n.x || 0, f = n.y || 0, m = n.z || 0;
-  for (const p of o.keys()) {
-    const g = i.get(p) * e, w = c.get(i.get(p)), _ = 2 * Math.PI * (w.indexOf(p) / w.length), b = Math.sin(_) * g, M = Math.cos(_) * g, E = new L(b + d, -g + f, M + m);
-    h.set(p, E);
+  const l = /* @__PURE__ */ new Map(), d = o.x, h = o.y, u = o.z;
+  for (const m of s.keys()) {
+    const y = i.get(m), _ = y * e, S = c.get(y), D = 2 * Math.PI * (S.indexOf(m) / S.length);
+    l.set(m, new E(Math.sin(D) * _ + d, -_ + h, Math.cos(D) * _ + u));
   }
-  s.apply_position_map(h);
-  const u = Tt(s, 1), l = await St(u, 12, 5);
-  return { pmap: h, emap: l };
+  n.apply_position_map(l);
+  const f = Q(n, 1), p = await pt(f, 12, 5);
+  return { pmap: l, emap: p };
 }
-function ye(s, t) {
-  const e = s.get_map(), n = It(e.pmap, t), o = _e(e.emap, t);
-  s.apply_drawing_maps({ pmap: n, emap: o });
+function Kt(n, t) {
+  const e = /* @__PURE__ */ new Map(), o = /* @__PURE__ */ new Map();
+  for (const s of n.keys()) {
+    const i = Math.random() * t, r = Math.random() * t;
+    e.set(s, i), o.set(s, r);
+  }
+  return { posMapX: e, posMapY: o };
 }
-function It(s, t) {
+function Zt(n) {
+  const t = n.get_adjacency(), e = /* @__PURE__ */ new Map(), o = /* @__PURE__ */ new Map();
+  for (const i of t.keys())
+    e.set(i, Math.random() * 200), o.set(i, Math.random() * 200);
+  const s = /* @__PURE__ */ new Map();
+  for (const i of t.keys()) {
+    const r = e.get(i), a = o.get(i);
+    s.set(i, new E(r, 0, a));
+  }
+  return s;
+}
+function Wt(n, t) {
   const e = /* @__PURE__ */ new Map();
-  for (let n of s.keys()) {
-    const o = s.get(n);
-    e.set(n, new L(o.x + t.x, o.y + t.y, o.z + t.z));
+  for (const o of n.keys()) {
+    const i = n.get(o).points.map((r) => new E(r.x + t.x, r.y + t.y, r.z + t.z));
+    e.set(o, new F(i));
   }
   return e;
 }
-function _e(s, t) {
+function Xt(n, t) {
+  const e = n.get_map(), o = mt(e.pmap, t), s = Wt(e.emap, t);
+  n.apply_drawing_maps({ pmap: o, emap: s });
+}
+function mt(n, t) {
   const e = /* @__PURE__ */ new Map();
-  let n, o, i;
-  for (let r of s.keys()) {
-    n = [], o = s.get(r);
-    for (let a of o.points)
-      n.push(new L(a.x + t.x, a.y + t.y, a.z + t.z));
-    i = new rt(n), e.set(r, i);
+  for (const o of n.keys()) {
+    const s = n.get(o);
+    e.set(o, new E(s.x + t.x, s.y + t.y, s.z + t.z));
   }
   return e;
 }
-function we(s, t) {
-  let e, n, o, i;
-  for (const r of s.edges.keys())
-    e = s.edges.get(r), n = s.nodes.get(e.start).data.pos, o = s.nodes.get(e.end).data.pos, i = at.line_from_start_end_distance(
-      n,
-      o,
-      t
-    ), e.data.ldata = i;
+async function qt(n, t, e = 1e3, o = 1, s = 1) {
+  const i = n.get_adjacency(), { posMapX: r, posMapY: a } = Kt(i, e);
+  for (let m = 0; m < t; m++)
+    for (const y of i.keys())
+      $t(y, n, i, r, a, o, s);
+  const c = /* @__PURE__ */ new Map();
+  for (const m of r.keys())
+    c.set(m, new E(r.get(m), 0, a.get(m)));
+  const l = [], d = [], h = [];
+  for (const m of c.values())
+    l.push(m.x), d.push(m.y), h.push(m.z);
+  const u = I(l), f = I(d), p = I(h);
+  return mt(c, new E(-u, -f, -p));
 }
-function be(s, t) {
-  let e, n, o, i;
-  for (const r of s.edges.keys())
-    e = s.edges.get(r), n = s.nodes.get(e.start).data.pos, o = s.nodes.get(e.end).data.pos, i = at.line_from_start_end_divisions(n, o, t), e.data.ldata = i;
+function $t(n, t, e, o, s, i, r) {
+  const a = e.get(n), c = o.get(n), l = s.get(n), d = [], h = [];
+  a.forEach((z) => {
+    d.push(o.get(z)), h.push(s.get(z));
+  });
+  const u = I(d), f = I(h), p = [], m = [];
+  for (const z of t.nodes.keys())
+    z !== n && (p.push(o.get(z) - c), m.push(s.get(z) - l));
+  const y = I(p), _ = I(m), S = r * 1 / (y * y), D = r * 1 / (_ * _), P = i * (u - c), At = i * (f - l), Nt = i * (0 - c), kt = i * (0 - l);
+  o.set(n, S + Nt + P + c), s.set(n, D + kt + At + l);
 }
-const Me = {
-  SimulateKamadaKawai: de,
-  DrawEdgeLines: Tt,
-  DrawEdgeLinesDivisions: pe,
-  DrawEdgeBundling: St,
-  HivePlot: ge,
-  DisplaceEdgeInY: fe,
-  MoveGraph: ye,
-  InstanciateRandomPositions: ue,
-  DisplaceVertices: me,
-  // these two are special functions
-  UpdateEdgeLinesDist: we,
-  UpdateEdgeLinesDivs: be
+function Qt(n, t) {
+  b(t, "divDistance", Number.MIN_VALUE);
+  for (const e of n.edges.values()) {
+    const o = n.nodes.get(e.start), s = n.nodes.get(e.end), i = o.data.pos, r = s.data.pos;
+    e.data.ldata = $(i, r, t);
+  }
+}
+function Jt(n, t) {
+  for (const e of n.edges.values()) {
+    const o = n.nodes.get(e.start), s = n.nodes.get(e.end), i = o.data.pos, r = s.data.pos;
+    e.data.ldata = V(i, r, t);
+  }
+}
+const bn = {
+  SimulateKamadaKawai: qt,
+  DrawEdgeLines: Q,
+  DrawEdgeLinesDivisions: Yt,
+  DrawEdgeBundling: pt,
+  HivePlot: Vt,
+  DisplaceEdgeInY: Gt,
+  MoveGraph: Xt,
+  InstanciateRandomPositions: Zt,
+  DisplaceVertices: Ht,
+  UpdateEdgeLinesDist: Qt,
+  UpdateEdgeLinesDivs: Jt
 };
-async function xe(s) {
-  const t = s.split(/\r?\n/), e = [], n = /* @__PURE__ */ new Set();
+async function te(n) {
+  const t = n.split(/\r?\n/), e = [], o = /* @__PURE__ */ new Set();
   for (const a of t) {
     const c = a.trim();
     if (!c || c.startsWith("#")) continue;
-    const h = c.split(/\s+/);
-    if (h.length < 2 || !/^[+-]?\d+$/.test(h[0]) || !/^[+-]?\d+$/.test(h[1])) continue;
-    const d = Number(h[0]), f = Number(h[1]);
-    !Number.isSafeInteger(d) || !Number.isSafeInteger(f) || (e.push([d, f]), n.add(d), n.add(f));
+    const l = c.split(/\s+/);
+    if (l.length < 2) continue;
+    const d = l[0], h = l[1];
+    if (!/^[+-]?\d+$/.test(d) || !/^[+-]?\d+$/.test(h)) continue;
+    const u = Number(d), f = Number(h);
+    !Number.isSafeInteger(u) || !Number.isSafeInteger(f) || (e.push([u, f]), o.add(u), o.add(f));
   }
-  const o = /* @__PURE__ */ new Map();
-  for (const a of n)
-    o.set(a, new $({ pos: new L(0, 0, 0) }));
+  const s = /* @__PURE__ */ new Map();
+  for (const a of o)
+    s.set(a, new C({ pos: new E(0, 0, 0) }));
   const i = /* @__PURE__ */ new Map();
-  return e.forEach(([a, c], h) => {
-    i.set(h, new K(a, c, {}));
-  }), await V.create(o, i);
+  let r = 0;
+  for (const [a, c] of e)
+    i.set(r++, new k(a, c, {}));
+  return await N.create(s, i);
 }
-async function Ee() {
-  const s = te;
-  return await se.ConstructGraphNodeEdgesList(s.nodes, s.edges);
-}
-async function Pe() {
-  const s = ee, t = /* @__PURE__ */ new Map(), e = /* @__PURE__ */ new Map();
-  s.nodes.forEach((i) => {
-    const r = i.id, a = new L(i.px * 50, 0, i.py * 50), c = i.member, h = new $({ pos: a, size: 10, info: "Node Info", modularity: c });
-    t.set(r, h);
-  });
-  for (let i = 0; i < s.edges.length; i++) {
-    const r = s.edges[i], a = r[0], c = r[1], h = new K(a, c, {});
-    e.set(i, h);
+async function ee(n) {
+  const { vertices: t, edgeSet: e } = se(n), o = t.length / 3, s = /* @__PURE__ */ new Map();
+  for (let c = 0; c < o; c++)
+    s.set(c, new C({ pos: new E(0, 0, 0) }));
+  const i = /* @__PURE__ */ new Map();
+  let r = 0;
+  for (const c of e) {
+    const [l, d] = c.split(","), h = parseInt(l, 10), u = parseInt(d, 10);
+    i.set(r++, new k(h, u, {}));
   }
-  const n = await V.create(t, e), o = Me.DrawEdgeLines(n, 20);
-  return n.apply_edge_pos_maps(o), n;
+  return { graph: await N.create(s, i), positions: new Float32Array(t) };
 }
-async function ve(s) {
-  const t = s.split(/\r?\n/), e = [], n = /* @__PURE__ */ new Set(), o = [], i = [];
-  for (const m of t) {
-    const u = m.trim();
-    if (!u || u.startsWith("#")) continue;
-    const l = u.split(/\s+/);
-    if (l[0] === "v") {
-      const p = l.slice(1, 4).map(Number);
-      p.length === 3 && p.every((g) => Number.isFinite(Math.fround(g))) ? (o.push(e.length / 3), e.push(...p)) : o.push(void 0);
-    } else if (l[0] === "f") {
-      const p = l.slice(1).map((w) => w.split("/")[0]);
-      if (p.length < 3 || p.some((w) => !/^\d+$/.test(w))) continue;
-      const g = p.map(Number);
-      g.every((w) => Number.isSafeInteger(w) && w >= 1) && i.push(g);
+async function ne() {
+  return await ht(nt.nodes, nt.edges);
+}
+async function oe() {
+  const n = /* @__PURE__ */ new Map(), t = /* @__PURE__ */ new Map();
+  for (const s of K.nodes)
+    n.set(s.id, new C({
+      pos: new E(s.px * 50, 0, s.py * 50),
+      size: 10,
+      info: "Node Info",
+      modularity: s.member
+    }));
+  for (let s = 0; s < K.edges.length; s++) {
+    const i = K.edges[s];
+    t.set(s, new k(i[0], i[1], {}));
+  }
+  const e = await N.create(n, t), o = Q(e, 20);
+  return e.apply_edge_pos_maps(o), e;
+}
+function se(n) {
+  const t = [], e = /* @__PURE__ */ new Set(), o = [], s = [], i = n.split(/\r?\n/);
+  for (const r of i) {
+    const a = r.trim();
+    if (!a || a.startsWith("#")) continue;
+    const c = a.split(/\s+/);
+    if (c[0] === "v") {
+      const l = c.slice(1, 4).map(Number);
+      l.length === 3 && l.every((d) => Number.isFinite(Math.fround(d))) ? (o.push(t.length / 3), t.push(...l)) : o.push(void 0);
+    } else if (c[0] === "f") {
+      const l = c.slice(1).map((h) => h.split("/")[0]);
+      if (l.length < 3 || l.some((h) => !/^\d+$/.test(h))) continue;
+      const d = l.map(Number);
+      d.every((h) => Number.isSafeInteger(h) && h >= 1) && s.push(d);
     }
   }
-  for (const m of i) {
-    const u = m.map((l) => o[l - 1]);
-    if (!u.some((l) => l === void 0))
-      for (let l = 0; l < u.length; l++) {
-        const p = u[l], g = u[(l + 1) % u.length];
-        p !== g && n.add(p < g ? `${p},${g}` : `${g},${p}`);
+  for (const r of s) {
+    const a = r.map((c) => o[c - 1]);
+    if (!a.some((c) => c === void 0))
+      for (let c = 0; c < a.length; c++) {
+        const l = a[c], d = a[(c + 1) % a.length];
+        l !== d && e.add(l < d ? `${l},${d}` : `${d},${l}`);
       }
   }
-  const r = e.length / 3, a = /* @__PURE__ */ new Map();
-  for (let m = 0; m < r; m++)
-    a.set(m, new $({ pos: new L(0, 0, 0) }));
-  const c = /* @__PURE__ */ new Map();
-  let h = 0;
-  for (const m of n) {
-    const [u, l] = m.split(",").map((p) => parseInt(p, 10));
-    c.set(h++, new K(u, l, {}));
-  }
-  const d = await V.create(a, c), f = new Float32Array(e);
-  return { graph: d, positions: f };
+  return { vertices: t, edgeSet: e };
 }
-async function De() {
-  const { dwt_1005: s } = await import("./dwt_1005-C8KXz1aw.mjs"), t = s, e = /* @__PURE__ */ new Set();
-  for (const h of Object.keys(t)) {
-    const d = parseInt(h, 10);
-    e.add(d);
-    for (const f of t[h]) e.add(f);
-  }
-  const n = /* @__PURE__ */ new Set();
-  for (const h of Object.keys(t)) {
-    const d = parseInt(h, 10);
-    for (const f of t[h]) {
-      const m = Math.min(d, f), u = Math.max(d, f);
-      n.add(`${m},${u}`);
+async function ie() {
+  const { dwt_1005: n } = await import("./dwt_1005-C8KXz1aw.mjs"), t = n, e = /* @__PURE__ */ new Set(), o = /* @__PURE__ */ new Set();
+  for (const c of Object.keys(t)) {
+    const l = parseInt(c, 10);
+    e.add(l);
+    for (const d of t[c]) {
+      e.add(d);
+      const h = Math.min(l, d), u = Math.max(l, d);
+      o.add(`${h},${u}`);
     }
   }
-  const o = /* @__PURE__ */ new Map(), i = [...e].sort((h, d) => h - d);
-  for (const h of i)
-    o.set(h, new $({ pos: new L(0, 0, 0) }));
+  const s = [...e].sort((c, l) => c - l), i = /* @__PURE__ */ new Map();
+  for (const c of s)
+    i.set(c, new C({ pos: new E(0, 0, 0) }));
   const r = /* @__PURE__ */ new Map();
   let a = 0;
-  for (const h of n) {
-    const [d, f] = h.split(",").map((m) => parseInt(m, 10));
-    r.set(a++, new K(d, f, {}));
+  for (const c of o) {
+    const [l, d] = c.split(",").map((h) => parseInt(h, 10));
+    r.set(a++, new k(l, d, {}));
   }
-  return await V.create(o, r);
+  return await N.create(i, r);
 }
-const vn = { LoadZKC: Ee, LoadZKCSimulated: Pe, LoadGraphFromEdgeListText: xe, LoadGraphFromObjText: ve, LoadDwt1005: De };
-function Ae(s) {
-  let t = 0, e = 0;
-  for (const f of s)
-    f.length < 2 || (t += f.length * 2, e += (f.length - 1) * 6);
-  const n = new Float32Array(t * 3), o = new Float32Array(t * 3), i = new Float32Array(t * 3), r = new Float32Array(t), a = t > 65535 ? new Uint32Array(e) : new Uint16Array(e);
-  let c = 0, h = 0;
-  for (const f of s) {
-    const m = f.length;
-    if (m < 2) continue;
-    const u = c;
-    for (let l = 0; l < m; l++) {
-      const p = f[l], g = l > 0 ? f[l - 1] : p, w = l < m - 1 ? f[l + 1] : p;
-      for (let _ = -1; _ <= 1; _ += 2) {
-        const b = c * 3;
-        n[b] = p.x, n[b + 1] = p.y, n[b + 2] = p.z, o[b] = g.x, o[b + 1] = g.y, o[b + 2] = g.z, i[b] = w.x, i[b + 1] = w.y, i[b + 2] = w.z, r[c] = _, c++;
-      }
-    }
-    for (let l = 0; l < m - 1; l++) {
-      const p = u + l * 2;
-      a[h++] = p, a[h++] = p + 1, a[h++] = p + 2, a[h++] = p + 2, a[h++] = p + 1, a[h++] = p + 3;
-    }
-  }
-  const d = new y.BufferGeometry();
-  return d.setAttribute("position", new y.BufferAttribute(n, 3)), d.setAttribute("positionPrev", new y.BufferAttribute(o, 3)), d.setAttribute("positionNext", new y.BufferAttribute(i, 3)), d.setAttribute("side", new y.BufferAttribute(r, 1)), d.setIndex(new y.BufferAttribute(a, 1)), d.computeBoundingSphere(), d;
+const Mn = {
+  LoadZKC: ne,
+  LoadZKCSimulated: oe,
+  LoadGraphFromEdgeListText: te,
+  LoadGraphFromObjText: ee,
+  LoadDwt1005: ie
+}, re = `
+attribute float size;
+attribute vec3 customColor;
+
+varying vec3 vColor;
+
+void main() {
+    vColor = customColor;
+    vec4 mvPosition = modelViewMatrix * vec4( position, 1.0 );
+    gl_PointSize = size * ( 300.0 / -mvPosition.z );
+    gl_Position = projectionMatrix * mvPosition;
 }
-const Te = `
+`, ae = `
+uniform vec3 color;
+uniform sampler2D pointTexture;
+uniform float alpha;
+
+varying vec3 vColor;
+
+void main() {
+    gl_FragColor = vec4( color * vColor, alpha );
+    gl_FragColor = gl_FragColor * texture2D( pointTexture, gl_PointCoord );
+    // colors are linear (THREE.Color); convert to the renderer's output color space
+    #include <colorspace_fragment>
+}
+`, ce = `
 attribute vec3 positionPrev;
 attribute vec3 positionNext;
 attribute float side;
@@ -999,381 +931,307 @@ void main() {
 
   gl_Position = clipPos;
 }
-`, Se = `
+`, le = `
 uniform vec3 color;
 
 void main() {
   gl_FragColor = vec4(color, 1.0);
 }
 `;
-function Ie(s = {}) {
-  const t = s.color ?? 16777215, e = s.lineWidth ?? 2, n = s.resolution ?? new y.Vector2(800, 700), o = new y.Color(t);
-  return new y.ShaderMaterial({
+function he(n = {}) {
+  const t = n.color ?? 16777215, e = n.lineWidth ?? 2, o = n.resolution ?? new g.Vector2(800, 700), s = new g.Color(t);
+  return new g.ShaderMaterial({
     uniforms: {
-      resolution: { value: n },
+      resolution: { value: o },
       lineWidth: { value: e },
-      color: { value: new y.Vector3(o.r, o.g, o.b) }
+      color: { value: new g.Vector3(s.r, s.g, s.b) }
     },
-    vertexShader: Te,
-    fragmentShader: Se,
+    vertexShader: ce,
+    fragmentShader: le,
     transparent: !1,
     depthTest: !0,
-    side: y.DoubleSide
+    side: g.DoubleSide
   });
 }
-const ke = 2;
-function Ne(s) {
-  return s >= 1 ? Math.max(1, Math.round(s)) : Math.max(1, Math.round(s * 100));
-}
-function kt(s, t, e, n = ke) {
-  const o = [], i = [], r = [];
-  for (const [f, m] of s.entries()) {
-    if (!(m != null && m.points) || m.points.length < 2) continue;
-    const u = m.points.map((l) => new y.Vector3(l.x * t, l.y * t, l.z * t));
-    o.push(u);
-    for (let l = 0; l < u.length - 1; l++) {
-      const p = u[l], g = u[l + 1];
-      i.push(p.x, p.y, p.z, g.x, g.y, g.z), r.push(f);
+const de = 65535;
+function ue(n, t, e, o, s, i, r, a) {
+  let c = t, l = e;
+  const d = c, h = n.length;
+  for (let u = 0; u < h; u++) {
+    const f = n[u], p = u > 0 ? n[u - 1] : f, m = u < h - 1 ? n[u + 1] : f;
+    for (let y = -1; y <= 1; y += 2) {
+      const _ = c * 3;
+      o[_] = f.x, o[_ + 1] = f.y, o[_ + 2] = f.z, s[_] = p.x, s[_ + 1] = p.y, s[_ + 2] = p.z, i[_] = m.x, i[_ + 1] = m.y, i[_ + 2] = m.z, r[c] = y, c++;
     }
   }
-  const a = new y.Group();
-  if (o.length === 0) return a;
-  const c = Ie({ color: e, lineWidth: Ne(n) }), h = new y.Mesh(Ae(o), c);
-  h.userData = { segmentEdgeIds: r };
-  const d = new y.LineSegments(
-    new y.BufferGeometry().setAttribute(
-      "position",
-      new y.Float32BufferAttribute(i, 3)
-    )
+  for (let u = 0; u < h - 1; u++) {
+    const f = d + u * 2;
+    a[l++] = f, a[l++] = f + 1, a[l++] = f + 2, a[l++] = f + 2, a[l++] = f + 1, a[l++] = f + 3;
+  }
+  return { v: c, k: l };
+}
+function fe(n) {
+  let t = 0, e = 0;
+  for (const h of n)
+    h.length >= 2 && (t += h.length * 2, e += (h.length - 1) * 6);
+  const o = new Float32Array(t * 3), s = new Float32Array(t * 3), i = new Float32Array(t * 3), r = new Float32Array(t), a = t > de ? new Uint32Array(e) : new Uint16Array(e);
+  let c = 0, l = 0;
+  for (const h of n) {
+    if (h.length < 2) continue;
+    const { v: u, k: f } = ue(h, c, l, o, s, i, r, a);
+    c = u, l = f;
+  }
+  const d = new g.BufferGeometry();
+  return d.setAttribute("position", new g.BufferAttribute(o, 3)), d.setAttribute("positionPrev", new g.BufferAttribute(s, 3)), d.setAttribute("positionNext", new g.BufferAttribute(i, 3)), d.setAttribute("side", new g.BufferAttribute(r, 1)), d.setIndex(new g.BufferAttribute(a, 1)), d.computeBoundingSphere(), d;
+}
+function gt(n, t, e, o = 2) {
+  const s = [], i = [], r = [];
+  for (const [h, u] of n.entries()) {
+    if (u.points.length < 2) continue;
+    const f = u.points.map((p) => new g.Vector3(p.x * t, p.y * t, p.z * t));
+    s.push(f);
+    for (let p = 0; p < f.length - 1; p++) {
+      const m = f[p], y = f[p + 1];
+      i.push(m.x, m.y, m.z), i.push(y.x, y.y, y.z), r.push(h);
+    }
+  }
+  const a = new g.Group();
+  if (s.length === 0) return a;
+  const c = he({ color: e, lineWidth: pe(o) }), l = new g.Mesh(fe(s), c);
+  l.userData = { segmentEdgeIds: r };
+  const d = new g.LineSegments(
+    new g.BufferGeometry().setAttribute("position", new g.Float32BufferAttribute(i, 3))
   );
-  return h.raycast = (f, m) => {
-    d.matrixWorld.copy(h.matrixWorld);
-    const u = [];
-    d.raycast(f, u);
-    for (const l of u) m.push({ ...l, object: h });
-  }, h.onBeforeRender = (f) => {
-    f.getSize(c.uniforms.resolution.value);
-  }, a.add(h), a;
+  return l.raycast = (h, u) => {
+    d.matrixWorld.copy(l.matrixWorld);
+    const f = [];
+    d.raycast(h, f);
+    for (const p of f) u.push({ ...p, object: l });
+  }, l.onBeforeRender = (h) => {
+    h.getSize(c.uniforms.resolution.value);
+  }, a.add(l), a;
 }
-const Le = `
-attribute float size;
-attribute vec3 customColor;
-
-varying vec3 vColor;
-
-void main() {
-    vColor = customColor;
-    vec4 mvPosition = modelViewMatrix * vec4( position, 1.0 );
-    gl_PointSize = size * ( 300.0 / -mvPosition.z );
-    gl_Position = projectionMatrix * mvPosition;
+function pe(n) {
+  return n >= 1 ? Math.max(1, Math.round(n)) : Math.max(1, Math.round(n * 100));
 }
-`, ze = `
-uniform vec3 color;
-uniform sampler2D pointTexture;
-uniform float alpha;
-
-varying vec3 vColor;
-
-void main() {
-    gl_FragColor = vec4( color * vColor, alpha );
-    gl_FragColor = gl_FragColor * texture2D( pointTexture, gl_PointCoord );
-    // colors are linear (THREE.Color); convert to the renderer's output color space
-    #include <colorspace_fragment>
-}
-`;
-function Nt(s) {
-  return new y.ShaderMaterial({
-    uniforms: {
-      color: { value: new y.Color(16777215) },
-      // base color multiplied with per-vertex customColor
-      pointTexture: {
-        value: new y.TextureLoader().load("./Textures/Square.png")
-      },
-      alpha: { value: s }
-    },
-    vertexShader: Le,
-    fragmentShader: ze,
-    transparent: s < 1,
-    depthWrite: s >= 1
-  });
-}
-function Lt(s, t = 1, e = 1, n = 16777215, o = 1) {
-  const i = [], r = s.get_position_map();
-  let a;
-  const c = [];
-  typeof e == "number" ? a = Array(s.nodes.size).fill(e) : a = e;
-  const h = [], d = new y.Color(n);
-  let f = 0, m;
-  for (let g of s.nodes.keys())
-    m = r.get(g), i.push(
-      m.x * t,
-      m.y * t,
-      m.z * t
-    ), d.toArray(c, f * 3), h.push(g), f += 1;
-  const u = new y.BufferGeometry();
-  u.setAttribute(
-    "position",
-    new y.Float32BufferAttribute(i, 3)
-  ), u.setAttribute(
-    "customColor",
-    new y.Float32BufferAttribute(c, 3)
-  ), u.setAttribute("size", new y.Float32BufferAttribute(a, 1)), u.setAttribute("label", new y.Int32BufferAttribute(h, 1)), u.name = "nodes";
-  const l = Nt(o), p = new y.Group();
-  return p.add(new y.Points(u, l)), p;
-}
-function Ce(s, t = 1, e = 1, n = 16777215, o = 1) {
-  const i = s.get_node_ids_order(), r = i.length, a = s.get_position_map(), c = [];
-  let h;
-  const d = [], f = i.slice(), m = new y.Color(n);
-  for (let _ = 0; _ < r; _++) {
-    const b = a.get(i[_]);
-    c.push(
-      b.x * t,
-      b.y * t,
-      b.z * t
-    ), m.toArray(d, _ * 3);
-  }
-  typeof e == "number" ? h = Array(r).fill(e) : h = e;
-  const u = new y.BufferGeometry();
-  u.setAttribute(
-    "position",
-    new y.Float32BufferAttribute(c, 3)
-  ), u.setAttribute(
-    "customColor",
-    new y.Float32BufferAttribute(d, 3)
-  ), u.setAttribute("size", new y.Float32BufferAttribute(h, 1)), u.setAttribute("label", new y.Int32BufferAttribute(f, 1)), u.name = "nodes";
-  const l = Nt(o), p = new y.Group();
-  p.add(new y.Points(u, l));
-  const g = u.getAttribute("position");
-  function w(_) {
-    const b = g.array;
-    if (_ instanceof Float32Array)
-      for (let M = 0; M < r * 3; M++)
-        b[M] = _[M] * t;
-    else
-      for (let M = 0; M < r; M++) {
-        const E = _.get(i[M]);
-        b[M * 3] = E.x * t, b[M * 3 + 1] = E.y * t, b[M * 3 + 2] = E.z * t;
-      }
-    g.needsUpdate = !0;
-  }
-  return { group: p, updatePositions: w };
-}
-function je(s, t = 1, e = 16777215, n = 0.4) {
-  const o = s.get_edge_map();
-  return zt(o, t, e, n);
-}
-function zt(s, t, e = 16777215, n = 0.4) {
-  return kt(s, t, e, n);
-}
-function Re(s, t = 1, e = 16777215) {
-  const n = s.get_edge_map();
-  return Ct(n, t, e);
-}
-function Oe(s, t = 1, e = 16777215) {
-  const n = new y.LineSegments(
-    new y.BufferGeometry(),
-    new y.LineBasicMaterial({ color: e })
-  ), o = new y.Group();
-  o.add(n);
-  function i() {
-    const { positions: r, segmentEdgeIds: a } = jt(s.get_edge_map(), t), c = n.geometry.getAttribute("position");
-    c && c.array.length === r.length ? (c.array.set(r), c.needsUpdate = !0, n.geometry.boundingSphere = null) : (n.geometry.dispose(), n.geometry = new y.BufferGeometry(), n.geometry.setAttribute("position", new y.BufferAttribute(r, 3))), n.userData = { segmentEdgeIds: a };
-  }
-  return i(), { group: o, updateEdges: i };
-}
-function Be(s, t, e, n = 16777215, o = 5) {
-  const i = s.get_position_map(), r = e.map((c) => i.get(c)).filter((c) => c != null);
-  if (r.length < 2) return new y.Group();
-  const a = new rt(r);
-  return kt(/* @__PURE__ */ new Map([[0, a]]), t, n, o);
-}
-function Ct(s, t = 1, e = 16777215) {
-  const { positions: n, segmentEdgeIds: o } = jt(s, t), i = new y.BufferGeometry();
-  i.setAttribute("position", new y.BufferAttribute(n, 3));
-  const r = new y.LineSegments(
-    i,
-    new y.LineBasicMaterial({ color: e })
-  );
-  r.userData = { segmentEdgeIds: o };
-  const a = new y.Group();
+const O = new g.Matrix4(), R = new g.Vector3(), Y = new g.Quaternion(), U = new g.Vector3();
+function yt(n, t = 1, e = 16777215, o = 10) {
+  const s = Array.from(n.keys()), i = typeof o == "number" ? Array(s.length).fill(o) : o, r = _t(s, n, t, e, i), a = new g.Group();
   return a.add(r), a;
 }
-function jt(s, t) {
-  let e = 0;
-  for (const r of s.values()) e += Math.max(0, r.points.length - 1);
-  const n = new Float32Array(e * 6), o = [];
-  let i = 0;
-  for (const [r, a] of s.entries()) {
-    const c = a.points;
-    for (let h = 0; h < c.length - 1; h++) {
-      const d = c[h], f = c[h + 1];
-      n[i++] = d.x * t, n[i++] = d.y * t, n[i++] = d.z * t, n[i++] = f.x * t, n[i++] = f.y * t, n[i++] = f.z * t, o.push(r);
-    }
-  }
-  return { positions: n, segmentEdgeIds: o };
-}
-const Z = new y.Matrix4(), X = new y.Vector3(), nt = new y.Quaternion(), W = new y.Vector3();
-function Rt(s, t = 1, e = 16777215, n = 10) {
-  const o = s.size, i = Array.from(s.entries()), r = typeof n == "number" ? Array(o).fill(n) : n, a = new y.BoxGeometry(1, 1, 1), c = new y.MeshBasicMaterial({ color: e }), h = new y.InstancedMesh(a, c, o);
-  h.name = "boxVertices", nt.identity();
-  for (let f = 0; f < o; f++) {
-    const m = i[f][1], u = r[f];
-    X.set(
-      m.x * t,
-      m.y * t,
-      m.z * t
-    ), W.set(u, u, u), Z.compose(
-      X,
-      nt,
-      W
-    ), h.setMatrixAt(f, Z);
-  }
-  h.instanceMatrix.needsUpdate = !0, h.userData = { nodeIds: i.map((f) => f[0]) };
-  const d = new y.Group();
-  return d.add(h), d;
-}
-function Ue(s, t = 1, e = 16777215, n = 10) {
-  const o = s.get_node_ids_order(), i = o.length, r = s.get_position_map(), a = typeof n == "number" ? Array(i).fill(n) : n, c = new y.BoxGeometry(1, 1, 1), h = new y.MeshBasicMaterial({ color: e }), d = new y.InstancedMesh(c, h, i);
-  d.name = "boxVertices", nt.identity();
-  for (let u = 0; u < i; u++) {
-    const l = r.get(o[u]), p = a[u];
-    X.set(
-      l.x * t,
-      l.y * t,
-      l.z * t
-    ), W.set(p, p, p), Z.compose(
-      X,
-      nt,
-      W
-    ), d.setMatrixAt(u, Z);
-  }
-  d.instanceMatrix.needsUpdate = !0, d.userData = { nodeIds: o.slice() };
-  const f = new y.Group();
-  f.add(d);
-  function m(u) {
-    if (u instanceof Float32Array)
-      for (let l = 0; l < i; l++)
-        X.set(
-          u[l * 3] * t,
-          u[l * 3 + 1] * t,
-          u[l * 3 + 2] * t
-        ), W.set(a[l], a[l], a[l]), Z.compose(
-          X,
-          nt,
-          W
-        ), d.setMatrixAt(l, Z);
-    else
-      for (let l = 0; l < i; l++) {
-        const p = u.get(o[l]);
-        X.set(p.x * t, p.y * t, p.z * t), W.set(a[l], a[l], a[l]), Z.compose(
-          X,
-          nt,
-          W
-        ), d.setMatrixAt(l, Z);
-      }
-    d.instanceMatrix.needsUpdate = !0;
-  }
-  return { group: f, updatePositions: m };
-}
-function Fe(s, t = 1, e = 16777215, n = 10) {
-  const o = s.get_position_map();
-  return Rt(o, t, e, n);
-}
-function He(s, t = 16, e = 16777215, n = 10) {
-  let o;
-  typeof n == "number" ? o = Array(s.size).fill(n) : o = n;
-  const i = new y.Group(), r = new y.MeshBasicMaterial({ color: e });
+function me(n, t = 16, e = 16777215, o = 10) {
+  const s = typeof o == "number" ? Array(n.size).fill(o) : o, i = new g.Group(), r = new g.MeshBasicMaterial({ color: e });
   let a = 0;
-  for (const [c, h] of s) {
-    const d = o[a], f = 2 * d * Math.PI, m = Math.ceil(f / t), u = new y.CylinderGeometry(d, d, 10, m);
-    u.name = String(c);
-    const l = new y.Mesh(u, r);
-    l.position.set(h.x, h.y, h.z), i.add(l), a += 1;
+  for (const [c, l] of n) {
+    const d = s[a], h = 2 * d * Math.PI, u = Math.ceil(h / t), f = new g.CylinderGeometry(d, d, 10, u);
+    f.name = String(c);
+    const p = new g.Mesh(f, r);
+    p.position.set(l.x, l.y, l.z), i.add(p), a += 1;
   }
   return i;
 }
-async function Ye(s, t) {
+async function ge(n, t) {
   const e = /* @__PURE__ */ new Map();
-  let n, o;
-  for (let m of s.nodes.keys()) {
-    n = s.nodes.get(m);
-    const u = n.data[t];
-    o = typeof u == "number" ? u : u != null ? Number(u) : void 0, o !== void 0 && (e.has(o) ? e.get(o).push(m) : e.set(o, [m]));
+  for (const i of n.nodes.keys()) {
+    const a = n.nodes.get(i).data[t], c = typeof a == "number" ? a : a != null ? Number(a) : void 0;
+    c !== void 0 && (e.has(c) ? e.get(c).push(i) : e.set(c, [i]));
   }
-  const i = /* @__PURE__ */ new Map(), r = /* @__PURE__ */ new Map();
-  let a, c, h, d;
-  for (let m of e.keys())
-    a = e.get(m), c = await Dt.SelectSubgraph(s, a), h = Lt(c, 1), i.set(m, h), d = Ot(c, 0.03), r.set(m, d);
-  return {
-    nodeGroups: i,
-    EdgeGroups: r
-  };
+  const o = /* @__PURE__ */ new Map(), s = /* @__PURE__ */ new Map();
+  for (const i of e.keys()) {
+    const r = e.get(i), a = await lt(n, r);
+    o.set(i, vt(a, 1)), s.set(i, xt(a, 0.03));
+  }
+  return { nodeGroups: o, EdgeGroups: s };
 }
-function Ot(s, t, e = 16777215) {
-  const n = new y.Group(), o = new y.LineBasicMaterial({ color: e });
-  let i, r, a;
-  for (let c of s.edges.values())
-    if (Math.random() <= t) {
-      i = s.nodes.get(c.start).data.pos, r = s.nodes.get(c.end).data.pos, a = [], a.push(new y.Vector3(i.x, i.y, i.z)), a.push(new y.Vector3(r.x, r.y, r.z));
-      const h = new y.BufferGeometry().setFromPoints(a), d = new y.Line(h, o);
-      n.add(d);
+function _t(n, t, e, o, s) {
+  const i = n.length, r = new g.BoxGeometry(1, 1, 1), a = new g.MeshBasicMaterial({ color: o }), c = new g.InstancedMesh(r, a, i);
+  c.name = "boxVertices", Y.identity();
+  for (let l = 0; l < i; l++) {
+    const d = t.get(n[l]), h = s[l];
+    R.set(d.x * e, d.y * e, d.z * e), U.set(h, h, h), O.compose(R, Y, U), c.setMatrixAt(l, O);
+  }
+  return c.instanceMatrix.needsUpdate = !0, c.userData = { nodeIds: n.slice() }, c;
+}
+function wt(n, t) {
+  let e = 0;
+  for (const r of n.values())
+    e += Math.max(0, r.points.length - 1);
+  const o = new Float32Array(e * 6), s = [];
+  let i = 0;
+  for (const [r, a] of n.entries())
+    for (let c = 0; c < a.points.length - 1; c++) {
+      const l = a.points[c], d = a.points[c + 1];
+      o[i++] = l.x * t, o[i++] = l.y * t, o[i++] = l.z * t, o[i++] = d.x * t, o[i++] = d.y * t, o[i++] = d.z * t, s.push(r);
     }
-  return n;
+  return { positions: o, segmentEdgeIds: s };
 }
-function Ve(s, t, e) {
+function bt(n, t, e, o, s) {
+  const i = n.length, r = typeof o == "number" ? Array(i).fill(o) : o, a = [], c = [], l = n.slice(), d = new g.Color(s);
+  for (let u = 0; u < i; u++) {
+    const f = t.get(n[u]);
+    a.push(f.x * e, f.y * e, f.z * e), d.toArray(c, u * 3);
+  }
+  const h = new g.BufferGeometry();
+  return h.setAttribute("position", new g.Float32BufferAttribute(a, 3)), h.setAttribute("customColor", new g.Float32BufferAttribute(c, 3)), h.setAttribute("size", new g.Float32BufferAttribute(r, 1)), h.setAttribute("label", new g.Int32BufferAttribute(l, 1)), h.name = "nodes", h;
+}
+function ye(n, t, e) {
   try {
-    const n = s instanceof y.Group ? s.children[0] : s, o = n == null ? void 0 : n.geometry;
-    if (!(o != null && o.attributes)) return;
-    const i = o.attributes.customColor, r = i == null ? void 0 : i.array;
+    const o = n instanceof g.Group ? n.children[0] : n, s = o == null ? void 0 : o.geometry;
+    if (!(s != null && s.attributes)) return;
+    const i = s.attributes.customColor, r = i == null ? void 0 : i.array;
     if (!r || r.length === 0) return;
-    const a = new y.Color(e), c = o.attributes.label, h = c == null ? void 0 : c.array;
-    h && h.length > 0 ? t.forEach((d) => {
-      for (let f = 0; f < h.length; f++)
-        if (h[f] === d) {
-          const m = f * 3;
-          m + 2 < r.length && (r[m] = a.r, r[m + 1] = a.g, r[m + 2] = a.b);
-          break;
-        }
-    }) : t.forEach((d) => {
-      const f = d * 3;
-      f + 2 < r.length && (r[f] = a.r, r[f + 1] = a.g, r[f + 2] = a.b);
-    }), i.needsUpdate = !0;
+    const a = new g.Color(e), c = s.attributes.label, l = c == null ? void 0 : c.array;
+    if (l && l.length > 0) {
+      for (const d of t)
+        for (let h = 0; h < l.length; h++)
+          if (l[h] === d) {
+            const u = h * 3;
+            u + 2 < r.length && (r[u] = a.r, r[u + 1] = a.g, r[u + 2] = a.b);
+            break;
+          }
+    } else
+      for (const d of t) {
+        const h = d * 3;
+        h + 2 < r.length && (r[h] = a.r, r[h + 1] = a.g, r[h + 2] = a.b);
+      }
+    i.needsUpdate = !0;
   } catch {
   }
 }
-function Ge(s) {
+function Mt(n) {
+  return new g.ShaderMaterial({
+    uniforms: {
+      color: { value: new g.Color(16777215) },
+      pointTexture: { value: new g.TextureLoader().load("./Textures/Square.png") },
+      alpha: { value: n }
+    },
+    vertexShader: re,
+    fragmentShader: ae,
+    transparent: n < 1,
+    depthWrite: n >= 1
+  });
+}
+function xt(n, t, e = 16777215) {
+  const o = new g.Group(), s = new g.LineBasicMaterial({ color: e });
+  for (const i of n.edges.values())
+    if (Math.random() <= t) {
+      const r = n.nodes.get(i.start).data.pos, a = n.nodes.get(i.end).data.pos, c = [
+        new g.Vector3(r.x, r.y, r.z),
+        new g.Vector3(a.x, a.y, a.z)
+      ], l = new g.BufferGeometry().setFromPoints(c), d = new g.Line(l, s);
+      o.add(d);
+    }
+  return o;
+}
+function Et(n, t, e = 16777215, o = 0.4) {
+  return gt(n, t, e, o);
+}
+function _e(n, t, e, o = 16777215, s = 5) {
+  const i = n.get_position_map(), r = e.map((c) => i.get(c)).filter((c) => c != null);
+  if (r.length < 2)
+    return new g.Group();
+  const a = new F(r);
+  return gt(/* @__PURE__ */ new Map([[0, a]]), t, o, s);
+}
+function Pt(n, t = 1, e = 16777215) {
+  const { positions: o, segmentEdgeIds: s } = wt(n, t), i = new g.BufferGeometry();
+  i.setAttribute("position", new g.BufferAttribute(o, 3));
+  const r = new g.LineSegments(i, new g.LineBasicMaterial({ color: e }));
+  r.userData = { segmentEdgeIds: s };
+  const a = new g.Group();
+  return a.add(r), a;
+}
+function we(n, t = 1, e = 16777215, o = 10) {
+  const s = n.get_position_map();
+  return yt(s, t, e, o);
+}
+function be(n, t = 1, e = 16777215, o = 10) {
+  const s = n.get_node_ids_order(), i = s.length, r = n.get_position_map(), a = typeof o == "number" ? Array(i).fill(o) : o, c = _t(s, r, t, e, a), l = new g.Group();
+  return l.add(c), { group: l, updatePositions: (h) => {
+    if (h instanceof Float32Array)
+      for (let u = 0; u < i; u++)
+        R.set(
+          h[u * 3] * t,
+          h[u * 3 + 1] * t,
+          h[u * 3 + 2] * t
+        ), U.set(a[u], a[u], a[u]), O.compose(R, Y, U), c.setMatrixAt(u, O);
+    else
+      for (let u = 0; u < i; u++) {
+        const f = h.get(s[u]);
+        R.set(f.x * t, f.y * t, f.z * t), U.set(a[u], a[u], a[u]), O.compose(R, Y, U), c.setMatrixAt(u, O);
+      }
+    c.instanceMatrix.needsUpdate = !0;
+  } };
+}
+function Me(n, t = 1, e = 16777215, o = 0.4) {
+  return Et(n.get_edge_map(), t, e, o);
+}
+function xe(n, t = 1, e = 16777215) {
+  const o = n.get_edge_map();
+  return Pt(o, t, e);
+}
+function Ee(n, t = 1, e = 16777215) {
+  const o = new g.LineSegments(new g.BufferGeometry(), new g.LineBasicMaterial({ color: e })), s = new g.Group();
+  s.add(o);
+  const i = () => {
+    const { positions: r, segmentEdgeIds: a } = wt(n.get_edge_map(), t), c = o.geometry.getAttribute("position");
+    c && c.array.length === r.length ? (c.array.set(r), c.needsUpdate = !0, o.geometry.boundingSphere = null) : (o.geometry.dispose(), o.geometry = new g.BufferGeometry(), o.geometry.setAttribute("position", new g.BufferAttribute(r, 3))), o.userData = { segmentEdgeIds: a };
+  };
+  return i(), { group: s, updateEdges: i };
+}
+function vt(n, t = 1, e = 1, o = 16777215, s = 1) {
+  const i = Array.from(n.nodes.keys()), r = n.get_position_map(), a = bt(i, r, t, e, o), c = Mt(s), l = new g.Group();
+  return l.add(new g.Points(a, c)), l;
+}
+function Pe(n, t = 1, e = 1, o = 16777215, s = 1) {
+  const i = n.get_node_ids_order(), r = i.length, a = n.get_position_map(), c = bt(i, a, t, e, o), l = Mt(s), d = new g.Group();
+  d.add(new g.Points(c, l));
+  const h = c.getAttribute("position");
+  return { group: d, updatePositions: (f) => {
+    const p = h.array;
+    if (f instanceof Float32Array)
+      for (let m = 0; m < r * 3; m++)
+        p[m] = f[m] * t;
+    else
+      for (let m = 0; m < r; m++) {
+        const y = f.get(i[m]);
+        p[m * 3] = y.x * t, p[m * 3 + 1] = y.y * t, p[m * 3 + 2] = y.z * t;
+      }
+    h.needsUpdate = !0;
+  } };
+}
+function ve(n) {
   var t, e;
   try {
-    const n = s instanceof y.Group ? s.children[0] : s, o = (e = (t = n == null ? void 0 : n.geometry) == null ? void 0 : t.attributes) == null ? void 0 : e.customColor, i = o == null ? void 0 : o.array;
+    const o = n instanceof g.Group ? n.children[0] : n, s = (e = (t = o == null ? void 0 : o.geometry) == null ? void 0 : t.attributes) == null ? void 0 : e.customColor, i = s == null ? void 0 : s.array;
     if (!i || i.length === 0) return;
-    const r = o.count;
+    const r = s.count;
     for (let a = 0; a < r; a++) {
       const c = a * 3;
       i[c] = 1, i[c + 1] = 1, i[c + 2] = 1;
     }
-    o.needsUpdate = !0;
+    s.needsUpdate = !0;
   } catch {
   }
 }
-const Dn = {
-  DrawTHREEGraphVertices: Lt,
-  DrawTHREEGraphVerticesMutable: Ce,
-  DrawTHREEGraphEdgesThick: je,
-  DrawTHREEGraphEdgesThin: Re,
-  DrawTHREEGraphEdgesThinMutable: Oe,
-  DrawThickPathFromNodeIds: Be,
-  AddBoxBasedImaging: Rt,
-  AddInModularityBasedPointGroups: Ye,
-  DrawThinEdgesFromEdgeMap: Ct,
-  DrawThickEdgesFromEdgeMap: zt,
-  AddCylinderBasedImaging: He,
-  DrawSimplifiedEdges: Ot,
-  ChangeTheVertexColours: Ve,
-  ResetVertexColors: Ge,
-  DrawTHREEBoxBasedVertices: Fe,
-  DrawTHREEBoxBasedVerticesMutable: Ue
-}, wt = { type: "change" }, ft = { type: "start" }, Bt = { type: "end" }, ct = new Xt(), bt = new Wt(), Ke = Math.cos(70 * qt.DEG2RAD), k = new Y(), O = 2 * Math.PI, D = {
+const xn = {
+  DrawTHREEGraphVertices: vt,
+  DrawTHREEGraphVerticesMutable: Pe,
+  DrawTHREEGraphEdgesThick: Me,
+  DrawTHREEGraphEdgesThin: xe,
+  DrawTHREEGraphEdgesThinMutable: Ee,
+  DrawThickPathFromNodeIds: _e,
+  AddBoxBasedImaging: yt,
+  AddInModularityBasedPointGroups: ge,
+  DrawThinEdgesFromEdgeMap: Pt,
+  DrawThickEdgesFromEdgeMap: Et,
+  AddCylinderBasedImaging: me,
+  DrawSimplifiedEdges: xt,
+  ChangeTheVertexColours: ye,
+  ResetVertexColors: ve,
+  DrawTHREEBoxBasedVertices: we,
+  DrawTHREEBoxBasedVerticesMutable: be
+}, ot = { type: "change" }, J = { type: "start" }, Dt = { type: "end" }, G = new Ct(), st = new zt(), De = Math.cos(70 * jt.DEG2RAD), M = new A(), v = 2 * Math.PI, w = {
   NONE: -1,
   ROTATE: 0,
   DOLLY: 1,
@@ -1382,10 +1240,10 @@ const Dn = {
   TOUCH_PAN: 4,
   TOUCH_DOLLY_PAN: 5,
   TOUCH_DOLLY_ROTATE: 6
-}, ht = 1e-6;
-class Ze extends Zt {
+}, Z = 1e-6;
+class Se extends Lt {
   constructor(t, e = null) {
-    super(t, e), this.state = D.NONE, this.enabled = !0, this.target = new Y(), this.cursor = new Y(), this.minDistance = 0, this.maxDistance = 1 / 0, this.minZoom = 0, this.maxZoom = 1 / 0, this.minTargetRadius = 0, this.maxTargetRadius = 1 / 0, this.minPolarAngle = 0, this.maxPolarAngle = Math.PI, this.minAzimuthAngle = -1 / 0, this.maxAzimuthAngle = 1 / 0, this.enableDamping = !1, this.dampingFactor = 0.05, this.enableZoom = !0, this.zoomSpeed = 1, this.enableRotate = !0, this.rotateSpeed = 1, this.enablePan = !0, this.panSpeed = 1, this.screenSpacePanning = !0, this.keyPanSpeed = 7, this.zoomToCursor = !1, this.autoRotate = !1, this.autoRotateSpeed = 2, this.keys = { LEFT: "ArrowLeft", UP: "ArrowUp", RIGHT: "ArrowRight", BOTTOM: "ArrowDown" }, this.mouseButtons = { LEFT: st.ROTATE, MIDDLE: st.DOLLY, RIGHT: st.PAN }, this.touches = { ONE: et.ROTATE, TWO: et.DOLLY_PAN }, this.target0 = this.target.clone(), this.position0 = this.object.position.clone(), this.zoom0 = this.object.zoom, this._domElementKeyEvents = null, this._lastPosition = new Y(), this._lastQuaternion = new yt(), this._lastTargetPosition = new Y(), this._quat = new yt().setFromUnitVectors(t.up, new Y(0, 1, 0)), this._quatInverse = this._quat.clone().invert(), this._spherical = new _t(), this._sphericalDelta = new _t(), this._scale = 1, this._panOffset = new Y(), this._rotateStart = new H(), this._rotateEnd = new H(), this._rotateDelta = new H(), this._panStart = new H(), this._panEnd = new H(), this._panDelta = new H(), this._dollyStart = new H(), this._dollyEnd = new H(), this._dollyDelta = new H(), this._dollyDirection = new Y(), this._mouse = new H(), this._performCursorZoom = !1, this._pointers = [], this._pointerPositions = {}, this._controlActive = !1, this._onPointerMove = We.bind(this), this._onPointerDown = Xe.bind(this), this._onPointerUp = qe.bind(this), this._onContextMenu = sn.bind(this), this._onMouseWheel = Je.bind(this), this._onKeyDown = tn.bind(this), this._onTouchStart = en.bind(this), this._onTouchMove = nn.bind(this), this._onMouseDown = $e.bind(this), this._onMouseMove = Qe.bind(this), this._interceptControlDown = on.bind(this), this._interceptControlUp = rn.bind(this), this.domElement !== null && this.connect(), this.update();
+    super(t, e), this.state = w.NONE, this.enabled = !0, this.target = new A(), this.cursor = new A(), this.minDistance = 0, this.maxDistance = 1 / 0, this.minZoom = 0, this.maxZoom = 1 / 0, this.minTargetRadius = 0, this.maxTargetRadius = 1 / 0, this.minPolarAngle = 0, this.maxPolarAngle = Math.PI, this.minAzimuthAngle = -1 / 0, this.maxAzimuthAngle = 1 / 0, this.enableDamping = !1, this.dampingFactor = 0.05, this.enableZoom = !0, this.zoomSpeed = 1, this.enableRotate = !0, this.rotateSpeed = 1, this.enablePan = !0, this.panSpeed = 1, this.screenSpacePanning = !0, this.keyPanSpeed = 7, this.zoomToCursor = !1, this.autoRotate = !1, this.autoRotateSpeed = 2, this.keys = { LEFT: "ArrowLeft", UP: "ArrowUp", RIGHT: "ArrowRight", BOTTOM: "ArrowDown" }, this.mouseButtons = { LEFT: B.ROTATE, MIDDLE: B.DOLLY, RIGHT: B.PAN }, this.touches = { ONE: j.ROTATE, TWO: j.DOLLY_PAN }, this.target0 = this.target.clone(), this.position0 = this.object.position.clone(), this.zoom0 = this.object.zoom, this._domElementKeyEvents = null, this._lastPosition = new A(), this._lastQuaternion = new tt(), this._lastTargetPosition = new A(), this._quat = new tt().setFromUnitVectors(t.up, new A(0, 1, 0)), this._quatInverse = this._quat.clone().invert(), this._spherical = new et(), this._sphericalDelta = new et(), this._scale = 1, this._panOffset = new A(), this._rotateStart = new T(), this._rotateEnd = new T(), this._rotateDelta = new T(), this._panStart = new T(), this._panEnd = new T(), this._panDelta = new T(), this._dollyStart = new T(), this._dollyEnd = new T(), this._dollyDelta = new T(), this._dollyDirection = new A(), this._mouse = new T(), this._performCursorZoom = !1, this._pointers = [], this._pointerPositions = {}, this._controlActive = !1, this._onPointerMove = Ie.bind(this), this._onPointerDown = Te.bind(this), this._onPointerUp = Ae.bind(this), this._onContextMenu = Oe.bind(this), this._onMouseWheel = Le.bind(this), this._onKeyDown = Ce.bind(this), this._onTouchStart = ze.bind(this), this._onTouchMove = je.bind(this), this._onMouseDown = Ne.bind(this), this._onMouseMove = ke.bind(this), this._interceptControlDown = Re.bind(this), this._interceptControlUp = Ue.bind(this), this.domElement !== null && this.connect(), this.update();
   }
   connect() {
     this.domElement.addEventListener("pointerdown", this._onPointerDown), this.domElement.addEventListener("pointercancel", this._onPointerUp), this.domElement.addEventListener("contextmenu", this._onContextMenu), this.domElement.addEventListener("wheel", this._onMouseWheel, { passive: !1 }), this.domElement.getRootNode().addEventListener("keydown", this._interceptControlDown, { passive: !0, capture: !0 }), this.domElement.style.touchAction = "none";
@@ -1415,13 +1273,13 @@ class Ze extends Zt {
     this.target0.copy(this.target), this.position0.copy(this.object.position), this.zoom0 = this.object.zoom;
   }
   reset() {
-    this.target.copy(this.target0), this.object.position.copy(this.position0), this.object.zoom = this.zoom0, this.object.updateProjectionMatrix(), this.dispatchEvent(wt), this.update(), this.state = D.NONE;
+    this.target.copy(this.target0), this.object.position.copy(this.position0), this.object.zoom = this.zoom0, this.object.updateProjectionMatrix(), this.dispatchEvent(ot), this.update(), this.state = w.NONE;
   }
   update(t = null) {
     const e = this.object.position;
-    k.copy(e).sub(this.target), k.applyQuaternion(this._quat), this._spherical.setFromVector3(k), this.autoRotate && this.state === D.NONE && this._rotateLeft(this._getAutoRotationAngle(t)), this.enableDamping ? (this._spherical.theta += this._sphericalDelta.theta * this.dampingFactor, this._spherical.phi += this._sphericalDelta.phi * this.dampingFactor) : (this._spherical.theta += this._sphericalDelta.theta, this._spherical.phi += this._sphericalDelta.phi);
-    let n = this.minAzimuthAngle, o = this.maxAzimuthAngle;
-    isFinite(n) && isFinite(o) && (n < -Math.PI ? n += O : n > Math.PI && (n -= O), o < -Math.PI ? o += O : o > Math.PI && (o -= O), n <= o ? this._spherical.theta = Math.max(n, Math.min(o, this._spherical.theta)) : this._spherical.theta = this._spherical.theta > (n + o) / 2 ? Math.max(n, this._spherical.theta) : Math.min(o, this._spherical.theta)), this._spherical.phi = Math.max(this.minPolarAngle, Math.min(this.maxPolarAngle, this._spherical.phi)), this._spherical.makeSafe(), this.enableDamping === !0 ? this.target.addScaledVector(this._panOffset, this.dampingFactor) : this.target.add(this._panOffset), this.target.sub(this.cursor), this.target.clampLength(this.minTargetRadius, this.maxTargetRadius), this.target.add(this.cursor);
+    M.copy(e).sub(this.target), M.applyQuaternion(this._quat), this._spherical.setFromVector3(M), this.autoRotate && this.state === w.NONE && this._rotateLeft(this._getAutoRotationAngle(t)), this.enableDamping ? (this._spherical.theta += this._sphericalDelta.theta * this.dampingFactor, this._spherical.phi += this._sphericalDelta.phi * this.dampingFactor) : (this._spherical.theta += this._sphericalDelta.theta, this._spherical.phi += this._sphericalDelta.phi);
+    let o = this.minAzimuthAngle, s = this.maxAzimuthAngle;
+    isFinite(o) && isFinite(s) && (o < -Math.PI ? o += v : o > Math.PI && (o -= v), s < -Math.PI ? s += v : s > Math.PI && (s -= v), o <= s ? this._spherical.theta = Math.max(o, Math.min(s, this._spherical.theta)) : this._spherical.theta = this._spherical.theta > (o + s) / 2 ? Math.max(o, this._spherical.theta) : Math.min(s, this._spherical.theta)), this._spherical.phi = Math.max(this.minPolarAngle, Math.min(this.maxPolarAngle, this._spherical.phi)), this._spherical.makeSafe(), this.enableDamping === !0 ? this.target.addScaledVector(this._panOffset, this.dampingFactor) : this.target.add(this._panOffset), this.target.sub(this.cursor), this.target.clampLength(this.minTargetRadius, this.maxTargetRadius), this.target.add(this.cursor);
     let i = !1;
     if (this.zoomToCursor && this._performCursorZoom || this.object.isOrthographicCamera)
       this._spherical.radius = this._clampDistance(this._spherical.radius);
@@ -1429,31 +1287,31 @@ class Ze extends Zt {
       const r = this._spherical.radius;
       this._spherical.radius = this._clampDistance(this._spherical.radius * this._scale), i = r != this._spherical.radius;
     }
-    if (k.setFromSpherical(this._spherical), k.applyQuaternion(this._quatInverse), e.copy(this.target).add(k), this.object.lookAt(this.target), this.enableDamping === !0 ? (this._sphericalDelta.theta *= 1 - this.dampingFactor, this._sphericalDelta.phi *= 1 - this.dampingFactor, this._panOffset.multiplyScalar(1 - this.dampingFactor)) : (this._sphericalDelta.set(0, 0, 0), this._panOffset.set(0, 0, 0)), this.zoomToCursor && this._performCursorZoom) {
+    if (M.setFromSpherical(this._spherical), M.applyQuaternion(this._quatInverse), e.copy(this.target).add(M), this.object.lookAt(this.target), this.enableDamping === !0 ? (this._sphericalDelta.theta *= 1 - this.dampingFactor, this._sphericalDelta.phi *= 1 - this.dampingFactor, this._panOffset.multiplyScalar(1 - this.dampingFactor)) : (this._sphericalDelta.set(0, 0, 0), this._panOffset.set(0, 0, 0)), this.zoomToCursor && this._performCursorZoom) {
       let r = null;
       if (this.object.isPerspectiveCamera) {
-        const a = k.length();
+        const a = M.length();
         r = this._clampDistance(a * this._scale);
         const c = a - r;
         this.object.position.addScaledVector(this._dollyDirection, c), this.object.updateMatrixWorld(), i = !!c;
       } else if (this.object.isOrthographicCamera) {
-        const a = new Y(this._mouse.x, this._mouse.y, 0);
+        const a = new A(this._mouse.x, this._mouse.y, 0);
         a.unproject(this.object);
         const c = this.object.zoom;
         this.object.zoom = Math.max(this.minZoom, Math.min(this.maxZoom, this.object.zoom / this._scale)), this.object.updateProjectionMatrix(), i = c !== this.object.zoom;
-        const h = new Y(this._mouse.x, this._mouse.y, 0);
-        h.unproject(this.object), this.object.position.sub(h).add(a), this.object.updateMatrixWorld(), r = k.length();
+        const l = new A(this._mouse.x, this._mouse.y, 0);
+        l.unproject(this.object), this.object.position.sub(l).add(a), this.object.updateMatrixWorld(), r = M.length();
       } else
         console.warn("WARNING: OrbitControls.js encountered an unknown camera type - zoom to cursor disabled."), this.zoomToCursor = !1;
-      r !== null && (this.screenSpacePanning ? this.target.set(0, 0, -1).transformDirection(this.object.matrix).multiplyScalar(r).add(this.object.position) : (ct.origin.copy(this.object.position), ct.direction.set(0, 0, -1).transformDirection(this.object.matrix), Math.abs(this.object.up.dot(ct.direction)) < Ke ? this.object.lookAt(this.target) : (bt.setFromNormalAndCoplanarPoint(this.object.up, this.target), ct.intersectPlane(bt, this.target))));
+      r !== null && (this.screenSpacePanning ? this.target.set(0, 0, -1).transformDirection(this.object.matrix).multiplyScalar(r).add(this.object.position) : (G.origin.copy(this.object.position), G.direction.set(0, 0, -1).transformDirection(this.object.matrix), Math.abs(this.object.up.dot(G.direction)) < De ? this.object.lookAt(this.target) : (st.setFromNormalAndCoplanarPoint(this.object.up, this.target), G.intersectPlane(st, this.target))));
     } else if (this.object.isOrthographicCamera) {
       const r = this.object.zoom;
       this.object.zoom = Math.max(this.minZoom, Math.min(this.maxZoom, this.object.zoom / this._scale)), r !== this.object.zoom && (this.object.updateProjectionMatrix(), i = !0);
     }
-    return this._scale = 1, this._performCursorZoom = !1, i || this._lastPosition.distanceToSquared(this.object.position) > ht || 8 * (1 - this._lastQuaternion.dot(this.object.quaternion)) > ht || this._lastTargetPosition.distanceToSquared(this.target) > ht ? (this.dispatchEvent(wt), this._lastPosition.copy(this.object.position), this._lastQuaternion.copy(this.object.quaternion), this._lastTargetPosition.copy(this.target), !0) : !1;
+    return this._scale = 1, this._performCursorZoom = !1, i || this._lastPosition.distanceToSquared(this.object.position) > Z || 8 * (1 - this._lastQuaternion.dot(this.object.quaternion)) > Z || this._lastTargetPosition.distanceToSquared(this.target) > Z ? (this.dispatchEvent(ot), this._lastPosition.copy(this.object.position), this._lastQuaternion.copy(this.object.quaternion), this._lastTargetPosition.copy(this.target), !0) : !1;
   }
   _getAutoRotationAngle(t) {
-    return t !== null ? O / 60 * this.autoRotateSpeed * t : O / 60 / 60 * this.autoRotateSpeed;
+    return t !== null ? v / 60 * this.autoRotateSpeed * t : v / 60 / 60 * this.autoRotateSpeed;
   }
   _getZoomScale(t) {
     const e = Math.abs(t * 0.01);
@@ -1466,20 +1324,20 @@ class Ze extends Zt {
     this._sphericalDelta.phi -= t;
   }
   _panLeft(t, e) {
-    k.setFromMatrixColumn(e, 0), k.multiplyScalar(-t), this._panOffset.add(k);
+    M.setFromMatrixColumn(e, 0), M.multiplyScalar(-t), this._panOffset.add(M);
   }
   _panUp(t, e) {
-    this.screenSpacePanning === !0 ? k.setFromMatrixColumn(e, 1) : (k.setFromMatrixColumn(e, 0), k.crossVectors(this.object.up, k)), k.multiplyScalar(t), this._panOffset.add(k);
+    this.screenSpacePanning === !0 ? M.setFromMatrixColumn(e, 1) : (M.setFromMatrixColumn(e, 0), M.crossVectors(this.object.up, M)), M.multiplyScalar(t), this._panOffset.add(M);
   }
   // deltaX and deltaY are in pixels; right and down are positive
   _pan(t, e) {
-    const n = this.domElement;
+    const o = this.domElement;
     if (this.object.isPerspectiveCamera) {
-      const o = this.object.position;
-      k.copy(o).sub(this.target);
-      let i = k.length();
-      i *= Math.tan(this.object.fov / 2 * Math.PI / 180), this._panLeft(2 * t * i / n.clientHeight, this.object.matrix), this._panUp(2 * e * i / n.clientHeight, this.object.matrix);
-    } else this.object.isOrthographicCamera ? (this._panLeft(t * (this.object.right - this.object.left) / this.object.zoom / n.clientWidth, this.object.matrix), this._panUp(e * (this.object.top - this.object.bottom) / this.object.zoom / n.clientHeight, this.object.matrix)) : (console.warn("WARNING: OrbitControls.js encountered an unknown camera type - pan disabled."), this.enablePan = !1);
+      const s = this.object.position;
+      M.copy(s).sub(this.target);
+      let i = M.length();
+      i *= Math.tan(this.object.fov / 2 * Math.PI / 180), this._panLeft(2 * t * i / o.clientHeight, this.object.matrix), this._panUp(2 * e * i / o.clientHeight, this.object.matrix);
+    } else this.object.isOrthographicCamera ? (this._panLeft(t * (this.object.right - this.object.left) / this.object.zoom / o.clientWidth, this.object.matrix), this._panUp(e * (this.object.top - this.object.bottom) / this.object.zoom / o.clientHeight, this.object.matrix)) : (console.warn("WARNING: OrbitControls.js encountered an unknown camera type - pan disabled."), this.enablePan = !1);
   }
   _dollyOut(t) {
     this.object.isPerspectiveCamera || this.object.isOrthographicCamera ? this._scale /= t : (console.warn("WARNING: OrbitControls.js encountered an unknown camera type - dolly/zoom disabled."), this.enableZoom = !1);
@@ -1491,8 +1349,8 @@ class Ze extends Zt {
     if (!this.zoomToCursor)
       return;
     this._performCursorZoom = !0;
-    const n = this.domElement.getBoundingClientRect(), o = t - n.left, i = e - n.top, r = n.width, a = n.height;
-    this._mouse.x = o / r * 2 - 1, this._mouse.y = -(i / a) * 2 + 1, this._dollyDirection.set(this._mouse.x, this._mouse.y, 1).unproject(this.object).sub(this.object.position).normalize();
+    const o = this.domElement.getBoundingClientRect(), s = t - o.left, i = e - o.top, r = o.width, a = o.height;
+    this._mouse.x = s / r * 2 - 1, this._mouse.y = -(i / a) * 2 + 1, this._dollyDirection.set(this._mouse.x, this._mouse.y, 1).unproject(this.object).sub(this.object.position).normalize();
   }
   _clampDistance(t) {
     return Math.max(this.minDistance, Math.min(this.maxDistance, t));
@@ -1512,7 +1370,7 @@ class Ze extends Zt {
   _handleMouseMoveRotate(t) {
     this._rotateEnd.set(t.clientX, t.clientY), this._rotateDelta.subVectors(this._rotateEnd, this._rotateStart).multiplyScalar(this.rotateSpeed);
     const e = this.domElement;
-    this._rotateLeft(O * this._rotateDelta.x / e.clientHeight), this._rotateUp(O * this._rotateDelta.y / e.clientHeight), this._rotateStart.copy(this._rotateEnd), this.update();
+    this._rotateLeft(v * this._rotateDelta.x / e.clientHeight), this._rotateUp(v * this._rotateDelta.y / e.clientHeight), this._rotateStart.copy(this._rotateEnd), this.update();
   }
   _handleMouseMoveDolly(t) {
     this._dollyEnd.set(t.clientX, t.clientY), this._dollyDelta.subVectors(this._dollyEnd, this._dollyStart), this._dollyDelta.y > 0 ? this._dollyOut(this._getZoomScale(this._dollyDelta.y)) : this._dollyDelta.y < 0 && this._dollyIn(this._getZoomScale(this._dollyDelta.y)), this._dollyStart.copy(this._dollyEnd), this.update();
@@ -1527,16 +1385,16 @@ class Ze extends Zt {
     let e = !1;
     switch (t.code) {
       case this.keys.UP:
-        t.ctrlKey || t.metaKey || t.shiftKey ? this._rotateUp(O * this.rotateSpeed / this.domElement.clientHeight) : this._pan(0, this.keyPanSpeed), e = !0;
+        t.ctrlKey || t.metaKey || t.shiftKey ? this._rotateUp(v * this.rotateSpeed / this.domElement.clientHeight) : this._pan(0, this.keyPanSpeed), e = !0;
         break;
       case this.keys.BOTTOM:
-        t.ctrlKey || t.metaKey || t.shiftKey ? this._rotateUp(-O * this.rotateSpeed / this.domElement.clientHeight) : this._pan(0, -this.keyPanSpeed), e = !0;
+        t.ctrlKey || t.metaKey || t.shiftKey ? this._rotateUp(-v * this.rotateSpeed / this.domElement.clientHeight) : this._pan(0, -this.keyPanSpeed), e = !0;
         break;
       case this.keys.LEFT:
-        t.ctrlKey || t.metaKey || t.shiftKey ? this._rotateLeft(O * this.rotateSpeed / this.domElement.clientHeight) : this._pan(this.keyPanSpeed, 0), e = !0;
+        t.ctrlKey || t.metaKey || t.shiftKey ? this._rotateLeft(v * this.rotateSpeed / this.domElement.clientHeight) : this._pan(this.keyPanSpeed, 0), e = !0;
         break;
       case this.keys.RIGHT:
-        t.ctrlKey || t.metaKey || t.shiftKey ? this._rotateLeft(-O * this.rotateSpeed / this.domElement.clientHeight) : this._pan(-this.keyPanSpeed, 0), e = !0;
+        t.ctrlKey || t.metaKey || t.shiftKey ? this._rotateLeft(-v * this.rotateSpeed / this.domElement.clientHeight) : this._pan(-this.keyPanSpeed, 0), e = !0;
         break;
     }
     e && (t.preventDefault(), this.update());
@@ -1545,20 +1403,20 @@ class Ze extends Zt {
     if (this._pointers.length === 1)
       this._rotateStart.set(t.pageX, t.pageY);
     else {
-      const e = this._getSecondPointerPosition(t), n = 0.5 * (t.pageX + e.x), o = 0.5 * (t.pageY + e.y);
-      this._rotateStart.set(n, o);
+      const e = this._getSecondPointerPosition(t), o = 0.5 * (t.pageX + e.x), s = 0.5 * (t.pageY + e.y);
+      this._rotateStart.set(o, s);
     }
   }
   _handleTouchStartPan(t) {
     if (this._pointers.length === 1)
       this._panStart.set(t.pageX, t.pageY);
     else {
-      const e = this._getSecondPointerPosition(t), n = 0.5 * (t.pageX + e.x), o = 0.5 * (t.pageY + e.y);
-      this._panStart.set(n, o);
+      const e = this._getSecondPointerPosition(t), o = 0.5 * (t.pageX + e.x), s = 0.5 * (t.pageY + e.y);
+      this._panStart.set(o, s);
     }
   }
   _handleTouchStartDolly(t) {
-    const e = this._getSecondPointerPosition(t), n = t.pageX - e.x, o = t.pageY - e.y, i = Math.sqrt(n * n + o * o);
+    const e = this._getSecondPointerPosition(t), o = t.pageX - e.x, s = t.pageY - e.y, i = Math.sqrt(o * o + s * s);
     this._dollyStart.set(0, i);
   }
   _handleTouchStartDollyPan(t) {
@@ -1571,24 +1429,24 @@ class Ze extends Zt {
     if (this._pointers.length == 1)
       this._rotateEnd.set(t.pageX, t.pageY);
     else {
-      const n = this._getSecondPointerPosition(t), o = 0.5 * (t.pageX + n.x), i = 0.5 * (t.pageY + n.y);
-      this._rotateEnd.set(o, i);
+      const o = this._getSecondPointerPosition(t), s = 0.5 * (t.pageX + o.x), i = 0.5 * (t.pageY + o.y);
+      this._rotateEnd.set(s, i);
     }
     this._rotateDelta.subVectors(this._rotateEnd, this._rotateStart).multiplyScalar(this.rotateSpeed);
     const e = this.domElement;
-    this._rotateLeft(O * this._rotateDelta.x / e.clientHeight), this._rotateUp(O * this._rotateDelta.y / e.clientHeight), this._rotateStart.copy(this._rotateEnd);
+    this._rotateLeft(v * this._rotateDelta.x / e.clientHeight), this._rotateUp(v * this._rotateDelta.y / e.clientHeight), this._rotateStart.copy(this._rotateEnd);
   }
   _handleTouchMovePan(t) {
     if (this._pointers.length === 1)
       this._panEnd.set(t.pageX, t.pageY);
     else {
-      const e = this._getSecondPointerPosition(t), n = 0.5 * (t.pageX + e.x), o = 0.5 * (t.pageY + e.y);
-      this._panEnd.set(n, o);
+      const e = this._getSecondPointerPosition(t), o = 0.5 * (t.pageX + e.x), s = 0.5 * (t.pageY + e.y);
+      this._panEnd.set(o, s);
     }
     this._panDelta.subVectors(this._panEnd, this._panStart).multiplyScalar(this.panSpeed), this._pan(this._panDelta.x, this._panDelta.y), this._panStart.copy(this._panEnd);
   }
   _handleTouchMoveDolly(t) {
-    const e = this._getSecondPointerPosition(t), n = t.pageX - e.x, o = t.pageY - e.y, i = Math.sqrt(n * n + o * o);
+    const e = this._getSecondPointerPosition(t), o = t.pageX - e.x, s = t.pageY - e.y, i = Math.sqrt(o * o + s * s);
     this._dollyEnd.set(0, i), this._dollyDelta.set(0, Math.pow(this._dollyEnd.y / this._dollyStart.y, this.zoomSpeed)), this._dollyOut(this._dollyDelta.y), this._dollyStart.copy(this._dollyEnd);
     const r = (t.pageX + e.x) * 0.5, a = (t.pageY + e.y) * 0.5;
     this._updateZoomParameters(r, a);
@@ -1618,7 +1476,7 @@ class Ze extends Zt {
   }
   _trackPointer(t) {
     let e = this._pointerPositions[t.pointerId];
-    e === void 0 && (e = new H(), this._pointerPositions[t.pointerId] = e), e.set(t.pageX, t.pageY);
+    e === void 0 && (e = new T(), this._pointerPositions[t.pointerId] = e), e.set(t.pageX, t.pageY);
   }
   _getSecondPointerPosition(t) {
     const e = t.pointerId === this._pointers[0] ? this._pointers[1] : this._pointers[0];
@@ -1626,32 +1484,32 @@ class Ze extends Zt {
   }
   //
   _customWheelEvent(t) {
-    const e = t.deltaMode, n = {
+    const e = t.deltaMode, o = {
       clientX: t.clientX,
       clientY: t.clientY,
       deltaY: t.deltaY
     };
     switch (e) {
       case 1:
-        n.deltaY *= 16;
+        o.deltaY *= 16;
         break;
       case 2:
-        n.deltaY *= 100;
+        o.deltaY *= 100;
         break;
     }
-    return t.ctrlKey && !this._controlActive && (n.deltaY *= 10), n;
+    return t.ctrlKey && !this._controlActive && (o.deltaY *= 10), o;
   }
 }
-function Xe(s) {
-  this.enabled !== !1 && (this._pointers.length === 0 && (this.domElement.setPointerCapture(s.pointerId), this.domElement.addEventListener("pointermove", this._onPointerMove), this.domElement.addEventListener("pointerup", this._onPointerUp)), !this._isTrackingPointer(s) && (this._addPointer(s), s.pointerType === "touch" ? this._onTouchStart(s) : this._onMouseDown(s)));
+function Te(n) {
+  this.enabled !== !1 && (this._pointers.length === 0 && (this.domElement.setPointerCapture(n.pointerId), this.domElement.addEventListener("pointermove", this._onPointerMove), this.domElement.addEventListener("pointerup", this._onPointerUp)), !this._isTrackingPointer(n) && (this._addPointer(n), n.pointerType === "touch" ? this._onTouchStart(n) : this._onMouseDown(n)));
 }
-function We(s) {
-  this.enabled !== !1 && (s.pointerType === "touch" ? this._onTouchMove(s) : this._onMouseMove(s));
+function Ie(n) {
+  this.enabled !== !1 && (n.pointerType === "touch" ? this._onTouchMove(n) : this._onMouseMove(n));
 }
-function qe(s) {
-  switch (this._removePointer(s), this._pointers.length) {
+function Ae(n) {
+  switch (this._removePointer(n), this._pointers.length) {
     case 0:
-      this.domElement.releasePointerCapture(s.pointerId), this.domElement.removeEventListener("pointermove", this._onPointerMove), this.domElement.removeEventListener("pointerup", this._onPointerUp), this.dispatchEvent(Bt), this.state = D.NONE;
+      this.domElement.releasePointerCapture(n.pointerId), this.domElement.removeEventListener("pointermove", this._onPointerMove), this.domElement.removeEventListener("pointerup", this._onPointerUp), this.dispatchEvent(Dt), this.state = w.NONE;
       break;
     case 1:
       const t = this._pointers[0], e = this._pointerPositions[t];
@@ -1659,9 +1517,9 @@ function qe(s) {
       break;
   }
 }
-function $e(s) {
+function Ne(n) {
   let t;
-  switch (s.button) {
+  switch (n.button) {
     case 0:
       t = this.mouseButtons.LEFT;
       break;
@@ -1675,150 +1533,126 @@ function $e(s) {
       t = -1;
   }
   switch (t) {
-    case st.DOLLY:
+    case B.DOLLY:
       if (this.enableZoom === !1) return;
-      this._handleMouseDownDolly(s), this.state = D.DOLLY;
+      this._handleMouseDownDolly(n), this.state = w.DOLLY;
       break;
-    case st.ROTATE:
-      if (s.ctrlKey || s.metaKey || s.shiftKey) {
+    case B.ROTATE:
+      if (n.ctrlKey || n.metaKey || n.shiftKey) {
         if (this.enablePan === !1) return;
-        this._handleMouseDownPan(s), this.state = D.PAN;
+        this._handleMouseDownPan(n), this.state = w.PAN;
       } else {
         if (this.enableRotate === !1) return;
-        this._handleMouseDownRotate(s), this.state = D.ROTATE;
+        this._handleMouseDownRotate(n), this.state = w.ROTATE;
       }
       break;
-    case st.PAN:
-      if (s.ctrlKey || s.metaKey || s.shiftKey) {
+    case B.PAN:
+      if (n.ctrlKey || n.metaKey || n.shiftKey) {
         if (this.enableRotate === !1) return;
-        this._handleMouseDownRotate(s), this.state = D.ROTATE;
+        this._handleMouseDownRotate(n), this.state = w.ROTATE;
       } else {
         if (this.enablePan === !1) return;
-        this._handleMouseDownPan(s), this.state = D.PAN;
+        this._handleMouseDownPan(n), this.state = w.PAN;
       }
       break;
     default:
-      this.state = D.NONE;
+      this.state = w.NONE;
   }
-  this.state !== D.NONE && this.dispatchEvent(ft);
+  this.state !== w.NONE && this.dispatchEvent(J);
 }
-function Qe(s) {
+function ke(n) {
   switch (this.state) {
-    case D.ROTATE:
+    case w.ROTATE:
       if (this.enableRotate === !1) return;
-      this._handleMouseMoveRotate(s);
+      this._handleMouseMoveRotate(n);
       break;
-    case D.DOLLY:
+    case w.DOLLY:
       if (this.enableZoom === !1) return;
-      this._handleMouseMoveDolly(s);
+      this._handleMouseMoveDolly(n);
       break;
-    case D.PAN:
+    case w.PAN:
       if (this.enablePan === !1) return;
-      this._handleMouseMovePan(s);
+      this._handleMouseMovePan(n);
       break;
   }
 }
-function Je(s) {
-  this.enabled === !1 || this.enableZoom === !1 || this.state !== D.NONE || (s.preventDefault(), this.dispatchEvent(ft), this._handleMouseWheel(this._customWheelEvent(s)), this.dispatchEvent(Bt));
+function Le(n) {
+  this.enabled === !1 || this.enableZoom === !1 || this.state !== w.NONE || (n.preventDefault(), this.dispatchEvent(J), this._handleMouseWheel(this._customWheelEvent(n)), this.dispatchEvent(Dt));
 }
-function tn(s) {
-  this.enabled === !1 || this.enablePan === !1 || this._handleKeyDown(s);
+function Ce(n) {
+  this.enabled === !1 || this.enablePan === !1 || this._handleKeyDown(n);
 }
-function en(s) {
-  switch (this._trackPointer(s), this._pointers.length) {
+function ze(n) {
+  switch (this._trackPointer(n), this._pointers.length) {
     case 1:
       switch (this.touches.ONE) {
-        case et.ROTATE:
+        case j.ROTATE:
           if (this.enableRotate === !1) return;
-          this._handleTouchStartRotate(s), this.state = D.TOUCH_ROTATE;
+          this._handleTouchStartRotate(n), this.state = w.TOUCH_ROTATE;
           break;
-        case et.PAN:
+        case j.PAN:
           if (this.enablePan === !1) return;
-          this._handleTouchStartPan(s), this.state = D.TOUCH_PAN;
+          this._handleTouchStartPan(n), this.state = w.TOUCH_PAN;
           break;
         default:
-          this.state = D.NONE;
+          this.state = w.NONE;
       }
       break;
     case 2:
       switch (this.touches.TWO) {
-        case et.DOLLY_PAN:
+        case j.DOLLY_PAN:
           if (this.enableZoom === !1 && this.enablePan === !1) return;
-          this._handleTouchStartDollyPan(s), this.state = D.TOUCH_DOLLY_PAN;
+          this._handleTouchStartDollyPan(n), this.state = w.TOUCH_DOLLY_PAN;
           break;
-        case et.DOLLY_ROTATE:
+        case j.DOLLY_ROTATE:
           if (this.enableZoom === !1 && this.enableRotate === !1) return;
-          this._handleTouchStartDollyRotate(s), this.state = D.TOUCH_DOLLY_ROTATE;
+          this._handleTouchStartDollyRotate(n), this.state = w.TOUCH_DOLLY_ROTATE;
           break;
         default:
-          this.state = D.NONE;
+          this.state = w.NONE;
       }
       break;
     default:
-      this.state = D.NONE;
+      this.state = w.NONE;
   }
-  this.state !== D.NONE && this.dispatchEvent(ft);
+  this.state !== w.NONE && this.dispatchEvent(J);
 }
-function nn(s) {
-  switch (this._trackPointer(s), this.state) {
-    case D.TOUCH_ROTATE:
+function je(n) {
+  switch (this._trackPointer(n), this.state) {
+    case w.TOUCH_ROTATE:
       if (this.enableRotate === !1) return;
-      this._handleTouchMoveRotate(s), this.update();
+      this._handleTouchMoveRotate(n), this.update();
       break;
-    case D.TOUCH_PAN:
+    case w.TOUCH_PAN:
       if (this.enablePan === !1) return;
-      this._handleTouchMovePan(s), this.update();
+      this._handleTouchMovePan(n), this.update();
       break;
-    case D.TOUCH_DOLLY_PAN:
+    case w.TOUCH_DOLLY_PAN:
       if (this.enableZoom === !1 && this.enablePan === !1) return;
-      this._handleTouchMoveDollyPan(s), this.update();
+      this._handleTouchMoveDollyPan(n), this.update();
       break;
-    case D.TOUCH_DOLLY_ROTATE:
+    case w.TOUCH_DOLLY_ROTATE:
       if (this.enableZoom === !1 && this.enableRotate === !1) return;
-      this._handleTouchMoveDollyRotate(s), this.update();
+      this._handleTouchMoveDollyRotate(n), this.update();
       break;
     default:
-      this.state = D.NONE;
+      this.state = w.NONE;
   }
 }
-function sn(s) {
-  this.enabled !== !1 && s.preventDefault();
+function Oe(n) {
+  this.enabled !== !1 && n.preventDefault();
 }
-function on(s) {
-  s.key === "Control" && (this._controlActive = !0, this.domElement.getRootNode().addEventListener("keyup", this._interceptControlUp, { passive: !0, capture: !0 }));
+function Re(n) {
+  n.key === "Control" && (this._controlActive = !0, this.domElement.getRootNode().addEventListener("keyup", this._interceptControlUp, { passive: !0, capture: !0 }));
 }
-function rn(s) {
-  s.key === "Control" && (this._controlActive = !1, this.domElement.getRootNode().removeEventListener("keyup", this._interceptControlUp, { passive: !0, capture: !0 }));
+function Ue(n) {
+  n.key === "Control" && (this._controlActive = !1, this.domElement.getRootNode().removeEventListener("keyup", this._interceptControlUp, { passive: !0, capture: !0 }));
 }
-function an(s) {
-  var e;
-  const t = s.object;
-  if (t instanceof y.Points) {
-    const n = t.geometry, o = (e = n == null ? void 0 : n.attributes) == null ? void 0 : e.label;
-    return o && s.index != null ? o.array[s.index] ?? null : null;
-  }
-  if (t instanceof y.InstancedMesh && s.instanceId != null) {
-    const n = t.userData.nodeIds;
-    return n && s.instanceId < n.length ? n[s.instanceId] : null;
-  }
-  return null;
-}
-function cn(s) {
-  const { edgeId: t, segmentEdgeIds: e } = s.object.userData;
-  return e && s.index != null ? e[Math.floor(s.index / 2)] ?? null : t ?? null;
-}
-function Mt(s, t) {
-  var n, o;
-  const e = s.nodes.get(t);
-  return {
-    nodeId: t,
-    data: (e == null ? void 0 : e.data) ?? {},
-    neighbours: ((n = e == null ? void 0 : e.neighbours) == null ? void 0 : n.slice()) ?? [],
-    position: ((o = e == null ? void 0 : e.data) == null ? void 0 : o.pos) ?? void 0
-  };
-}
-function xt(s, t) {
-  const e = s.edges.get(t);
+new g.Vector3();
+new g.Plane();
+new g.Vector3();
+function it(n, t) {
+  const e = n.edges.get(t);
   return e ? {
     edgeId: t,
     start: e.start,
@@ -1826,394 +1660,405 @@ function xt(s, t) {
     data: e.data ?? {}
   } : null;
 }
-const lt = new y.Vector3(), Et = new y.Plane(), Pt = new y.Vector3();
-class ln {
-  constructor(t, e, n, o, i) {
-    this.lastHoverNodeId = null, this.lastHoverEdgeId = null, this.dragNodeId = null, this.wasDragging = !1, this.scene = t, this.camera = e, this.domElement = n, this.graph = o, this.options = i, this.raycaster = new y.Raycaster(), this.mouse = new y.Vector2(), this.hoverEnabled = i.hoverEnabled !== !1, this.controls = i.controls, this.raycaster.params.Line = { threshold: 5 }, this.raycaster.params.Points = { threshold: 10 }, this.boundOnClick = this.onClick.bind(this), this.boundOnPointerMove = this.onPointerMove.bind(this), this.boundOnPointerDown = this.onPointerDown.bind(this), this.boundOnPointerUp = this.onPointerUp.bind(this);
+function rt(n, t) {
+  var o, s;
+  const e = n.nodes.get(t);
+  return {
+    nodeId: t,
+    data: (e == null ? void 0 : e.data) ?? {},
+    neighbours: ((o = e == null ? void 0 : e.neighbours) == null ? void 0 : o.slice()) ?? [],
+    position: ((s = e == null ? void 0 : e.data) == null ? void 0 : s.pos) ?? void 0
+  };
+}
+class Be {
+  // slate: nodes/Drawing/InteractionLayer/InteractionLayer/constructor
+  // intent: Initialize InteractionLayer raycaster, options, bound listeners, and attach DOM listeners.
+  // contract: Set scene, camera, domElement, graph, options, controls = options.controls; create raycaster = new THREE.Raycaster() (setting params.Line = { threshold: 5 } and params.Points = { threshold: 10 }), mouse = new THREE.Vector2(); set hoverEnabled = options.hoverEnabled !== false, lastHoverNodeId = null, lastHoverEdgeId = null, dragNodeId = null, wasDragging = false; bind boundOnClick = this.onClick.bind(this), boundOnPointerMove = this.onPointerMove.bind(this), boundOnPointerDown = this.onPointerDown.bind(this), boundOnPointerUp = this.onPointerUp.bind(this); check dragEnabled = !!(options.enableNodeDrag && options.onNodeDrag); attach click -> boundOnClick, if (this.hoverEnabled || dragEnabled) attach pointermove -> boundOnPointerMove, if (dragEnabled) attach pointerdown -> boundOnPointerDown, pointerup -> boundOnPointerUp, pointerleave -> boundOnPointerUp.
+  constructor(t, e, o, s, i) {
+    this.scene = t, this.camera = e, this.domElement = o, this.graph = s, this.options = i, this.controls = i.controls, this.raycaster = new g.Raycaster(), this.raycaster.params.Line = { threshold: 5 }, this.raycaster.params.Points = { threshold: 10 }, this.mouse = new g.Vector2(), this.hoverEnabled = i.hoverEnabled !== !1, this.lastHoverNodeId = null, this.lastHoverEdgeId = null, this.dragNodeId = null, this.wasDragging = !1, this.boundOnClick = this.onClick.bind(this), this.boundOnPointerMove = this.onPointerMove.bind(this), this.boundOnPointerDown = this.onPointerDown.bind(this), this.boundOnPointerUp = this.onPointerUp.bind(this);
     const r = !!(i.enableNodeDrag && i.onNodeDrag);
-    n.addEventListener("click", this.boundOnClick), (this.hoverEnabled || r) && n.addEventListener("pointermove", this.boundOnPointerMove), r && (n.addEventListener("pointerdown", this.boundOnPointerDown), n.addEventListener("pointerup", this.boundOnPointerUp), n.addEventListener("pointerleave", this.boundOnPointerUp));
+    this.domElement.addEventListener("click", this.boundOnClick), (this.hoverEnabled || r) && this.domElement.addEventListener("pointermove", this.boundOnPointerMove), r && (this.domElement.addEventListener("pointerdown", this.boundOnPointerDown), this.domElement.addEventListener("pointerup", this.boundOnPointerUp), this.domElement.addEventListener("pointerleave", this.boundOnPointerUp));
   }
+  // slate: nodes/Drawing/InteractionLayer/InteractionLayer/dispose
+  // intent: Remove all DOM event listeners attached by InteractionLayer.
+  // contract: Exact 5 statements only (do NOT add any if-guard and do NOT null out any fields): this.domElement.removeEventListener('click', this.boundOnClick); this.domElement.removeEventListener('pointermove', this.boundOnPointerMove); this.domElement.removeEventListener('pointerdown', this.boundOnPointerDown); this.domElement.removeEventListener('pointerup', this.boundOnPointerUp); this.domElement.removeEventListener('pointerleave', this.boundOnPointerUp); NOTE FOR TESTS: NEVER use jest or vi or spyOn. Use `const removed: string[] = []; const orig = dom.removeEventListener.bind(dom); dom.removeEventListener = ((t: string, cb: EventListenerOrEventListenerObject) => { removed.push(t); orig(t, cb); }) as typeof dom.removeEventListener;` and check `expect(removed).toEqual(['click', 'pointermove', 'pointerdown', 'pointerup', 'pointerleave'])`. Remember `new Graph(new Map(), new Map())` requires 2 Map arguments.
   dispose() {
     this.domElement.removeEventListener("click", this.boundOnClick), this.domElement.removeEventListener("pointermove", this.boundOnPointerMove), this.domElement.removeEventListener("pointerdown", this.boundOnPointerDown), this.domElement.removeEventListener("pointerup", this.boundOnPointerUp), this.domElement.removeEventListener("pointerleave", this.boundOnPointerUp);
   }
+  // slate: nodes/Drawing/InteractionLayer/InteractionLayer/fireHoverCallbacks
+  // intent: Fire onNodeHover and onEdgeHover transition callbacks when hovered node or edge changes.
+  // contract: buildNodePickDetails and buildEdgePickDetails are in scope (do NOT import). If (this.options.onNodeHover): if (nodeId != null) { if (nodeId !== this.lastHoverNodeId) { this.lastHoverNodeId = nodeId; this.options.onNodeHover(buildNodePickDetails(this.graph, nodeId)); } } else { if (this.lastHoverNodeId != null) { this.lastHoverNodeId = null; this.options.onNodeHover(null); } } If (this.options.onEdgeHover): if (edgeId != null) { if (edgeId !== this.lastHoverEdgeId) { this.lastHoverEdgeId = edgeId; const details = buildEdgePickDetails(this.graph, edgeId); if (details) this.options.onEdgeHover(details); } } else { if (this.lastHoverEdgeId != null) { this.lastHoverEdgeId = null; this.options.onEdgeHover(null); } }
+  fireHoverCallbacks(t, e) {
+    if (this.options.onNodeHover && (t != null ? t !== this.lastHoverNodeId && (this.lastHoverNodeId = t, this.options.onNodeHover(rt(this.graph, t))) : this.lastHoverNodeId != null && (this.lastHoverNodeId = null, this.options.onNodeHover(null))), this.options.onEdgeHover)
+      if (e != null) {
+        if (e !== this.lastHoverEdgeId) {
+          this.lastHoverEdgeId = e;
+          const o = it(this.graph, e);
+          o && this.options.onEdgeHover(o);
+        }
+      } else
+        this.lastHoverEdgeId != null && (this.lastHoverEdgeId = null, this.options.onEdgeHover(null));
+  }
+  // slate: nodes/Drawing/InteractionLayer/InteractionLayer/getDragPosition
+  // intent: Project current mouse ray onto camera-facing plane through dragged node's position.
+  // contract: _planeNormal, _plane, _intersectPoint are in scope (do NOT import). Look up const pos = this.graph.nodes.get(nodeId)?.data?.pos; if (!pos) return null; Set _planeNormal.set(0, 0, -1).applyQuaternion(this.camera.quaternion); _plane.setFromNormalAndCoplanarPoint(_planeNormal, new THREE.Vector3(pos.x, pos.y, pos.z)); this.raycaster.setFromCamera(this.mouse, this.camera); if (this.raycaster.ray.intersectPlane(_plane, _intersectPoint)) return { x: _intersectPoint.x, y: _intersectPoint.y, z: _intersectPoint.z }; return null;.
+  getDragPosition(t) {
+    var r, a;
+    const e = (a = (r = this.graph.nodes.get(t)) == null ? void 0 : r.data) == null ? void 0 : a.pos;
+    if (!e) return null;
+    const o = new g.Vector3(0, 0, -1);
+    o.applyQuaternion(this.camera.quaternion);
+    const s = new g.Plane();
+    s.setFromNormalAndCoplanarPoint(o, new g.Vector3(e.x, e.y, e.z)), this.raycaster.setFromCamera(this.mouse, this.camera);
+    const i = new g.Vector3();
+    return this.raycaster.ray.intersectPlane(s, i) ? { x: i.x, y: i.y, z: i.z } : null;
+  }
+  // slate: nodes/Drawing/InteractionLayer/InteractionLayer/getMouseNDC
+  // intent: Compute normalized device coordinates in this.mouse from DOM mouse/pointer event.
+  // contract: Let el = this.domElement as HTMLCanvasElement; target = event.target as HTMLElement. If (target === el) { this.mouse.x = (event.offsetX / el.offsetWidth) * 2 - 1; this.mouse.y = -(event.offsetY / el.offsetHeight) * 2 + 1; } else { const rect = el.getBoundingClientRect(); this.mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1; this.mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1; }
   getMouseNDC(t) {
     const e = this.domElement;
     if (t.target === e)
       this.mouse.x = t.offsetX / e.offsetWidth * 2 - 1, this.mouse.y = -(t.offsetY / e.offsetHeight) * 2 + 1;
     else {
-      const o = e.getBoundingClientRect();
-      this.mouse.x = (t.clientX - o.left) / o.width * 2 - 1, this.mouse.y = -((t.clientY - o.top) / o.height) * 2 + 1;
+      const s = e.getBoundingClientRect();
+      this.mouse.x = (t.clientX - s.left) / s.width * 2 - 1, this.mouse.y = -((t.clientY - s.top) / s.height) * 2 + 1;
     }
   }
-  pick() {
-    this.raycaster.setFromCamera(this.mouse, this.camera);
-    const t = this.raycaster.intersectObject(this.scene, !0);
-    let e = null, n = null, o = 1 / 0, i = 1 / 0;
-    for (const r of t) {
-      const a = an(r), c = cn(r);
-      a != null && r.distance < o && (e = a, o = r.distance), c != null && r.distance < i && (n = c, i = r.distance);
-    }
-    return e != null && n != null && o <= i ? n = null : e != null && n != null && (e = null), { nodeId: e, edgeId: n };
-  }
+  // slate: nodes/Drawing/InteractionLayer/InteractionLayer/onClick
+  // intent: Handle click events by picking node/edge unless click followed a drag.
+  // contract: buildNodePickDetails and buildEdgePickDetails are in scope (do NOT import). If (this.wasDragging) { this.wasDragging = false; return; } Call this.getMouseNDC(event); const { nodeId, edgeId } = this.pick(); If (nodeId != null && this.options.onNodeClick) this.options.onNodeClick(buildNodePickDetails(this.graph, nodeId)); If (edgeId != null && this.options.onEdgeClick) { const details = buildEdgePickDetails(this.graph, edgeId); if (details) this.options.onEdgeClick(details); }
   onClick(t) {
     if (this.wasDragging) {
       this.wasDragging = !1;
       return;
     }
     this.getMouseNDC(t);
-    const { nodeId: e, edgeId: n } = this.pick();
-    if (e != null && this.options.onNodeClick && this.options.onNodeClick(Mt(this.graph, e)), n != null && this.options.onEdgeClick) {
-      const o = xt(this.graph, n);
-      o && this.options.onEdgeClick(o);
+    const { nodeId: e, edgeId: o } = this.pick();
+    if (e != null && this.options.onNodeClick && this.options.onNodeClick(rt(this.graph, e)), o != null && this.options.onEdgeClick) {
+      const s = it(this.graph, o);
+      s && this.options.onEdgeClick(s);
     }
   }
+  // slate: nodes/Drawing/InteractionLayer/InteractionLayer/onPointerDown
+  // intent: Start node drag on primary mouse button if a node is picked.
+  // contract: Set this.wasDragging = false; if (event.button !== 0) return; Call this.getMouseNDC(event); const { nodeId } = this.pick(); If (nodeId != null && this.options.enableNodeDrag && this.options.onNodeDrag) { this.dragNodeId = nodeId; if (this.controls) this.controls.enabled = false; }
   onPointerDown(t) {
     if (this.wasDragging = !1, t.button !== 0) return;
     this.getMouseNDC(t);
     const { nodeId: e } = this.pick();
     e != null && this.options.enableNodeDrag && this.options.onNodeDrag && (this.dragNodeId = e, this.controls && (this.controls.enabled = !1));
   }
-  onPointerUp(t) {
-    this.dragNodeId != null && (this.wasDragging = !0, this.dragNodeId = null, this.controls && (this.controls.enabled = !0));
-  }
-  getDragPosition(t) {
-    var n, o;
-    const e = (o = (n = this.graph.nodes.get(t)) == null ? void 0 : n.data) == null ? void 0 : o.pos;
-    return e ? (Pt.set(0, 0, -1).applyQuaternion(this.camera.quaternion), Et.setFromNormalAndCoplanarPoint(Pt, new y.Vector3(e.x, e.y, e.z)), this.raycaster.setFromCamera(this.mouse, this.camera), this.raycaster.ray.intersectPlane(Et, lt) ? { x: lt.x, y: lt.y, z: lt.z } : null) : null;
-  }
+  // slate: nodes/Drawing/InteractionLayer/InteractionLayer/onPointerMove
+  // intent: Update dragged node position or perform hover picking on pointer move.
+  // contract: Call this.getMouseNDC(event); If (this.dragNodeId != null && this.options.onNodeDrag) { const newPos = this.getDragPosition(this.dragNodeId); if (newPos) this.options.onNodeDrag(this.dragNodeId, newPos); return; } If (!this.hoverEnabled) return; const { nodeId, edgeId } = this.pick(); this.fireHoverCallbacks(nodeId, edgeId);
   onPointerMove(t) {
     if (this.getMouseNDC(t), this.dragNodeId != null && this.options.onNodeDrag) {
-      const o = this.getDragPosition(this.dragNodeId);
-      o && this.options.onNodeDrag(this.dragNodeId, o);
+      const s = this.getDragPosition(this.dragNodeId);
+      s && this.options.onNodeDrag(this.dragNodeId, s);
       return;
     }
     if (!this.hoverEnabled) return;
-    const { nodeId: e, edgeId: n } = this.pick();
-    this.fireHoverCallbacks(e, n);
+    const { nodeId: e, edgeId: o } = this.pick();
+    this.fireHoverCallbacks(e, o);
   }
-  fireHoverCallbacks(t, e) {
-    if (this.options.onNodeHover && (t != null ? t !== this.lastHoverNodeId && (this.lastHoverNodeId = t, this.options.onNodeHover(Mt(this.graph, t))) : this.lastHoverNodeId != null && (this.lastHoverNodeId = null, this.options.onNodeHover(null))), this.options.onEdgeHover)
-      if (e != null) {
-        if (e !== this.lastHoverEdgeId) {
-          this.lastHoverEdgeId = e;
-          const n = xt(this.graph, e);
-          n && this.options.onEdgeHover(n);
-        }
-      } else
-        this.lastHoverEdgeId != null && (this.lastHoverEdgeId = null, this.options.onEdgeHover(null));
+  // slate: nodes/Drawing/InteractionLayer/InteractionLayer/onPointerUp
+  // intent: Finish node drag, mark wasDragging, and re-enable OrbitControls.
+  // contract: If (this.dragNodeId != null) { this.wasDragging = true; this.dragNodeId = null; if (this.controls) this.controls.enabled = true; }
+  onPointerUp(t) {
+    this.dragNodeId != null && (this.wasDragging = !0, this.dragNodeId = null, this.controls && (this.controls.enabled = !0));
+  }
+  // slate: nodes/Drawing/InteractionLayer/InteractionLayer/pick
+  // intent: Raycast scene and return nearest picked nodeId or edgeId (preferring node on ties).
+  // contract: IMPORTANT: Start method signature with `private pick(): { nodeId: number | null; edgeId: number | null }` (keep `private` modifier!). resolveNodeId and resolveEdgeId are in scope (do NOT import). Call this.raycaster.setFromCamera(this.mouse, this.camera); intersects = this.raycaster.intersectObject(this.scene, true). Track nearest nodeId (nodeDistance = Infinity) and edgeId (edgeDistance = Infinity) across hits using resolveNodeId(hit) and resolveEdgeId(hit). If (nodeId != null && edgeId != null && nodeDistance <= edgeDistance) edgeId = null; else if (nodeId != null && edgeId != null) nodeId = null; Return { nodeId, edgeId }. NOTE FOR TESTS: To mock raycaster.intersectObject under strict TS, assign `(l as unknown as { raycaster: { intersectObject: unknown } }).raycaster.intersectObject = () => [...];` (cast through unknown, do NOT assign an untyped function directly to THREE.Raycaster.intersectObject).
+  pick() {
+    this.raycaster.setFromCamera(this.mouse, this.camera);
+    const t = this.raycaster.intersectObject(this.scene, !0);
+    let e = null, o = null, s = 1 / 0, i = 1 / 0;
+    for (const r of t) {
+      const a = Ge(r), c = Fe(r);
+      a !== null && r.distance < s && (s = r.distance, e = a), c !== null && r.distance < i && (i = r.distance, o = c);
+    }
+    return e !== null && o !== null && (s <= i ? o = null : e = null), { nodeId: e, edgeId: o };
   }
 }
-class hn {
-  /**
-   * To initialize the graph drawer there are a set of graph drawing settings that have to be set.
-   * Here are the details to do the same:
-   * canvas - the html canvas element that you would like to render 
-   * height - the the height of the initialized canvas
-   * width - the width of the initialized canvas
-   * geometry map - a map that keeps track of all the geometry in the scene (Optional)
-   * material map - a mapt that keeps track of all the materials in the scene (Optional)
-   * controls - Controls that define how one can navigate this 3d space (Self initialized)
-   * renderer - Renderer element form the three JS library
-   * camera -  A perspective camera from the threeJS library 
-   * scene - The three JS scene that gets define automatically
-   * 
-   * @param GraphDrawerOptions3d - `{ canvas, width, height }` plus an optional `graph`. The other
-   *   fields are created by the drawer; they are accepted only for backwards compatibility and ignored.
-   */
+function Fe(n) {
+  const { edgeId: t, segmentEdgeIds: e } = n.object.userData;
+  return e && n.index != null ? e[Math.floor(n.index / 2)] ?? null : t ?? null;
+}
+function Ge(n) {
+  var e, o;
+  const t = n.object;
+  if (t instanceof g.Points) {
+    const s = (o = (e = t.geometry) == null ? void 0 : e.attributes) == null ? void 0 : o.label;
+    return s && n.index != null ? s.array[n.index] ?? null : null;
+  }
+  if (t instanceof g.InstancedMesh && n.instanceId != null) {
+    const s = t.userData.nodeIds;
+    return s && n.instanceId < s.length ? s[n.instanceId] : null;
+  }
+  return null;
+}
+class He {
+  // slate: nodes/Drawing/GraphDrawer/GraphDrawer3d/constructor
+  // intent: Initialize GraphDrawer3d canvas, dimensions, scene resource maps, and optional graph.
+  // contract: Set this.canvas = GraphDrawerOptions3d.canvas; this.width = GraphDrawerOptions3d.width; this.height = GraphDrawerOptions3d.height; this.geometryMap = new Map(); this.materialMap = new Map(); this.meshMap = new Map(); this.graphs = new Map(); if (GraphDrawerOptions3d.graph) this.graphs.set(0, GraphDrawerOptions3d.graph);.
   constructor(t) {
-    this.canvas = t.canvas, this.width = t.width, this.height = t.height, this.geometryMap = /* @__PURE__ */ new Map(), this.materialMap = /* @__PURE__ */ new Map(), this.meshMap = /* @__PURE__ */ new Map(), this.controls, this.renderer, this.camera, this.scene, this.graphs = /* @__PURE__ */ new Map(), t.graph && this.graphs.set(0, t.graph);
+    this.canvas = t.canvas, this.width = t.width, this.height = t.height, this.geometryMap = /* @__PURE__ */ new Map(), this.materialMap = /* @__PURE__ */ new Map(), this.meshMap = /* @__PURE__ */ new Map(), this.graphs = /* @__PURE__ */ new Map(), t.graph && this.graphs.set(0, t.graph);
   }
-  /**
-   * This essentially initializes the drawing element based on the settings
-   * Remember to do this since if if its not done the scene will not render
-   */
-  async init() {
-    const t = performance.now();
-    this.camera = new y.PerspectiveCamera(), this.scene = new y.Scene(), this.renderer = new y.WebGLRenderer({
-      canvas: this.canvas,
-      antialias: !0
-    }), this.renderer.setSize(this.width, this.height), this.renderer.setClearColor(16711935, 0), this.camera.aspect = this.width / this.height, this.camera.updateProjectionMatrix(), this.scene.add(new y.AmbientLight(16777215));
-    const e = new y.DirectionalLight(16777215, 1);
-    e.position.set(0, 10, 0), this.scene.add(e), this.controls = new Ze(this.camera, this.renderer.domElement), this.camera.position.set(0, 100, 100), this.controls.autoRotate = !0, this.controls.maxPolarAngle = Math.PI * 0.5, this.controls.maxDistance = 1e4, this.controls.minDistance = 10, this.controls.update();
-    const n = performance.now();
-    console.log("initialization has finished"), console.log(`Time to initialize ${n - t} milliseconds`);
-  }
-  //add graph
-  // this adds a graph to the current visualizer
-  /**
-   * 
-   * This is the main way to add elements to the viewer window that gets initialized
-   * 
-   * @param element A geometry element (THREE.Group, Line, or Points) to add to the scene
-   */
+  // slate: nodes/Drawing/GraphDrawer/GraphDrawer3d/addVisElement
+  // intent: Add a Three.js visual element to the drawer scene.
+  // contract: Call this.scene.add(element);.
   addVisElement(t) {
     this.scene.add(t);
   }
-  // this stuff renders out one specific instances
-  /**
-   * This is the render call that is called every frame to update the rendering of the canvas
-   * Remember to do this since this is a common are for bugs to occur
-   */
-  rendercall() {
-    this.renderer.render(this.scene, this.camera), this.controls.update();
-  }
-  /**
-   * Enable opt-in interaction: node and edge picking via click/hover, and optional drag-to-reposition.
-   * Callbacks receive graph details (node data, neighbours, edge endpoints).
-   *
-   * @param options - Interaction options. Must include `graph`. Optional:
-   *   - `onNodeClick`, `onEdgeClick` — click callbacks
-   *   - `onNodeHover`, `onEdgeHover` — hover callbacks (receive `null` when leaving)
-   *   - `hoverEnabled` — default true; set false to disable hover
-   *   - `enableNodeDrag` — enable drag-to-reposition (use with mutable vertices/edges)
-   *   - `onNodeDrag(nodeId, newPosition)` — called each pointer move while dragging
-   *   - `controls` — OrbitControls to disable during drag (auto-passed if omitted)
-   */
-  enableInteraction(t) {
-    this.disableInteraction();
-    const e = { ...t, controls: t.controls ?? this.controls };
-    this.interactionLayer = new ln(
-      this.scene,
-      this.camera,
-      this.renderer.domElement,
-      t.graph,
-      e
-    );
-  }
-  /**
-   * Disable interaction and remove event listeners.
-   */
+  // slate: nodes/Drawing/GraphDrawer/GraphDrawer3d/disableInteraction
+  // intent: Dispose the active InteractionLayer if present and clear the reference.
+  // contract: If (this.interactionLayer) { this.interactionLayer.dispose(); this.interactionLayer = undefined; }.
   disableInteraction() {
     this.interactionLayer && (this.interactionLayer.dispose(), this.interactionLayer = void 0);
   }
-}
-const An = {
-  GraphDrawer3d: hn
-};
-async function dn(s, t) {
-  q(s, "n"), N(t, "p", 0, 1);
-  const e = /* @__PURE__ */ new Map(), n = /* @__PURE__ */ new Map();
-  let o;
-  for (let c = 0; c < s; c++)
-    o = new $({}), e.set(c, o);
-  let i, r, a = 0;
-  for (let c = 0; c < s; c++)
-    for (let h = c + 1; h < s; h++)
-      i = Math.random(), t > i && (r = new K(c, h, {}), n.set(a, r), a += 1);
-  return V.create(e, n);
-}
-const Tn = { GenerateErdosReyni_n_p: dn };
-function un(s, t) {
-  const e = s.x - t.x, n = s.y - t.y, o = s.z - t.z;
-  return e * e + n * n + o * o;
-}
-function Ut(s) {
-  return ["x", "y", "z"][s % 3];
-}
-function ut(s, t) {
-  if (s.length === 0) return null;
-  if (s.length === 1) return { item: s[0] };
-  const e = Ut(t), n = [...s].sort((c, h) => c.point[e] - h.point[e]), o = Math.floor(n.length / 2), i = n[o], r = ut(n.slice(0, o), t + 1), a = o + 1 < n.length ? ut(n.slice(o + 1), t + 1) : null;
-  return { left: r, right: a ?? void 0, item: i };
-}
-function it(s, t, e, n, o) {
-  const i = Ut(n);
-  un(t, s.item.point) <= e && o.push(s.item.nodeId);
-  const a = t[i] - s.item.point[i], c = a * a;
-  a <= 0 ? (s.left && it(s.left, t, e, n + 1, o), s.right && c <= e && it(s.right, t, e, n + 1, o)) : (s.right && it(s.right, t, e, n + 1, o), s.left && c <= e && it(s.left, t, e, n + 1, o));
-}
-function pn(s, t) {
-  N(t, "radius", 0);
-  for (const { point: i } of s)
-    N(i.x, "point.x"), N(i.y, "point.y"), N(i.z, "point.z");
-  const e = ut(s, 0), n = t * t, o = /* @__PURE__ */ new Map();
-  for (const { point: i, nodeId: r } of s) {
-    const a = [];
-    it(e, i, n, 0, a), o.set(r, a);
+  // slate: nodes/Drawing/GraphDrawer/GraphDrawer3d/enableInteraction
+  // intent: Replace any active InteractionLayer with a newly constructed InteractionLayer over scene, camera, renderer.domElement, and options.graph.
+  // contract: Call this.disableInteraction(); const opts = { ...options, controls: options.controls ?? this.controls }; this.interactionLayer = new InteractionLayer(this.scene, this.camera, this.renderer.domElement, options.graph, opts);.
+  enableInteraction(t) {
+    this.disableInteraction();
+    const e = { ...t, controls: t.controls ?? this.controls };
+    this.interactionLayer = new Be(this.scene, this.camera, this.renderer.domElement, t.graph, e);
   }
-  return o;
+  // slate: nodes/Drawing/GraphDrawer/GraphDrawer3d/init
+  // intent: Initialize PerspectiveCamera, Scene, WebGLRenderer, lights, OrbitControls, and log init duration.
+  // contract: Exact steps: const t1 = performance.now(); this.camera = new THREE.PerspectiveCamera(); this.scene = new THREE.Scene(); this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true }); this.renderer.setSize(this.width, this.height); this.renderer.setClearColor(0xff00ff, 0); this.camera.aspect = this.width / this.height; this.camera.updateProjectionMatrix(); this.scene.add(new THREE.AmbientLight(0xffffff)); const DirectionalLight = new THREE.DirectionalLight(0xffffff, 1); DirectionalLight.position.set(0, 10, 0); this.scene.add(DirectionalLight); this.controls = new OrbitControls(this.camera, this.renderer.domElement); this.camera.position.set(0, 100, 100); this.controls.autoRotate = true; this.controls.maxPolarAngle = Math.PI * 0.5; this.controls.maxDistance = 10000; this.controls.minDistance = 10; this.controls.update(); const t2 = performance.now(); console.log("initialization has finished"); console.log(`Time to initialize ${t2 - t1} milliseconds`);. NOTE FOR TESTS: In `check`, ALWAYS pass `canvas: {} as HTMLCanvasElement` (NEVER call `document.createElement` because Node verification has no `document`), only assert properties defined on `this` (`d.camera.aspect`, `d.controls.autoRotate`, `d.scene.children.length === 2`), do NOT use jest/vi.
+  async init() {
+    const t = performance.now();
+    this.camera = new g.PerspectiveCamera(75, this.width / this.height, 0.1, 1e3), this.scene = new g.Scene(), this.renderer = new g.WebGLRenderer({ canvas: this.canvas, antialias: !0 }), this.renderer.setSize(this.width, this.height), this.renderer.setClearColor(16711935, 0), this.camera.aspect = this.width / this.height, this.camera.updateProjectionMatrix(), this.scene.add(new g.AmbientLight(16777215));
+    const e = new g.DirectionalLight(16777215, 1);
+    e.position.set(0, 10, 0), this.scene.add(e), this.controls = new Se(this.camera, this.renderer.domElement), this.camera.position.set(0, 100, 100), this.controls.autoRotate = !0, this.controls.maxPolarAngle = Math.PI * 0.5, this.controls.maxDistance = 1e4, this.controls.minDistance = 10, this.controls.update();
+    const o = performance.now();
+    console.log("initialization has finished"), console.log(`Time to initialize ${o - t} milliseconds`);
+  }
+  // slate: nodes/Drawing/GraphDrawer/GraphDrawer3d/rendercall
+  // intent: Render the scene with the active camera and update OrbitControls.
+  // contract: Call this.renderer.render(this.scene, this.camera); this.controls.update();.
+  rendercall() {
+    this.renderer.render(this.scene, this.camera), this.controls.update();
+  }
 }
-class fn {
+const En = {
+  GraphDrawer3d: He
+};
+async function Ye(n, t) {
+  L(n, "n"), b(t, "p", 0, 1);
+  const e = /* @__PURE__ */ new Map(), o = /* @__PURE__ */ new Map();
+  let s = 0;
+  for (let i = 0; i < n; i++)
+    e.set(i, new C({}));
+  for (let i = 0; i < n; i++)
+    for (let r = i + 1; r < n; r++)
+      t > Math.random() && (o.set(s, new k(i, r, {})), s += 1);
+  return N.create(e, o);
+}
+const Pn = { GenerateErdosReyni_n_p: Ye };
+function W(n, t) {
+  if (n.length === 0) return null;
+  const e = St(t), o = n.slice().sort((c, l) => c.point[e] - l.point[e]), s = Math.floor(o.length / 2), i = { item: o[s] }, r = W(o.slice(0, s), t + 1), a = W(o.slice(s + 1), t + 1);
+  return r && (i.left = r), a && (i.right = a), i;
+}
+function Ve(n, t) {
+  b(t, "radius", 0);
+  for (const i of n)
+    b(i.point.x, "point coordinate"), b(i.point.y, "point coordinate"), b(i.point.z, "point coordinate");
+  const e = W(n, 0), o = t * t, s = /* @__PURE__ */ new Map();
+  for (const i of n) {
+    const r = [];
+    X(e, i.point, o, 0, r), s.set(i.nodeId, r);
+  }
+  return s;
+}
+function X(n, t, e, o, s) {
+  Ze(t, n.item.point) <= e && s.push(n.item.nodeId);
+  const i = St(o), r = t[i] - n.item.point[i], a = r <= 0 ? n.left : n.right, c = r <= 0 ? n.right : n.left;
+  a && X(a, t, e, o + 1, s), r * r <= e && c && X(c, t, e, o + 1, s);
+}
+const Ke = ["x", "y", "z"];
+function St(n) {
+  return Ke[n % 3];
+}
+function Ze(n, t) {
+  const e = n.x - t.x, o = n.y - t.y, s = n.z - t.z;
+  return e * e + o * o + s * s;
+}
+function We() {
+  return {
+    cluster(n, t) {
+      const { distanceThreshold: e } = t, o = n.get_position_map(), s = [];
+      for (const [f, p] of o) s.push({ point: p, nodeId: f });
+      if (s.length === 0) return { nodeToCluster: /* @__PURE__ */ new Map(), clusterCentroids: /* @__PURE__ */ new Map(), clusterIds: [] };
+      const i = Ve(s, e), r = new Xe();
+      for (const [f, p] of i)
+        for (const m of p) r.union(f, m);
+      const a = /* @__PURE__ */ new Map();
+      let c = 0;
+      const l = /* @__PURE__ */ new Map(), d = /* @__PURE__ */ new Map();
+      for (const { nodeId: f } of s) {
+        const p = r.find(f);
+        a.has(p) || a.set(p, c++);
+        const m = a.get(p);
+        l.set(f, m), d.has(m) || d.set(m, []), d.get(m).push(f);
+      }
+      const h = /* @__PURE__ */ new Map();
+      for (const [f, p] of d) {
+        const m = p.map((y) => o.get(y));
+        h.set(f, ft(m));
+      }
+      const u = [...d.keys()];
+      return { nodeToCluster: l, clusterCentroids: h, clusterIds: u };
+    }
+  };
+}
+class Xe {
+  // slate: nodes/Hierarchy/KDDistanceStrategy/UnionFind/constructor
+  // intent: Initialize parent and size maps on a UnionFind instance.
+  // contract: Set this.parent = new Map<number, number>(); and this.size = new Map<number, number>();.
   constructor() {
     this.parent = /* @__PURE__ */ new Map(), this.size = /* @__PURE__ */ new Map();
   }
-  // Iterative with path compression: recursion overflowed the stack on long chains.
+  // slate: nodes/Hierarchy/KDDistanceStrategy/UnionFind/find
+  // intent: Find canonical root of x iteratively with path compression.
+  // contract: Do NOT use recursion. If (!this.parent.has(x)) { this.parent.set(x, x); this.size.set(x, 1); return x; } Walk let root = x; while (this.parent.get(root)! !== root) root = this.parent.get(root)!; Then compress path: let curr = x; while (curr !== root) { const next = this.parent.get(curr)!; this.parent.set(curr, root); curr = next; } Return root.
   find(t) {
     if (!this.parent.has(t))
       return this.parent.set(t, t), this.size.set(t, 1), t;
     let e = t;
-    for (; this.parent.get(e) !== e; ) e = this.parent.get(e);
-    for (; t !== e; ) {
-      const n = this.parent.get(t);
-      this.parent.set(t, e), t = n;
+    for (; this.parent.get(e) !== e; )
+      e = this.parent.get(e);
+    let o = t;
+    for (; o !== e; ) {
+      const s = this.parent.get(o);
+      this.parent.set(o, e), o = s;
     }
     return e;
   }
-  // Union by size keeps trees shallow.
+  // slate: nodes/Hierarchy/KDDistanceStrategy/UnionFind/union
+  // intent: Union sets containing x and y by size.
+  // contract: Let px = this.find(x), py = this.find(y). If (px === py) return; if (this.size.get(px)! > this.size.get(py)!) [px, py] = [py, px]; this.parent.set(px, py); this.size.set(py, this.size.get(px)! + this.size.get(py)!);.
   union(t, e) {
-    let n = this.find(t), o = this.find(e);
-    n !== o && (this.size.get(n) > this.size.get(o) && ([n, o] = [o, n]), this.parent.set(n, o), this.size.set(o, this.size.get(n) + this.size.get(o)));
+    const o = this.find(t), s = this.find(e);
+    if (o === s) return;
+    let i = o, r = s;
+    this.size.get(i) > this.size.get(r) && (i = s, r = o), this.parent.set(i, r), this.size.set(r, this.size.get(i) + this.size.get(r));
   }
 }
-function mn() {
-  return {
-    cluster(s, t) {
-      const { distanceThreshold: e } = t, n = s.get_position_map(), o = [];
-      for (const [u, l] of n)
-        o.push({ point: l, nodeId: u });
-      if (o.length === 0)
-        return { nodeToCluster: /* @__PURE__ */ new Map(), clusterCentroids: /* @__PURE__ */ new Map(), clusterIds: [] };
-      const i = pn(o, e), r = new fn();
-      for (const [u, l] of i)
-        for (const p of l)
-          r.union(u, p);
-      const a = /* @__PURE__ */ new Map();
-      let c = 0;
-      const h = /* @__PURE__ */ new Map(), d = /* @__PURE__ */ new Map();
-      for (const { nodeId: u } of o) {
-        const l = r.find(u);
-        a.has(l) || a.set(l, c++);
-        const p = a.get(l);
-        h.set(u, p), d.has(p) || d.set(p, []), d.get(p).push(u);
-      }
-      const f = /* @__PURE__ */ new Map();
-      for (const [u, l] of d) {
-        const p = l.map((g) => n.get(g));
-        f.set(u, at.centroid(p));
-      }
-      const m = [...d.keys()];
-      return { nodeToCluster: h, clusterCentroids: f, clusterIds: m };
-    }
-  };
-}
-async function Ft(s, t) {
-  const { nodeToCluster: e, clusterCentroids: n, clusterIds: o } = t, i = /* @__PURE__ */ new Map(), r = /* @__PURE__ */ new Map();
-  for (const f of o) {
-    const m = n.get(f), u = new $({ pos: m });
-    i.set(f, u);
+async function Tt(n, t) {
+  const e = /* @__PURE__ */ new Map();
+  for (const a of t.clusterIds)
+    e.set(a, new C({ pos: t.clusterCentroids.get(a) }));
+  const o = /* @__PURE__ */ new Map();
+  for (const a of n.edges.values()) {
+    const c = t.nodeToCluster.get(a.start), l = t.nodeToCluster.get(a.end);
+    if (c === void 0 || l === void 0 || c === l) continue;
+    const d = Math.min(c, l), h = Math.max(c, l), u = `${d}:${h}`, f = o.get(u);
+    f ? f.count++ : o.set(u, { a: d, b: h, count: 1 });
   }
-  const a = /* @__PURE__ */ new Map(), c = (f, m) => f <= m ? `${f},${m}` : `${m},${f}`;
-  for (const [, f] of s.edges) {
-    const m = e.get(f.start), u = e.get(f.end);
-    if (m === void 0 || u === void 0 || m === u) continue;
-    const l = c(m, u);
-    a.set(l, (a.get(l) ?? 0) + 1);
-  }
-  let h = 0;
-  for (const [f, m] of a) {
-    const [u, l] = f.split(",").map(Number);
-    r.set(h++, new K(u, l, { count: m }));
-  }
-  const d = new V(i, r);
-  return await d.initialize(), d;
+  const s = /* @__PURE__ */ new Map();
+  let i = 0;
+  for (const { a, b: c, count: l } of o.values())
+    s.set(i++, new k(a, c, { count: l }));
+  const r = new N(e, s);
+  return await r.initialize(), r;
 }
-async function gn(s, t) {
-  const n = mn().cluster(s, t);
-  return Ft(s, n);
+async function qe(n, t) {
+  const o = We().cluster(n, t);
+  return Tt(n, o);
 }
-async function yn(s, t, e) {
-  const n = t.cluster(s, e);
-  return Ft(s, n);
+async function $e(n, t, e) {
+  const o = t.cluster(n, e);
+  return Tt(n, o);
 }
-const Sn = {
-  clusterByDistance: gn,
-  clusterByStrategy: yn
-};
-function In(s, t, e, n) {
-  if (q(t, "n"), s.length !== t * t || e.length !== t || n.length !== t)
+const vn = { clusterByDistance: qe, clusterByStrategy: $e };
+function Dn(n, t, e, o) {
+  if (L(t, "n", 0), n.length !== t * t || e.length !== t || o.length !== t)
     throw new RangeError("matrix/vector dimensions must match n");
-  for (let o = 0; o < t; o++) {
+  for (let s = 0; s < t; s++) {
     let i = 0;
-    for (let r = 0; r < t; r++) i += s[o * t + r] * e[r];
-    n[o] = i;
+    for (let r = 0; r < t; r++)
+      i += n[s * t + r] * e[r];
+    o[s] = i;
   }
 }
-function kn(s) {
-  for (const n of s) N(n, "vector coordinate");
+function Sn(n) {
   let t = 0;
-  for (let n = 0; n < s.length; n++) t += s[n] * s[n];
+  for (let o = 0; o < n.length; o++)
+    b(n[o], "vector coordinate"), t += n[o] * n[o];
   const e = Math.sqrt(t);
-  if (e > 0) for (let n = 0; n < s.length; n++) s[n] /= e;
+  if (e > 0)
+    for (let o = 0; o < n.length; o++)
+      n[o] /= e;
 }
-const _n = 64;
-function Ht(s, t, e, n, o, i = 0) {
-  if (s.length === 0) return null;
-  if (s.length === 1) {
-    const w = s[0];
-    return {
-      cx: w.x,
-      cy: w.y,
-      cz: w.z,
-      count: 1,
-      size: o,
-      children: null,
-      point: w
-    };
+const Qe = 64, Je = [
+  [0, 0, 0],
+  [1, 0, 0],
+  [0, 1, 0],
+  [1, 1, 0],
+  [0, 0, 1],
+  [1, 0, 1],
+  [0, 1, 1],
+  [1, 1, 1]
+];
+function It(n, t, e, o, s, i = 0) {
+  if (n.length === 0) return null;
+  if (n.length === 1) {
+    const y = n[0];
+    return { cx: y.x, cy: y.y, cz: y.z, count: 1, size: s, children: null, point: y };
   }
-  if (i >= _n) {
-    let w = 0, _ = 0, b = 0;
-    for (const E of s)
-      w += E.x, _ += E.y, b += E.z;
-    const M = s.length;
-    return { cx: w / M, cy: _ / M, cz: b / M, count: M, size: o, children: null, point: null };
+  if (i >= Qe) {
+    let y = 0, _ = 0, S = 0, D = n.length;
+    for (const P of n)
+      y += P.x, _ += P.y, S += P.z;
+    return { cx: y / D, cy: _ / D, cz: S / D, count: D, size: s, children: null, point: null };
   }
-  const r = t + o, a = e + o, c = n + o, h = o / 2, d = [[], [], [], [], [], [], [], []];
-  for (const w of s) {
-    let _ = 0;
-    w.x >= r && (_ |= 1), w.y >= a && (_ |= 2), w.z >= c && (_ |= 4), d[_].push(w);
+  const r = t + s, a = e + s, c = o + s, l = s / 2, d = tn(n, r, a, c), h = [];
+  let u = 0, f = 0, p = 0, m = 0;
+  for (let y = 0; y < 8; y++) {
+    if (d[y].length === 0) continue;
+    const [_, S, D] = Je[y], P = It(d[y], t + _ * s, e + S * s, o + D * s, l, i + 1);
+    h.push(P), u += P.cx * P.count, f += P.cy * P.count, p += P.cz * P.count, m += P.count;
   }
-  let f = 0, m = 0, u = 0, l = 0;
-  const p = [], g = [
-    [0, 0, 0],
-    [1, 0, 0],
-    [0, 1, 0],
-    [1, 1, 0],
-    [0, 0, 1],
-    [1, 0, 1],
-    [0, 1, 1],
-    [1, 1, 1]
-  ];
-  for (let w = 0; w < 8; w++) {
-    const _ = d[w];
-    if (_.length === 0) continue;
-    const [b, M, E] = g[w], C = t + b * o, x = e + M * o, v = n + E * o, S = Ht(_, C, x, v, h, i + 1);
-    p.push(S), f += S.cx * S.count, m += S.cy * S.count, u += S.cz * S.count, l += S.count;
-  }
-  return {
-    cx: f / l,
-    cy: m / l,
-    cz: u / l,
-    count: l,
-    size: o,
-    children: p,
-    point: null
-  };
+  return { cx: u / m, cy: f / m, cz: p / m, count: m, size: s, children: h, point: null };
 }
-function pt(s, t, e, n, o, i, r, a) {
-  if (s === null) return;
-  const c = s.cx - t, h = s.cy - e, d = s.cz - n, f = c * c + h * h + d * d;
-  if (f < 1e-20) {
-    if (s.children)
-      for (const l of s.children)
-        pt(l, t, e, n, o, i, r, a);
+function q(n, t, e, o, s, i, r, a) {
+  if (n === null) return;
+  const c = n.cx - t, l = n.cy - e, d = n.cz - o, h = c * c + l * l + d * d;
+  if (h < 1e-20) {
+    if (n.children)
+      for (const p of n.children)
+        q(p, t, e, o, s, i, r, a);
     return;
   }
-  const m = Math.sqrt(f);
-  if (s.point !== null) {
-    if (s.point.index === o) return;
-    const l = i / f;
-    a.fx -= c * l, a.fy -= h * l, a.fz -= d * l;
+  const u = Math.sqrt(h);
+  if (n.point !== null) {
+    if (n.point.index === s) return;
+    const p = i / h;
+    a.fx -= c * p, a.fy -= l * p, a.fz -= d * p;
     return;
   }
-  if (s.size / m < r || s.children === null) {
-    const l = i * s.count / f;
-    a.fx -= c * l, a.fy -= h * l, a.fz -= d * l;
+  if (n.size / u < r || n.children === null) {
+    const p = i * n.count / h;
+    a.fx -= c * p, a.fy -= l * p, a.fz -= d * p;
     return;
   }
-  for (const l of s.children)
-    pt(l, t, e, n, o, i, r, a);
+  for (const p of n.children)
+    q(p, t, e, o, s, i, r, a);
 }
-const { vec3: j } = $t, wn = {
+function tn(n, t, e, o) {
+  const s = [[], [], [], [], [], [], [], []];
+  for (const i of n) {
+    let r = 0;
+    i.x >= t && (r |= 1), i.y >= e && (r |= 2), i.z >= o && (r |= 4), s[r].push(i);
+  }
+  return s;
+}
+const { vec3: x } = Ot, en = {
   simulationBound: 1e3,
   cohesionValue: 1,
   repulsionValue: 1,
@@ -2223,104 +2068,74 @@ const { vec3: j } = $t, wn = {
   octreeThreshold: 64,
   octreeTheta: 0.8
 };
-function Nn(s, t = {}) {
-  const e = { ...wn, ...t };
-  N(e.simulationBound, "simulationBound", 0), N(e.cohesionValue, "cohesionValue"), N(e.repulsionValue, "repulsionValue"), N(e.centerPull, "centerPull"), N(e.octreeTheta, "octreeTheta", 0), q(e.iterationsPerStep, "iterationsPerStep", 1), q(e.octreeThreshold, "octreeThreshold", 1);
-  const n = s.get_node_ids_order(), o = n.length, i = s.get_adjacency(), r = /* @__PURE__ */ new Map();
-  n.forEach((l, p) => r.set(l, p));
-  const a = new Float32Array(o * 3);
-  for (let l = 0; l < o; l++)
-    a[l * 3] = Math.random() * e.simulationBound, a[l * 3 + 1] = Math.random() * e.simulationBound, a[l * 3 + 2] = Math.random() * e.simulationBound;
-  const c = {
-    force: j.create(),
-    diff: j.create(),
-    neighborAvg: j.create(),
-    posI: j.create(),
-    posJ: j.create()
-  }, h = e.useOctree && o >= e.octreeThreshold, d = h ? Array.from({ length: o }, (l, p) => ({
-    x: 0,
-    y: 0,
-    z: 0,
-    index: p
-  })) : [];
-  function f(l) {
-    const p = Math.max(1, e.iterationsPerStep);
-    for (let g = 0; g < p; g++) {
-      let w = null;
-      if (h) {
-        let _ = 1 / 0, b = 1 / 0, M = 1 / 0, E = -1 / 0, C = -1 / 0, x = -1 / 0;
-        for (let T = 0; T < o; T++) {
-          const P = a[T * 3], I = a[T * 3 + 1], U = a[T * 3 + 2];
-          d[T].x = P, d[T].y = I, d[T].z = U, P < _ && (_ = P), P > E && (E = P), I < b && (b = I), I > C && (C = I), U < M && (M = U), U > x && (x = U);
-        }
-        const v = 1e-6, S = Math.max(E - _, C - b, x - M, v) / 2 + v, A = (_ + E) / 2, z = (b + C) / 2, R = (M + x) / 2;
-        w = Ht(
-          d,
-          A - S,
-          z - S,
-          R - S,
-          S
-        );
-      }
-      for (let _ = 0; _ < o; _++) {
-        j.set(
-          c.posI,
-          a[_ * 3],
-          a[_ * 3 + 1],
-          a[_ * 3 + 2]
-        ), j.set(c.force, 0, 0, 0);
-        const b = i.get(n[_]);
-        if (b.length > 0) {
-          c.neighborAvg[0] = 0, c.neighborAvg[1] = 0, c.neighborAvg[2] = 0;
-          for (const M of b) {
-            const E = r.get(M);
-            E !== void 0 && (c.neighborAvg[0] += a[E * 3], c.neighborAvg[1] += a[E * 3 + 1], c.neighborAvg[2] += a[E * 3 + 2]);
-          }
-          c.neighborAvg[0] /= b.length, c.neighborAvg[1] /= b.length, c.neighborAvg[2] /= b.length, j.subtract(c.diff, c.neighborAvg, c.posI), j.scale(c.diff, c.diff, e.cohesionValue), j.add(c.force, c.force, c.diff);
-        }
-        if (h && w) {
-          const M = { fx: 0, fy: 0, fz: 0 };
-          pt(
-            w,
-            c.posI[0],
-            c.posI[1],
-            c.posI[2],
-            _,
-            e.repulsionValue,
-            e.octreeTheta,
-            M
-          ), c.force[0] += M.fx, c.force[1] += M.fy, c.force[2] += M.fz;
-        } else
-          for (let M = 0; M < o; M++) {
-            if (M === _) continue;
-            j.set(
-              c.posJ,
-              a[M * 3],
-              a[M * 3 + 1],
-              a[M * 3 + 2]
-            ), j.subtract(c.diff, c.posJ, c.posI);
-            const E = j.squaredLength(c.diff);
-            E < 1e-10 || (j.scale(c.diff, c.diff, e.repulsionValue / E), j.subtract(c.force, c.force, c.diff));
-          }
-        c.force[0] -= e.centerPull * c.posI[0], c.force[1] -= e.centerPull * c.posI[1], c.force[2] -= e.centerPull * c.posI[2], a[_ * 3] += c.force[0], a[_ * 3 + 1] += c.force[1], a[_ * 3 + 2] += c.force[2];
-      }
+function nn(n, t, e, o, s, i, r, a, c, l) {
+  x.set(a.posI, e[n * 3], e[n * 3 + 1], e[n * 3 + 2]), x.set(a.force, 0, 0, 0);
+  const d = s.get(o[n]);
+  if (d && d.length > 0) {
+    a.neighborAvg[0] = a.neighborAvg[1] = a.neighborAvg[2] = 0;
+    for (const u of d) {
+      const f = i.get(u);
+      f !== void 0 && (a.neighborAvg[0] += e[f * 3], a.neighborAvg[1] += e[f * 3 + 1], a.neighborAvg[2] += e[f * 3 + 2]);
     }
+    const h = 1 / d.length;
+    a.neighborAvg[0] *= h, a.neighborAvg[1] *= h, a.neighborAvg[2] *= h, x.subtract(a.diff, a.neighborAvg, a.posI), x.scale(a.diff, a.diff, r.cohesionValue), x.add(a.force, a.force, a.diff);
   }
-  function m() {
-    return a;
-  }
-  function u() {
-    const l = /* @__PURE__ */ new Map();
-    for (let p = 0; p < o; p++)
-      l.set(
-        n[p],
-        new L(a[p * 3], a[p * 3 + 1], a[p * 3 + 2])
-      );
-    return l;
-  }
-  return { step: f, getPositions: m, getPositionMap: u };
+  if (c && l) {
+    const h = { fx: 0, fy: 0, fz: 0 };
+    q(l, a.posI[0], a.posI[1], a.posI[2], n, r.repulsionValue, r.octreeTheta, h), a.force[0] += h.fx, a.force[1] += h.fy, a.force[2] += h.fz;
+  } else
+    for (let h = 0; h < t; h++) {
+      if (h === n) continue;
+      x.set(a.posJ, e[h * 3], e[h * 3 + 1], e[h * 3 + 2]), x.subtract(a.diff, a.posJ, a.posI);
+      const u = x.squaredLength(a.diff);
+      if (u < 1e-10) continue;
+      const f = r.repulsionValue / u;
+      x.scale(a.diff, a.diff, f), x.subtract(a.force, a.force, a.diff);
+    }
+  x.scale(a.diff, a.posI, r.centerPull), x.subtract(a.force, a.force, a.diff), e[n * 3] += a.force[0], e[n * 3 + 1] += a.force[1], e[n * 3 + 2] += a.force[2];
 }
-const bn = {
+function on(n, t, e) {
+  let o = 1 / 0, s = 1 / 0, i = 1 / 0, r = -1 / 0, a = -1 / 0, c = -1 / 0;
+  for (let p = 0; p < e; p++) {
+    const m = n[p * 3], y = n[p * 3 + 1], _ = n[p * 3 + 2];
+    t[p].x = m, t[p].y = y, t[p].z = _, m < o && (o = m), m > r && (r = m), y < s && (s = y), y > a && (a = y), _ < i && (i = _), _ > c && (c = _);
+  }
+  const l = 1e-6, d = Math.max(r - o, a - s, c - i, l) / 2 + l, h = (o + r) / 2, u = (s + a) / 2, f = (i + c) / 2;
+  return It(t, h - d, u - d, f - d, d);
+}
+function Tn(n, t = {}) {
+  const e = sn(t), o = n.get_node_ids_order(), s = o.length, i = n.get_adjacency(), r = /* @__PURE__ */ new Map();
+  for (let p = 0; p < s; p++) r.set(o[p], p);
+  const a = new Float32Array(s * 3);
+  for (let p = 0; p < s; p++)
+    a[p * 3] = Math.random() * e.simulationBound, a[p * 3 + 1] = Math.random() * e.simulationBound, a[p * 3 + 2] = Math.random() * e.simulationBound;
+  const c = {
+    force: x.create(),
+    diff: x.create(),
+    neighborAvg: x.create(),
+    posI: x.create(),
+    posJ: x.create()
+  }, l = e.useOctree && s >= e.octreeThreshold, d = l ? Array.from({ length: s }, (p, m) => ({ x: 0, y: 0, z: 0, index: m })) : [];
+  return { step: (p) => {
+    for (let m = 0; m < Math.max(1, e.iterationsPerStep); m++) {
+      const y = l ? on(a, d, s) : null;
+      for (let _ = 0; _ < s; _++)
+        nn(_, s, a, o, i, r, e, c, l, y);
+    }
+  }, getPositions: () => a, getPositionMap: () => {
+    const p = /* @__PURE__ */ new Map();
+    for (let m = 0; m < s; m++) {
+      const y = o[m], _ = a[m * 3], S = a[m * 3 + 1], D = a[m * 3 + 2];
+      p.set(y, new E(_, S, D));
+    }
+    return p;
+  } };
+}
+function sn(n) {
+  const t = { ...en, ...n };
+  return b(t.simulationBound, "simulationBound", 0), b(t.cohesionValue, "cohesionValue"), b(t.repulsionValue, "repulsionValue"), b(t.centerPull, "centerPull"), b(t.octreeTheta, "octreeTheta", 0), L(t.iterationsPerStep, "iterationsPerStep", 1), L(t.octreeThreshold, "octreeThreshold", 1), t;
+}
+const rn = {
   dimensions: 2,
   simulationBound: 1,
   epochsPerStep: 1,
@@ -2332,170 +2147,196 @@ const bn = {
   eps: 0.01,
   initialPreservation: 0
 };
-function Mn(s, t) {
-  const { i: e, j: n, d: o } = s;
-  for (let i = o.length - 1; i >= 1; i--) {
-    const r = Math.floor(t() * (i + 1));
-    let a = e[i];
-    e[i] = e[r], e[r] = a, a = n[i], n[i] = n[r], n[r] = a;
-    const c = o[i];
-    o[i] = o[r], o[r] = c;
+function an(n, t, e) {
+  const o = t.length, s = n.get_adjacency(), i = t.map((u) => {
+    const f = [];
+    for (const p of s.get(u)) {
+      const m = e.get(p);
+      m !== void 0 && f.push(m);
+    }
+    return Uint32Array.from(f);
+  }), r = new Int32Array(o), a = new Uint32Array(o), c = new Int32Array(o).fill(-1);
+  let l = 0;
+  for (let u = 0; u < o; u++) {
+    if (c[u] !== -1) continue;
+    at(u, i, r, a);
+    let f = 0;
+    for (let p = 0; p < o; p++)
+      r[p] >= 0 && (c[p] = u, f++);
+    l += f * (f - 1) / 2;
   }
+  const d = {
+    i: new Uint32Array(l),
+    j: new Uint32Array(l),
+    d: new Float32Array(l)
+  };
+  let h = 0;
+  for (let u = 0; u < o; u++) {
+    at(u, i, r, a);
+    for (let f = u + 1; f < o; f++)
+      r[f] > 0 && (d.i[h] = u, d.j[h] = f, d.d[h] = r[f], h++);
+  }
+  return d;
 }
-function xn(s) {
-  let t = s & 2147483647;
+function cn(n, t, e) {
+  let o = 1 / 0, s = -1 / 0;
+  for (let c = 0; c < n.d.length; c++) {
+    const l = 1 / (n.d[c] * n.d[c]);
+    l < o && (o = l), l > s && (s = l);
+  }
+  (o <= 0 || s <= 0) && (o = 1), s <= 0 && (s = 1);
+  const i = 1 / o, r = t / s, a = e > 1 ? Math.log(i / r) / (e - 1) : 0;
+  return (c) => i * Math.exp(-a * c);
+}
+function ln(n) {
+  let t = n & 2147483647;
   return () => (t = Math.imul(t, 1103515245) + 12345 & 2147483647, t / 2147483648);
 }
-function En(s, t, e) {
-  const n = t.length, o = s.get_adjacency(), i = t.map((u) => {
-    const l = [];
-    for (const p of o.get(u)) {
-      const g = e.get(p);
-      g !== void 0 && l.push(g);
+async function In(n, t = {}) {
+  const e = n.get_node_ids_order(), o = e.length, s = pn(t, o), i = /* @__PURE__ */ new Map();
+  for (let u = 0; u < o; u++) i.set(e[u], u);
+  const r = an(n, e, i), a = cn(r, s.eps, s.tMax), c = ln(s.seed), { positions: l, initialPositionsBackup: d } = dn(o, s, c);
+  let h = 0;
+  return {
+    step(u) {
+      const f = Math.max(1, s.epochsPerStep), p = h;
+      for (let m = 0; m < f && h < s.tMax; m++) {
+        const y = s.useSchedule ? a(h) : s.learningRate;
+        fn(l, r, c, y, s.dimensions), h++;
+      }
+      h !== p && un(l, o, s, d);
+    },
+    getPositions() {
+      return l;
+    },
+    getPositionMap() {
+      const u = /* @__PURE__ */ new Map();
+      for (let f = 0; f < o; f++) {
+        const p = i.get(e[f]), m = l[p * 3], y = l[p * 3 + 1], _ = l[p * 3 + 2];
+        u.set(e[f], new E(m, y, _));
+      }
+      return u;
     }
-    return Uint32Array.from(l);
-  }), r = new Int32Array(n), a = new Uint32Array(n), c = (u) => {
-    r.fill(-1), r[u] = 0, a[0] = u;
-    for (let l = 0, p = 1; l < p; l++) {
-      const g = a[l];
-      for (const w of i[g])
-        r[w] === -1 && (r[w] = r[g] + 1, a[p++] = w);
-    }
-  }, h = new Int32Array(n).fill(-1);
-  let d = 0;
-  for (let u = 0; u < n; u++) {
-    if (h[u] !== -1) continue;
-    c(u);
-    let l = 0;
-    for (let p = 0; p < n; p++)
-      r[p] >= 0 && (h[p] = u, l++);
-    d += l * (l - 1) / 2;
-  }
-  const f = {
-    i: new Uint32Array(d),
-    j: new Uint32Array(d),
-    d: new Float32Array(d)
   };
-  let m = 0;
-  for (let u = 0; u < n; u++) {
-    c(u);
-    for (let l = u + 1; l < n; l++)
-      r[l] > 0 && (f.i[m] = u, f.j[m] = l, f.d[m] = r[l], m++);
-  }
-  return f;
 }
-async function Ln(s, t = {}) {
-  const e = {
-    ...bn,
-    ...t,
-    seed: t.seed ?? Math.floor(Math.random() * 2147483647)
-  };
-  if (e.dimensions !== 2 && e.dimensions !== 3) throw new RangeError("dimensions must be 2 or 3");
-  q(e.epochsPerStep, "epochsPerStep", 1), q(e.tMax, "tMax", 1), q(e.seed, "seed", -Number.MAX_SAFE_INTEGER), N(e.simulationBound, "simulationBound", 0), N(e.centerPull, "centerPull"), N(e.scaleBound, "scaleBound", 0), N(e.learningRate, "learningRate", 0), N(e.eps, "eps", Number.MIN_VALUE, 1), N(e.initialPreservation, "initialPreservation", 0, 1);
-  const n = s.get_node_ids_order(), o = n.length;
-  if (e.initialPositions) {
-    if (e.initialPositions.length !== o * 3) throw new RangeError("initialPositions must contain n * 3 coordinates");
-    for (const x of e.initialPositions) N(x, "initialPositions coordinate");
+function hn(n, t) {
+  const e = n.d.length;
+  for (let o = e - 1; o >= 1; o--) {
+    const s = Math.floor(t() * (o + 1)), i = n.i[o];
+    n.i[o] = n.i[s], n.i[s] = i;
+    const r = n.j[o];
+    n.j[o] = n.j[s], n.j[s] = r;
+    const a = n.d[o];
+    n.d[o] = n.d[s], n.d[s] = a;
   }
-  const i = /* @__PURE__ */ new Map();
-  n.forEach((x, v) => i.set(x, v));
-  const r = En(s, n, i), a = r.d.length;
-  let c = 1 / 0, h = -1 / 0;
-  for (let x = 0; x < a; x++) {
-    const v = 1 / (r.d[x] * r.d[x]);
-    v < c && (c = v), v > h && (h = v);
-  }
-  (c <= 0 || h <= 0) && (c = 1), h <= 0 && (h = 1);
-  const d = 1 / c, f = e.eps / h, m = e.tMax > 1 ? Math.log(d / f) / (e.tMax - 1) : 0, u = (x) => d * Math.exp(-m * x), l = e.dimensions, p = xn(e.seed), g = new Float32Array(o * 3);
-  let w = null;
-  if (e.initialPositions && e.initialPositions.length >= o * 3) {
-    if (g.set(e.initialPositions.subarray(0, o * 3)), e.initialPreservation > 0 && (w = new Float32Array(e.initialPositions.subarray(0, o * 3))), l === 2)
-      for (let x = 0; x < o; x++) g[x * 3 + 2] = 0;
+}
+function dn(n, t, e) {
+  const o = new Float32Array(n * 3);
+  let s = null;
+  const i = t.dimensions;
+  if (t.initialPositions) {
+    if (o.set(t.initialPositions.subarray(0, n * 3)), t.initialPreservation > 0 && (s = new Float32Array(t.initialPositions.subarray(0, n * 3))), i === 2)
+      for (let r = 0; r < n; r++)
+        o[r * 3 + 2] = 0;
   } else {
-    const x = e.simulationBound;
-    for (let v = 0; v < o; v++)
-      g[v * 3] = p() * x, g[v * 3 + 1] = p() * x, g[v * 3 + 2] = l === 2 ? 0 : p() * x;
+    const r = t.simulationBound;
+    for (let a = 0; a < n; a++)
+      o[a * 3] = e() * r, o[a * 3 + 1] = e() * r, o[a * 3 + 2] = i === 2 ? 0 : e() * r;
   }
-  let _ = 0;
-  const b = 1e-12;
-  function M(x) {
-    const v = Math.max(1, e.epochsPerStep), S = _;
-    for (let A = 0; A < v && _ < e.tMax; A++) {
-      const z = e.useSchedule ? u(_) : e.learningRate;
-      _++, Mn(r, p);
-      for (let R = 0; R < a; R++) {
-        const T = r.i[R], P = r.j[R], I = r.d[R];
-        let U = z / (I * I);
-        U > 1 && (U = 1);
-        const Q = g[T * 3] - g[P * 3], F = g[T * 3 + 1] - g[P * 3 + 1], J = l === 3 ? g[T * 3 + 2] - g[P * 3 + 2] : 0, ot = Math.max(Math.sqrt(Q * Q + F * F + J * J), b), G = U * (ot - I) / (2 * ot);
-        g[T * 3] -= G * Q, g[T * 3 + 1] -= G * F, l === 3 && (g[T * 3 + 2] -= G * J), g[P * 3] += G * Q, g[P * 3 + 1] += G * F, l === 3 && (g[P * 3 + 2] += G * J);
-      }
-    }
-    if (_ !== S) {
-      if (e.initialPreservation > 0 && w) {
-        const A = e.initialPreservation;
-        for (let z = 0; z < o * 3; z++)
-          g[z] = (1 - A) * g[z] + A * w[z];
-      }
-      if (e.centerPull > 0)
-        for (let A = 0; A < o; A++)
-          g[A * 3] -= e.centerPull * g[A * 3], g[A * 3 + 1] -= e.centerPull * g[A * 3 + 1], l === 3 && (g[A * 3 + 2] -= e.centerPull * g[A * 3 + 2]);
-      if (e.scaleBound > 0 && o > 0) {
-        let A = 0, z = 0, R = 0;
-        for (let P = 0; P < o; P++)
-          A += g[P * 3], z += g[P * 3 + 1], R += g[P * 3 + 2];
-        A /= o, z /= o, R /= o;
-        let T = 0;
-        for (let P = 0; P < o; P++) {
-          g[P * 3] -= A, g[P * 3 + 1] -= z, g[P * 3 + 2] -= R;
-          const I = Math.sqrt(
-            g[P * 3] ** 2 + g[P * 3 + 1] ** 2 + (l === 3 ? g[P * 3 + 2] ** 2 : 0)
-          );
-          I > T && (T = I);
-        }
-        if (T > 0) {
-          const P = e.scaleBound / T;
-          for (let I = 0; I < o * 3; I++) g[I] *= P;
-        }
-      }
-      if (l === 2)
-        for (let A = 0; A < o; A++) g[A * 3 + 2] = 0;
+  return { positions: o, initialPositionsBackup: s };
+}
+function un(n, t, e, o) {
+  const s = e.dimensions, i = e.initialPreservation;
+  if (i > 0 && o)
+    for (let r = 0; r < t * 3; r++)
+      n[r] = (1 - i) * n[r] + i * o[r];
+  if (e.centerPull > 0) {
+    const r = e.centerPull;
+    for (let a = 0; a < t; a++) {
+      const c = a * 3;
+      n[c] -= r * n[c], n[c + 1] -= r * n[c + 1], s === 3 && (n[c + 2] -= r * n[c + 2]);
     }
   }
-  function E() {
-    return g;
+  if (e.scaleBound > 0 && t > 0) {
+    let r = 0, a = 0, c = 0;
+    for (let d = 0; d < t; d++) {
+      const h = d * 3;
+      r += n[h], a += n[h + 1], c += n[h + 2];
+    }
+    r /= t, a /= t, c /= t;
+    for (let d = 0; d < t; d++) {
+      const h = d * 3;
+      n[h] -= r, n[h + 1] -= a, n[h + 2] -= c;
+    }
+    let l = 0;
+    for (let d = 0; d < t; d++) {
+      const h = d * 3, u = n[h], f = n[h + 1], p = n[h + 2], m = Math.sqrt(s === 3 ? u * u + f * f + p * p : u * u + f * f);
+      m > l && (l = m);
+    }
+    if (l > 0) {
+      const d = e.scaleBound / l;
+      for (let h = 0; h < t * 3; h++)
+        n[h] *= d;
+    }
   }
-  function C() {
-    const x = /* @__PURE__ */ new Map();
-    for (let v = 0; v < o; v++)
-      x.set(
-        n[v],
-        new L(g[v * 3], g[v * 3 + 1], g[v * 3 + 2])
-      );
-    return x;
+  if (s === 2)
+    for (let r = 0; r < t; r++)
+      n[r * 3 + 2] = 0;
+}
+function at(n, t, e, o) {
+  const s = e.length;
+  for (let a = 0; a < s; a++)
+    e[a] = -1;
+  e[n] = 0, o[0] = n;
+  let i = 0, r = 1;
+  for (; i < r; ) {
+    const a = o[i++];
+    for (let c = 0; c < t[a].length; c++) {
+      const l = t[a][c];
+      e[l] === -1 && (e[l] = e[a] + 1, o[r++] = l);
+    }
   }
-  return { step: M, getPositions: E, getPositionMap: C };
+}
+function fn(n, t, e, o, s) {
+  hn(t, e);
+  const i = 1e-12;
+  for (let r = 0; r < t.d.length; r++) {
+    const a = t.i[r], c = t.j[r], l = t.d[r], d = Math.min(o / (l * l), 1), h = n[a * 3] - n[c * 3], u = n[a * 3 + 1] - n[c * 3 + 1], f = s === 3 ? n[a * 3 + 2] - n[c * 3 + 2] : 0, p = Math.max(Math.sqrt(h * h + u * u + f * f), i), m = d * (p - l) / (2 * p);
+    n[a * 3] -= m * h, n[a * 3 + 1] -= m * u, s === 3 && (n[a * 3 + 2] -= m * f), n[c * 3] += m * h, n[c * 3 + 1] += m * u, s === 3 && (n[c * 3 + 2] += m * f);
+  }
+}
+function pn(n, t) {
+  const e = { ...rn, ...n, seed: n.seed ?? Math.floor(Math.random() * 2147483647) };
+  if (e.dimensions !== 2 && e.dimensions !== 3)
+    throw new RangeError("dimensions must be 2 or 3");
+  if (L(e.epochsPerStep, "epochsPerStep", 1), L(e.tMax, "tMax", 1), L(e.seed, "seed", -Number.MAX_SAFE_INTEGER), b(e.simulationBound, "simulationBound", 0), b(e.centerPull, "centerPull"), b(e.scaleBound, "scaleBound", 0), b(e.learningRate, "learningRate", 0), b(e.eps, "eps", Number.MIN_VALUE, 1), b(e.initialPreservation, "initialPreservation", 0, 1), e.initialPositions) {
+    if (e.initialPositions.length !== t * 3)
+      throw new RangeError("initialPositions must contain n * 3 coordinates");
+    for (const o of e.initialPositions)
+      b(o, "initialPositions coordinate");
+  }
+  return e;
 }
 export {
-  se as Constructors,
-  Me as Drawing,
-  K as Edge,
-  at as Geometry,
-  V as Graph,
-  An as GraphDrawer,
-  Dt as GraphMethods,
-  Sn as Hierarchy,
-  rt as Line,
-  Tn as Models,
-  L as Point,
-  vn as SampleData,
-  Dn as ThreeWrapper,
-  B as Utilities,
-  $ as _Node,
-  Nn as createKamadaKawai3D,
-  Ln as createStressSGD3D,
-  $t as glMatrix,
-  In as matrixVectorMultiply,
-  kn as normalizeVector
+  yn as Constructors,
+  bn as Drawing,
+  k as Edge,
+  wn as Geometry,
+  N as Graph,
+  En as GraphDrawer,
+  gn as GraphMethods,
+  vn as Hierarchy,
+  F as Line,
+  Pn as Models,
+  E as Point,
+  Mn as SampleData,
+  xn as ThreeWrapper,
+  _n as Utilities,
+  C as _Node,
+  Tn as createKamadaKawai3D,
+  In as createStressSGD3D,
+  Ot as glMatrix,
+  Dn as matrixVectorMultiply,
+  Sn as normalizeVector
 };
 //# sourceMappingURL=pgl_module.js.map

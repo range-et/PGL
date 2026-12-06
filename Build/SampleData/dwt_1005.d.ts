@@ -1,4 +1,4 @@
-declare const dwt_1005: {
+export declare const dwt_1005: {
     "1": number[];
     "2": number[];
     "3": number[];
@@ -1005,4 +1005,3 @@ declare const dwt_1005: {
     "1004": number[];
     "1005": number[];
 };
-export { dwt_1005 };

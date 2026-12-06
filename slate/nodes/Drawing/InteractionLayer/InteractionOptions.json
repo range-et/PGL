@@ -1,0 +1,35 @@
+{
+  "slate": 3,
+  "name": "InteractionOptions",
+  "language": "typescript",
+  "kind": "type",
+  "intent": "Options interface for GraphDrawer3d.enableInteraction and InteractionLayer.",
+  "contract": "Exact exported interface matching InteractionLayer.ts.",
+  "context": [
+    "Core/Graph/Graph",
+    "HelperClasses/Point/PointLike",
+    "Drawing/InteractionLayer/NodePickDetails",
+    "Drawing/InteractionLayer/EdgePickDetails"
+  ],
+  "imports": [
+    "import type { OrbitControls } from \"three/examples/jsm/controls/OrbitControls\";"
+  ],
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Drawing/InteractionLayer.ts",
+  "exported": true,
+  "code": [
+    "export interface InteractionOptions {",
+    "    graph: Graph;",
+    "    onNodeClick?: (details: NodePickDetails) => void;",
+    "    onEdgeClick?: (details: EdgePickDetails) => void;",
+    "    onNodeHover?: (details: NodePickDetails | null) => void;",
+    "    onEdgeHover?: (details: EdgePickDetails | null) => void;",
+    "    hoverEnabled?: boolean;",
+    "    enableNodeDrag?: boolean;",
+    "    onNodeDrag?: (nodeId: number, newPosition: PointLike) => void;",
+    "    controls?: OrbitControls;",
+    "}"
+  ]
+}

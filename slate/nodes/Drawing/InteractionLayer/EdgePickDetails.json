@@ -1,0 +1,22 @@
+{
+  "slate": 3,
+  "name": "EdgePickDetails",
+  "language": "typescript",
+  "kind": "type",
+  "intent": "Details passed to edge click and hover callbacks.",
+  "contract": "Exact exported interface matching InteractionLayer.ts.",
+  "context": [],
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Drawing/InteractionLayer.ts",
+  "exported": true,
+  "code": [
+    "export interface EdgePickDetails {",
+    "    edgeId: number;",
+    "    start: number;",
+    "    end: number;",
+    "    data: unknown;",
+    "}"
+  ]
+}
