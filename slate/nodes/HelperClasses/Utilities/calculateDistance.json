@@ -1,0 +1,44 @@
+{
+  "slate": 3,
+  "name": "calculateDistance",
+  "language": "typescript",
+  "intent": "Compute Euclidean distance between two 3D Points.",
+  "contract": "Point is already in scope (do NOT import it). Return Math.sqrt((p1.x - p2.x) ** 2 + (p1.y - p2.y) ** 2 + (p1.z - p2.z) ** 2).",
+  "context": [
+    "HelperClasses/Point/Point"
+  ],
+  "cases": [
+    {
+      "code": "if (calculateDistance(new Point(0, 0, 0), new Point(3, 4, 0)) !== 5 || calculateDistance(new Point(1, 2, 3), new Point(1, 2, 3)) !== 0) throw new Error(\"bad dist\");",
+      "name": "dist_345"
+    }
+  ],
+  "check": [
+    "test('calculateDistance', () => {",
+    "    expect(calculateDistance(new Point(0, 0, 0), new Point(3, 4, 0))).toBe(5);",
+    "    expect(calculateDistance(new Point(1, 2, 3), new Point(1, 2, 3))).toBe(0);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "HelperClasses/Utilities/calculateDistance",
+    "state": "passed",
+    "timestamp": 1796551824046,
+    "sourceHash": "sha256:436f6ac9dd87b89287651c52c8cc14afaca46d7cebf80fcffa9104939b99d620",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "HelperClasses/Utilities.ts",
+  "exported": true,
+  "code": [
+    "export function calculateDistance(p1: Point, p2: Point): number {",
+    "    const dx = p1.x - p2.x;",
+    "    const dy = p1.y - p2.y;",
+    "    const dz = p1.z - p2.z;",
+    "    return Math.sqrt(dx * dx + dy * dy + dz * dz);",
+    "}"
+  ]
+}

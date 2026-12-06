@@ -1,0 +1,62 @@
+{
+  "slate": 3,
+  "name": "line_from_start_end_distance",
+  "language": "typescript",
+  "intent": "Create a subdivided Line between start and end with division count Math.round(dist / distance) + 2.",
+  "contract": "finiteNumber, calculateDistance, line_from_start_end_divisions, Point, and Line are already in scope (do NOT import them). Call finiteNumber(distance, \"distance\", Number.MIN_VALUE). Compute dist = calculateDistance(start, end), divs = Math.round(dist / distance) + 2, and return line_from_start_end_divisions(start, end, divs). Zero extra branches.",
+  "context": [
+    "HelperClasses/Validation/finiteNumber",
+    "HelperClasses/Utilities/calculateDistance",
+    "HelperClasses/GeometryHelpers/line_from_start_end_divisions",
+    "HelperClasses/Point/Point",
+    "HelperClasses/Line/Line"
+  ],
+  "cases": [
+    {
+      "code": "const line = line_from_start_end_distance(new Point(1, 2, 3), new Point(7, 10, 3), 3); if (line.points.length !== 6) throw new Error(\"expected 6 points\");",
+      "name": "dist_345"
+    },
+    {
+      "code": "let threw = false; try { line_from_start_end_distance(new Point(0, 0, 0), new Point(1, 0, 0), 0); } catch (e) { threw = e instanceof RangeError; } if (!threw) throw new Error(\"expected RangeError\");",
+      "name": "bad_dist"
+    }
+  ],
+  "check": [
+    "test('line_from_start_end_distance', () => {",
+    "    // Case \"dist_345\"",
+    "    const line = line_from_start_end_distance(new Point(1, 2, 3), new Point(7, 10, 3), 3);",
+    "    expect(line.points.length).toBe(6);",
+    "    ",
+    "    // Case \"bad_dist\"",
+    "    let threw = false;",
+    "    try {",
+    "        line_from_start_end_distance(new Point(0, 0, 0), new Point(1, 0, 0), 0);",
+    "    } catch (e) {",
+    "        threw = e instanceof RangeError;",
+    "    }",
+    "    expect(threw).toBe(true);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "HelperClasses/GeometryHelpers/line_from_start_end_distance",
+    "state": "passed",
+    "timestamp": 1796551881237,
+    "sourceHash": "sha256:d6c98b511c8071980f0ef1840dbe1d3f6030631ea69e36ca4b2fda7239287f20",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "HelperClasses/GeometryHelpers.ts",
+  "exported": true,
+  "code": [
+    "export function line_from_start_end_distance(start: Point, end: Point, distance: number): Line {",
+    "    finiteNumber(distance, \"distance\", Number.MIN_VALUE);",
+    "    const dist = calculateDistance(start, end);",
+    "    const divs = Math.round(dist / distance) + 2;",
+    "    return line_from_start_end_divisions(start, end, divs);",
+    "}"
+  ]
+}

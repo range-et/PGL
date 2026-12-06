@@ -1,0 +1,77 @@
+{
+  "slate": 3,
+  "name": "normalizeVector",
+  "language": "typescript",
+  "intent": "Normalize Float32Array vector x in-place by its Euclidean 2-norm, leaving zero vectors unchanged.",
+  "contract": "finiteNumber is already in scope (do NOT import it). Validate every element with finiteNumber(value, \"vector coordinate\"). Sum x[i]*x[i], compute norm = Math.sqrt(sum), and if norm > 0 divide each x[i] by norm. Keep minimal branches for 100% coverage.",
+  "context": [
+    "HelperClasses/Validation/finiteNumber"
+  ],
+  "cases": [
+    {
+      "code": "const v = new Float32Array([3, 4]); normalizeVector(v); if (Math.abs(v[0] - 0.6) > 1e-6 || Math.abs(v[1] - 0.8) > 1e-6) throw new Error(\"bad norm\");",
+      "name": "unit_3_4"
+    },
+    {
+      "code": "const z = new Float32Array([0, 0]); normalizeVector(z); if (z[0] !== 0 || z[1] !== 0) throw new Error(\"zero changed\");",
+      "name": "zero_vec"
+    },
+    {
+      "code": "let threw = false; try { normalizeVector(new Float32Array([NaN])); } catch (e) { threw = e instanceof RangeError; } if (!threw) throw new Error(\"expected RangeError\");",
+      "name": "nan_throws"
+    }
+  ],
+  "check": [
+    "test('normalizeVector', () => {",
+    "    // Case \"unit_3_4\"",
+    "    const v = new Float32Array([3, 4]);",
+    "    normalizeVector(v);",
+    "    expect(Math.abs(v[0] - 0.6)).toBeLessThan(1e-6);",
+    "    expect(Math.abs(v[1] - 0.8)).toBeLessThan(1e-6);",
+    "",
+    "    // Case \"zero_vec\"",
+    "    const z = new Float32Array([0, 0]);",
+    "    normalizeVector(z);",
+    "    expect(z[0]).toBe(0);",
+    "    expect(z[1]).toBe(0);",
+    "",
+    "    // Case \"nan_throws\"",
+    "    let threw = false;",
+    "    try {",
+    "        normalizeVector(new Float32Array([NaN]));",
+    "    } catch (e) {",
+    "        threw = e instanceof RangeError;",
+    "    }",
+    "    expect(threw).toBe(true);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "MatrixHelpers/normalizeVector",
+    "state": "passed",
+    "timestamp": 1796551876976,
+    "sourceHash": "sha256:8434cf29e7c01cb60e90a6c59b238d30475fa0601b92dfd3978498fc5b8e8f92",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "MatrixHelpers.ts",
+  "exported": true,
+  "code": [
+    "export function normalizeVector(x: Float32Array): void {",
+    "    let sum = 0;",
+    "    for (let i = 0; i < x.length; i++) {",
+    "        finiteNumber(x[i], \"vector coordinate\");",
+    "        sum += x[i] * x[i];",
+    "    }",
+    "    const norm = Math.sqrt(sum);",
+    "    if (norm > 0) {",
+    "        for (let i = 0; i < x.length; i++) {",
+    "            x[i] /= norm;",
+    "        }",
+    "    }",
+    "}"
+  ]
+}

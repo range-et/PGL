@@ -1,0 +1,43 @@
+{
+  "slate": 3,
+  "name": "componentToHex",
+  "language": "typescript",
+  "intent": "Convert a single RGB channel number into a zero-padded 2-character lowercase hex string.",
+  "contract": "Clamp Math.round(c) into [0, 255] via Math.min(255, Math.max(0, Math.round(c))). Convert to base-16 string and prepend \"0\" when hex.length === 1. Keep minimal branches for 100% coverage.",
+  "cases": [
+    {
+      "code": "if (componentToHex(0) !== \"00\" || componentToHex(15) !== \"0f\" || componentToHex(16) !== \"10\" || componentToHex(-5) !== \"00\" || componentToHex(300) !== \"ff\") throw new Error(\"bad hex\");",
+      "name": "pad_and_clamp"
+    }
+  ],
+  "check": [
+    "test('componentToHex', () => {",
+    "    expect(componentToHex(0)).toBe('00');",
+    "    expect(componentToHex(15)).toBe('0f');",
+    "    expect(componentToHex(16)).toBe('10');",
+    "    expect(componentToHex(-5)).toBe('00');",
+    "    expect(componentToHex(300)).toBe('ff');",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "HelperClasses/ColorHelper/componentToHex",
+    "state": "passed",
+    "timestamp": 1796551861978,
+    "sourceHash": "sha256:dc2af5374afe366683210718521a11d08caa6a1d7fe2bbee7ff04e2ac7482a48",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "HelperClasses/ColorHelper.ts",
+  "exported": true,
+  "code": [
+    "export function componentToHex(c: number): string {",
+    "    const clamped = Math.min(255, Math.max(0, Math.round(c)));",
+    "    const hex = clamped.toString(16);",
+    "    return hex.length === 1 ? '0' + hex : hex;",
+    "}"
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "slate": 3,
+  "name": "integer",
+  "language": "typescript",
+  "intent": "Validate that a numeric argument is a safe integer >= min, throwing RangeError otherwise.",
+  "contract": "If !Number.isSafeInteger(value) || value < min, throw new RangeError(`${name} must be a safe integer >= ${min}`). Keep minimal single if-throw with zero extra branches for 100% branch coverage.",
+  "cases": [
+    {
+      "code": "integer(0, \"n\"); integer(3, \"d\", 1);",
+      "name": "valid_zero_and_pos"
+    },
+    {
+      "code": "{ let threw = false; try { integer(1.5, \"n\"); } catch (e) { threw = e instanceof RangeError; } if (!threw) throw new Error(\"expected RangeError\"); }",
+      "name": "float_throws"
+    },
+    {
+      "code": "{ let threw = false; try { integer(0, \"d\", 1); } catch (e) { threw = e instanceof RangeError; } if (!threw) throw new Error(\"expected RangeError\"); }",
+      "name": "below_min_throws"
+    }
+  ],
+  "check": [
+    "test('integer', () => {",
+    "    // Case \"valid_zero_and_pos\"",
+    "    integer(0, \"n\");",
+    "    integer(3, \"d\", 1);",
+    "    ",
+    "    // Case \"float_throws\"",
+    "    let threw = false;",
+    "    try {",
+    "        integer(1.5, \"n\");",
+    "    } catch (e) {",
+    "        threw = e instanceof RangeError;",
+    "    }",
+    "    expect(threw).toBe(true);",
+    "    ",
+    "    // Case \"below_min_throws\"",
+    "    threw = false;",
+    "    try {",
+    "        integer(0, \"d\", 1);",
+    "    } catch (e) {",
+    "        threw = e instanceof RangeError;",
+    "    }",
+    "    expect(threw).toBe(true);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "HelperClasses/Validation/integer",
+    "state": "passed",
+    "timestamp": 1796551861912,
+    "sourceHash": "sha256:4cf49d3c84e9ebf19c378a6f9be1ef79056f59755d0fea3b8dde2381ad5fda90",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "HelperClasses/Validation.ts",
+  "exported": true,
+  "code": [
+    "export function integer(value: number, name: string, min: number = 0): void {",
+    "    if (!Number.isSafeInteger(value) || value < min) {",
+    "        throw new RangeError(`${name} must be a safe integer >= ${min}`);",
+    "    }",
+    "}"
+  ]
+}

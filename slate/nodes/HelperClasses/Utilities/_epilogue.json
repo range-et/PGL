@@ -1,0 +1,35 @@
+{
+  "slate": 3,
+  "name": "_epilogue",
+  "language": "typescript",
+  "kind": "epilogue",
+  "intent": "Default export bundle of Utilities functions.",
+  "contract": "Export default object containing calculateAverage, calculateDistance, calculateSquaredDistance, getRandomSubset, and getRandomSubset_map.",
+  "context": [
+    "HelperClasses/Utilities/calculateAverage",
+    "HelperClasses/Utilities/calculateDistance",
+    "HelperClasses/Utilities/calculateSquaredDistance",
+    "HelperClasses/Utilities/getRandomSubset",
+    "HelperClasses/Utilities/getRandomSubset_map"
+  ],
+  "locked": true,
+  "imports": [],
+  "uses": [
+    "HelperClasses/Utilities/calculateAverage",
+    "HelperClasses/Utilities/calculateDistance",
+    "HelperClasses/Utilities/calculateSquaredDistance",
+    "HelperClasses/Utilities/getRandomSubset",
+    "HelperClasses/Utilities/getRandomSubset_map"
+  ],
+  "modulePath": "HelperClasses/Utilities.ts",
+  "extension": ".ts",
+  "code": [
+    "export default {",
+    "  calculateAverage,",
+    "  calculateDistance,",
+    "  calculateSquaredDistance,",
+    "  getRandomSubset,",
+    "  getRandomSubset_map,",
+    "};"
+  ]
+}

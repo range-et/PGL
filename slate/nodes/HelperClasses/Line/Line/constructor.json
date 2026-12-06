@@ -1,0 +1,47 @@
+{
+  "slate": 3,
+  "name": "constructor",
+  "language": "typescript",
+  "classOwner": "HelperClasses/Line/Line",
+  "intent": "Construct a Line by cloning each Point from the input array.",
+  "contract": "Point is already in scope (do NOT import it). Initialize this.points = []; iterate points and push new Point(p.x, p.y, p.z) so mutating points later never mutates the caller inputs.",
+  "context": [
+    "HelperClasses/Point/Point"
+  ],
+  "cases": [
+    {
+      "code": "const a = new Point(1, 2, 3); const line = new Line([a]); line.points[0].translate(new Point(1, 0, 0)); if (line.points[0].x !== 2 || a.x !== 1) throw new Error(\"alias or bad clone\");",
+      "name": "clones_points"
+    }
+  ],
+  "check": [
+    "test('constructor', () => {",
+    "    const a = new Point(1, 2, 3);",
+    "    const line = new Line([a]);",
+    "    line.points[0].translate(new Point(1, 0, 0));",
+    "    expect(line.points[0].x).toBe(2);",
+    "    expect(a.x).toBe(1);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "HelperClasses/Line/Line/constructor",
+    "state": "passed",
+    "timestamp": 1796551826247,
+    "sourceHash": "sha256:e1c23688052f879742131613b0fe9ab3a156e6467c8a7d120ca8d5b5cffd1734",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "code": [
+    "constructor(points: Point[]) {",
+    "    this.points = [];",
+    "    for (let i = 0; i < points.length; i++) {",
+    "        const p = points[i];",
+    "        this.points.push(new Point(p.x, p.y, p.z));",
+    "    }",
+    "}"
+  ]
+}

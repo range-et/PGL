@@ -1,0 +1,31 @@
+{
+  "slate": 3,
+  "name": "_prelude",
+  "language": "typescript",
+  "kind": "prelude",
+  "intent": "GLSL vertex shader template string for point-cloud vertex rendering.",
+  "contract": "Exports vertexShader string verbatim with size, customColor, and vColor attributes/varying.",
+  "context": [],
+  "locked": true,
+  "imports": [],
+  "uses": [],
+  "modulePath": "Shaders/vertexShader.glsl.ts",
+  "extension": ".ts",
+  "code": [
+    "const vertexShader = `",
+    "attribute float size;",
+    "attribute vec3 customColor;",
+    "",
+    "varying vec3 vColor;",
+    "",
+    "void main() {",
+    "    vColor = customColor;",
+    "    vec4 mvPosition = modelViewMatrix * vec4( position, 1.0 );",
+    "    gl_PointSize = size * ( 300.0 / -mvPosition.z );",
+    "    gl_Position = projectionMatrix * mvPosition;",
+    "}",
+    "`",
+    "",
+    "export {vertexShader};"
+  ]
+}

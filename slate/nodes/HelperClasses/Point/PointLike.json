@@ -1,0 +1,16 @@
+{
+  "slate": 3,
+  "name": "PointLike",
+  "language": "typescript",
+  "kind": "type",
+  "intent": "Minimal 3D point shape type implemented by Point.",
+  "contract": "Exact type alias { x: number; y: number; z: number }.",
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "HelperClasses/Point.ts",
+  "exported": true,
+  "code": [
+    "export type PointLike = { x: number; y: number; z: number };"
+  ]
+}

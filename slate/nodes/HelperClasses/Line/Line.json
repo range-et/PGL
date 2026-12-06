@@ -1,0 +1,21 @@
+{
+  "slate": 3,
+  "name": "Line",
+  "language": "typescript",
+  "kind": "class",
+  "intent": "Ordered polyline consisting of independent cloned Point vertices.",
+  "contract": "Holds points: Point[] cloned from constructor input.",
+  "context": [
+    "HelperClasses/Point/Point"
+  ],
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "HelperClasses/Line.ts",
+  "exported": true,
+  "code": [
+    "export class Line {",
+    "    points: Point[];",
+    "}"
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "slate": 3,
+  "name": "constructor",
+  "language": "typescript",
+  "classOwner": "HelperClasses/Point/Point",
+  "intent": "Construct a 3D Point from x, y, and z coordinates.",
+  "contract": "Assign this.x = x; this.y = y; this.z = z; with zero extra branches.",
+  "cases": [
+    {
+      "code": "const p = new Point(1, 2, 3); if (p.x !== 1 || p.y !== 2 || p.z !== 3) throw new Error(\"bad point\");",
+      "name": "construct"
+    }
+  ],
+  "check": [
+    "test('constructor', () => {",
+    "    const p = new Point(1, 2, 3);",
+    "    expect(p.x).toBe(1);",
+    "    expect(p.y).toBe(2);",
+    "    expect(p.z).toBe(3);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "HelperClasses/Point/Point/constructor",
+    "state": "passed",
+    "timestamp": 1796551786680,
+    "sourceHash": "sha256:02fcef5930e40b2395ff295f81b56d93f7302ea3855926adb58dbb218ee0140f",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "code": [
+    "constructor(x: number, y: number, z: number) {",
+    "    this.x = x;",
+    "    this.y = y;",
+    "    this.z = z;",
+    "}"
+  ]
+}

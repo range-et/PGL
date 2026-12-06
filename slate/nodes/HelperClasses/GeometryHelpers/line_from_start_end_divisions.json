@@ -1,0 +1,69 @@
+{
+  "slate": 3,
+  "name": "line_from_start_end_divisions",
+  "language": "typescript",
+  "intent": "Create a subdivided Line from start to end with the given integer number of divisions (>= 1).",
+  "contract": "integer, Point, and Line are already in scope (do NOT import them). Call integer(divisions, \"divisions\", 1). Interpolate i = 0..divisions with t = i / divisions: new Point((1 - t) * start.x + t * end.x, (1 - t) * start.y + t * end.y, (1 - t) * start.z + t * end.z). Return new Line(points). Zero extra branches.",
+  "context": [
+    "HelperClasses/Validation/integer",
+    "HelperClasses/Point/Point",
+    "HelperClasses/Line/Line"
+  ],
+  "cases": [
+    {
+      "code": "const line = line_from_start_end_divisions(new Point(0, 0, 0), new Point(2, 4, 6), 2); if (line.points.length !== 3 || line.points[1].x !== 1 || line.points[2].z !== 6) throw new Error(\"bad div\");",
+      "name": "div_2"
+    },
+    {
+      "code": "let threw = false; try { line_from_start_end_divisions(new Point(0, 0, 0), new Point(1, 0, 0), 0); } catch (e) { threw = e instanceof RangeError; } if (!threw) throw new Error(\"expected RangeError\");",
+      "name": "bad_div"
+    }
+  ],
+  "check": [
+    "test('line_from_start_end_divisions', () => {",
+    "    // Case \"div_2\"",
+    "    const line = line_from_start_end_divisions(new Point(0, 0, 0), new Point(2, 4, 6), 2);",
+    "    expect(line.points.length).toBe(3);",
+    "    expect(line.points[1].x).toBe(1);",
+    "    expect(line.points[2].z).toBe(6);",
+    "",
+    "    // Case \"bad_div\"",
+    "    let threw = false;",
+    "    try {",
+    "        line_from_start_end_divisions(new Point(0, 0, 0), new Point(1, 0, 0), 0);",
+    "    } catch (e) {",
+    "        threw = e instanceof RangeError;",
+    "    }",
+    "    expect(threw).toBe(true);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "HelperClasses/GeometryHelpers/line_from_start_end_divisions",
+    "state": "passed",
+    "timestamp": 1796551867542,
+    "sourceHash": "sha256:81f398a6809b4ff30f07d3fc4b57958c531e333e2cdbfcf723f82152bf2b233a",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "HelperClasses/GeometryHelpers.ts",
+  "exported": true,
+  "code": [
+    "export function line_from_start_end_divisions(start: Point, end: Point, divisions: number): Line {",
+    "    integer(divisions, \"divisions\", 1);",
+    "    const points: Point[] = [];",
+    "    for (let i = 0; i <= divisions; i++) {",
+    "        const t = i / divisions;",
+    "        points.push(new Point(",
+    "            (1 - t) * start.x + t * end.x,",
+    "            (1 - t) * start.y + t * end.y,",
+    "            (1 - t) * start.z + t * end.z",
+    "        ));",
+    "    }",
+    "    return new Line(points);",
+    "}"
+  ]
+}

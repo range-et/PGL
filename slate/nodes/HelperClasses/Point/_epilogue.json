@@ -1,0 +1,21 @@
+{
+  "slate": 3,
+  "name": "_epilogue",
+  "language": "typescript",
+  "kind": "epilogue",
+  "intent": "Default export for Point class.",
+  "contract": "Re-export Point as module default for legacy/caller compatibility.",
+  "context": [
+    "HelperClasses/Point/Point"
+  ],
+  "locked": true,
+  "imports": [],
+  "uses": [
+    "HelperClasses/Point/Point"
+  ],
+  "modulePath": "HelperClasses/Point.ts",
+  "extension": ".ts",
+  "code": [
+    "export default Point;"
+  ]
+}

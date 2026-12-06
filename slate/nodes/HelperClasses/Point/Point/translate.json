@@ -1,0 +1,42 @@
+{
+  "slate": 3,
+  "name": "translate",
+  "language": "typescript",
+  "classOwner": "HelperClasses/Point/Point",
+  "intent": "Displace this Point in-place by adding another Point vector.",
+  "contract": "Mutate this.x += point.x; this.y += point.y; this.z += point.z; returning void.",
+  "cases": [
+    {
+      "code": "const p = new Point(1, 2, 3); p.translate(new Point(4, 5, 6)); if (p.x !== 5 || p.y !== 7 || p.z !== 9) throw new Error(\"bad translate\");",
+      "name": "translate_point"
+    }
+  ],
+  "check": [
+    "test('translate', () => {",
+    "    const p = new Point(1, 2, 3);",
+    "    p.translate(new Point(4, 5, 6));",
+    "    expect(p.x).toBe(5);",
+    "    expect(p.y).toBe(7);",
+    "    expect(p.z).toBe(9);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "HelperClasses/Point/Point/translate",
+    "state": "passed",
+    "timestamp": 1796551820537,
+    "sourceHash": "sha256:b3842c2e5a8783af379b33557bc357a7b54e6c231bf1eb1adb840e24d7022e43",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "code": [
+    "translate(point: Point): void {",
+    "    this.x += point.x;",
+    "    this.y += point.y;",
+    "    this.z += point.z;",
+    "}"
+  ]
+}

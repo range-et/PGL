@@ -1,0 +1,19 @@
+{
+  "slate": 3,
+  "name": "NodeData",
+  "language": "typescript",
+  "kind": "type",
+  "intent": "Node data payload type with optional PointLike position and arbitrary metadata.",
+  "contract": "Exact type alias referencing PointLike.",
+  "context": [
+    "HelperClasses/Point/PointLike"
+  ],
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "HelperClasses/Point.ts",
+  "exported": true,
+  "code": [
+    "export type NodeData = { pos?: PointLike } & Record<string, unknown>;"
+  ]
+}

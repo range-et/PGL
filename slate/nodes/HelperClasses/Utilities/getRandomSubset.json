@@ -1,0 +1,76 @@
+{
+  "slate": 3,
+  "name": "getRandomSubset",
+  "language": "typescript",
+  "intent": "Sample n elements uniformly without replacement without mutating arr.",
+  "contract": "Use Fisher-Yates sparse taken array: let len = arr.length; const result = new Array(n); const taken = new Array(len); if (n > len) throw new RangeError(\"getRandom: more elements taken than available\"); while (n--) { const x = Math.floor(Math.random() * len); result[n] = arr[x in taken ? taken[x] : x]; taken[x] = --len in taken ? taken[len] : len; } return result. Keep exact algorithm and minimal branches for 100% coverage.",
+  "cases": [
+    {
+      "code": "const orig = Math.random; Math.random = () => 0.5; try { const v = [1, 2, 3, 4, 5]; const s = getRandomSubset(v, 3); if (JSON.stringify(s) !== \"[2,5,3]\" || JSON.stringify(getRandomSubset(v, 0)) !== \"[]\") throw new Error(\"bad subset: \" + JSON.stringify(s)); if (getRandomSubset(v, 5).length !== 5 || v.length !== 5) throw new Error(\"mutated\"); } finally { Math.random = orig; }",
+      "name": "subset_exact"
+    },
+    {
+      "code": "let threw = false; try { getRandomSubset([1, 2], 3); } catch (e) { threw = e instanceof RangeError; } if (!threw) throw new Error(\"expected RangeError\");",
+      "name": "subset_too_many"
+    }
+  ],
+  "check": [
+    "test('getRandomSubset', () => {",
+    "    // Case \"subset_exact\"",
+    "    const orig = Math.random;",
+    "    Math.random = () => 0.5;",
+    "    try {",
+    "        const v = [1, 2, 3, 4, 5];",
+    "        const s = getRandomSubset(v, 3);",
+    "        expect(JSON.stringify(s)).toBe(\"[2,5,3]\");",
+    "        expect(JSON.stringify(getRandomSubset(v, 0))).toBe(\"[]\");",
+    "        expect(getRandomSubset(v, 5).length).toBe(5);",
+    "        expect(v.length).toBe(5);",
+    "    } finally {",
+    "        Math.random = orig;",
+    "    }",
+    "    ",
+    "    // Case \"subset_too_many\"",
+    "    let threw = false;",
+    "    try {",
+    "        getRandomSubset([1, 2], 3);",
+    "    } catch (e) {",
+    "        threw = e instanceof RangeError;",
+    "    }",
+    "    expect(threw).toBe(true);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "HelperClasses/Utilities/getRandomSubset",
+    "state": "passed",
+    "timestamp": 1796551798118,
+    "sourceHash": "sha256:cf3a0b6c06e868b99a4f36f1e9f3fdc51d0b8471fcad6e74cfa479184793d01f",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "HelperClasses/Utilities.ts",
+  "exported": true,
+  "code": [
+    "export function getRandomSubset(arr: any[], n: number): any[] {",
+    "    const len = arr.length;",
+    "    if (n > len) throw new RangeError(\"getRandom: more elements taken than available\");",
+    "    ",
+    "    const result = new Array(n);",
+    "    const taken = new Array(len);",
+    "    ",
+    "    let currentLen = len;",
+    "    while (n--) {",
+    "        const x = Math.floor(Math.random() * currentLen);",
+    "        result[n] = arr[x in taken ? taken[x] : x];",
+    "        taken[x] = (currentLen - 1) in taken ? taken[currentLen - 1] : currentLen - 1;",
+    "        currentLen--;",
+    "    }",
+    "    ",
+    "    return result;",
+    "}"
+  ]
+}
