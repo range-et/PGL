@@ -1,0 +1,61 @@
+{
+  "slate": 3,
+  "name": "add_edge",
+  "language": "typescript",
+  "classOwner": "Core/Graph/Graph",
+  "intent": "Add an edge with auto-incremented ID and update undirected neighbours on existing non-self-loop endpoints.",
+  "contract": "Edge and EdgeData are already in scope (do NOT import). Create const newEdge = new Edge(start, end, data); const edgeId = this._nextEdgeId++; this.edges.set(edgeId, newEdge); const startNode = this.nodes.get(start); const endNode = this.nodes.get(end); if (start !== end) { if (startNode && !startNode.neighbours.includes(end)) startNode.neighbours.push(end); if (endNode && !endNode.neighbours.includes(start)) endNode.neighbours.push(start); }.",
+  "context": [
+    "Core/_Node/_Node",
+    "Core/Edge/Edge",
+    "Core/Edge/EdgeData"
+  ],
+  "cases": [
+    {
+      "code": "{ const g = new Graph(new Map([[0, new _Node()], [1, new _Node()]]), new Map()); g.add_edge(0, 1); g.add_edge(0, 1, { w: 2 }); g.add_edge(0, 0); g.add_edge(0, 99); g.add_edge(98, 1); if (g.edges.size !== 5 || JSON.stringify(g.nodes.get(0)!.neighbours) !== \"[1,99]\" || JSON.stringify(g.nodes.get(1)!.neighbours) !== \"[0,98]\") throw new Error(\"bad add_edge\"); }",
+      "name": "add_regular_parallel_self_dangling"
+    }
+  ],
+  "check": [
+    "test('add_edge', () => {",
+    "    const g = new Graph(new Map([[0, new _Node()], [1, new _Node()]]), new Map());",
+    "    g.add_edge(0, 1);",
+    "    g.add_edge(0, 1, { w: 2 });",
+    "    g.add_edge(0, 0);",
+    "    g.add_edge(0, 99);",
+    "    g.add_edge(98, 1);",
+    "    expect(g.edges.size).toBe(5);",
+    "    expect(JSON.stringify(g.nodes.get(0)!.neighbours)).toBe(\"[1,99]\");",
+    "    expect(JSON.stringify(g.nodes.get(1)!.neighbours)).toBe(\"[0,98]\");",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Core/Graph/Graph/add_edge",
+    "state": "passed",
+    "timestamp": 1796552268483,
+    "sourceHash": "sha256:c6f763b278f5e2f803b4e3131c8e4e24158b75b52d4130d49525f26e4062f8ff",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "code": [
+    "add_edge(start: number, end: number, data: EdgeData = {}): void {",
+    "    const newEdge = new Edge(start, end, data);",
+    "    const edgeId = this._nextEdgeId++;",
+    "    this.edges.set(edgeId, newEdge);",
+    "    const startNode = this.nodes.get(start);",
+    "    const endNode = this.nodes.get(end);",
+    "    if (start !== end) {",
+    "        if (startNode && !startNode.neighbours.includes(end)) {",
+    "            startNode.neighbours.push(end);",
+    "        }",
+    "        if (endNode && !endNode.neighbours.includes(start)) {",
+    "            endNode.neighbours.push(start);",
+    "        }",
+    "    }",
+    "}"
+  ]
+}

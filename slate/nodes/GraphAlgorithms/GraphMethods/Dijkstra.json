@@ -1,0 +1,56 @@
+{
+  "slate": 3,
+  "name": "Dijkstra",
+  "language": "typescript",
+  "intent": "Compute hop-count shortest distances from startNode via BFS, ordered by graph.nodes.keys().",
+  "contract": "Graph and BFSSearch are already in scope (do NOT import). Call const exploredFromMap = await BFSSearch(graph, startNode); build depth = new Map<number, number>(); for (const [n, parent] of exploredFromMap) depth.set(n, n === startNode ? 0 : depth.get(parent)! + 1); (CRITICAL: check n === startNode, NOT parent === -1, so node ID -1 works!). Then build Dmap = new Map<number, number>() iterating n of graph.nodes.keys() and setting Dmap.set(n, d) when d !== undefined.",
+  "context": [
+    "Core/Graph/Graph",
+    "GraphAlgorithms/GraphMethods/BFSSearch"
+  ],
+  "cases": [
+    {
+      "code": "{ const g = await Graph.create(new Map([[-1, new _Node()], [5, new _Node()], [8, new _Node()], [9, new _Node()]]), new Map([[0, new Edge(5, -1)], [1, new Edge(-1, 8)]])); const d = await Dijkstra(g, -1); if (d.get(-1) !== 0 || d.get(5) !== 1 || d.get(8) !== 1 || d.has(9)) throw new Error(\"bad Dijkstra\"); }",
+      "name": "dijkstra_neg_and_disconnected"
+    }
+  ],
+  "check": [
+    "test('Dijkstra', async () => {",
+    "    const g = await Graph.create(new Map([[-1, new _Node()], [5, new _Node()], [8, new _Node()], [9, new _Node()]]), new Map([[0, new Edge(5, -1)], [1, new Edge(-1, 8)]]));",
+    "    const d = await Dijkstra(g, -1);",
+    "    expect(d.get(-1)).toBe(0);",
+    "    expect(d.get(5)).toBe(1);",
+    "    expect(d.get(8)).toBe(1);",
+    "    expect(d.has(9)).toBe(false);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "GraphAlgorithms/GraphMethods/Dijkstra",
+    "state": "passed",
+    "timestamp": 1796552457567,
+    "sourceHash": "sha256:60247ec012371588921c2c8da4ed4a81d1961be46da0a39fac535a4890c0f802",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "GraphAlgorithms/GraphMethods.ts",
+  "exported": true,
+  "code": [
+    "export async function Dijkstra(graph: Graph, startNode: number): Promise<Map<number, number>> {",
+    "    const exploredFromMap = await BFSSearch(graph, startNode);",
+    "    const depth = new Map<number, number>();",
+    "    for (const [n, parent] of exploredFromMap) {",
+    "        depth.set(n, n === startNode ? 0 : depth.get(parent)! + 1);",
+    "    }",
+    "    const Dmap = new Map<number, number>();",
+    "    for (const n of graph.nodes.keys()) {",
+    "        const d = depth.get(n);",
+    "        if (d !== undefined) Dmap.set(n, d);",
+    "    }",
+    "    return Dmap;",
+    "}"
+  ]
+}

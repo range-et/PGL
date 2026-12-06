@@ -1,0 +1,19 @@
+{
+  "slate": 3,
+  "name": "_Node",
+  "language": "typescript",
+  "kind": "class",
+  "intent": "Graph node holding arbitrary data (e.g. pos for layout) and neighbour IDs.",
+  "contract": "Holds data: any and neighbours: number[].",
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Core/_Node.ts",
+  "exported": true,
+  "code": [
+    "export class _Node {",
+    "    data: any;",
+    "    neighbours: number[];",
+    "}"
+  ]
+}

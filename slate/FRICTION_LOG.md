@@ -62,3 +62,39 @@ Living log of friction points, harness bugs, edge cases, and verification teleme
   - Strict `tsc` on `Src/index.ts`: **`0` errors**
   - `npm run test:coverage`: **`24/24` test files (`102/102` tests), `100%` Stmts / `100%` Branch / `100%` Funcs / `100%` Lines** across every executable `Src/**/*.ts` file
   - `npx vite build` + `npx vite build --mode standalone`: **PASSED** (`Build/pgl.js`, `Build/pgl_module.js`, `Build/pgl_standalone.js`, `.d.ts`)
+
+---
+
+## Wave 1 Friction Entries
+
+### `F-05` — Dangling edge endpoints in `Core/Graph/constructAdjacencyList`
+- **Status:** Resolved in immutable `cases`
+- **Location:** `Core/Graph/Graph/constructAdjacencyList`
+- **What happened:** Initial immutable case asserted `node 1` neighbours excluded dangling `99` (`[2]`), whereas `main`'s `constructAdjacencyList` pushes `edge.end` whenever `this.nodes.get(edge.start)` exists (`[2, 99]`), leaving `BFSSearch` (`adj.has(neighbour)`) and `get_adjacency_matrix` (`j !== undefined`) to filter missing endpoints.
+- **Workaround / Fix:** Aligned `constructAdjacencyList` case expectation to `"[2,99]"` / `"[1,98]"`, passing on attempt 1.
+
+### `F-06` — `GenerateErdosReyni_n_p` 0-arg `new Graph()` hallucination
+- **Status:** Resolved via explicit contract
+- **Location:** `Models/ErdosRenyiModel/GenerateErdosReyni_n_p`
+- **What happened:** On initial forge attempts, Qwen emitted `new Graph()` without required `(nodes, edges)` arguments (`TS2554: Expected 2 arguments, but got 0.`).
+- **Workaround / Fix:** Explicitly specified `Graph.create(nodes, edges)` with typed `Map` arguments and forbade 0-arg `new Graph()` in the contract; passed on attempt 2.
+
+### `F-07` — Dead defensive fallbacks flagged by 100% V8 branch threshold (`Graph.get_adjacency_matrix`, `GraphMethods.SelectSubgraph`)
+- **Status:** Resolved (`100%` branch coverage via contract tightening)
+- **Location:** `Core/Graph/Graph/get_adjacency_matrix` (`97.95%`), `GraphAlgorithms/GraphMethods/SelectSubgraph` (`96.42%`)
+- **What happened:** Qwen emitted `adj.get(nodeId) || []` in `get_adjacency_matrix` and `edge.data ? { ...edge.data } : null` in `SelectSubgraph`, introducing unreachable branches against `PGL`'s 100% per-file V8 branch gate.
+- **Workaround / Fix:** Tightened both contracts to use `adj.get(nodeIds[i])!` and `new Edge(edge.start, edge.end, edge.data)` directly and re-forged both (`1` attempt each), restoring 100% coverage across all files.
+
+---
+
+## Wave 1 Telemetry Summary
+
+- **Modules ported & compiled (`18 / 42` cumulative, `+6` in Wave 1):** `Core/_Node.ts`, `Core/Edge.ts`, `Core/Graph.ts` (Class-as-Frame + `18` owned methods), `HelperClasses/GraphConstructors.ts`, `GraphAlgorithms/GraphMethods.ts`, `Models/ErdosRenyiModel.ts` (`26` new atomic units + `3` `kind: "class"` frames + `1` `kind: "type"` + `6` `kind: "epilogue"` nodes; cumulative `67` Slate nodes).
+- **Two-Tier split:** **`44 / 44`** atomic functions/methods forged by `qwen/qwen3-coder-next` (`0` frontier-written implementation LOC).
+- **Checks passed after Wave 1 compile:**
+  - `slate_compile`: `18` files written (`0` errors, `0` import cycles)
+  - `slate_verify_ci --require-tests --allow-library-in-out-dir`: **`PASSED 4/4`** (`[1/4 Schema] PASS` 67 nodes / 0 flows, `[2/4 Stub] PASS`, `[3/4 Code] PASS` parity=18/drift=18, `[4/4 Test] PASS` covered=44/44, missing=0, testFiles=26; `24` remaining `library` files skipped cleanly)
+  - Strict `tsc` on `Src/index.ts`: **`0` errors**
+  - `npm run test:coverage`: **`24/24` test files (`102/102` tests), `100%` Stmts / `100%` Branch / `100%` Funcs / `100%` Lines**
+  - `npm run test:performance`: **`2/2` files (`3/3` tests)**
+  - `npx vite build` + `npx vite build --mode standalone`: **PASSED**

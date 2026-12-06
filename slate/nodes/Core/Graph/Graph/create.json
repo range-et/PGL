@@ -1,0 +1,48 @@
+{
+  "slate": 3,
+  "name": "create",
+  "language": "typescript",
+  "classOwner": "Core/Graph/Graph",
+  "intent": "Construct and asynchronously initialize a Graph from nodes and edges.",
+  "contract": "const g = new Graph(nodes, edges); await g.initialize(); return g;.",
+  "context": [
+    "Core/Graph/Graph/constructor",
+    "Core/Graph/Graph/initialize",
+    "Core/_Node/_Node",
+    "Core/Edge/Edge"
+  ],
+  "cases": [
+    {
+      "code": "{ const g = await Graph.create(new Map([[0, new _Node()], [1, new _Node()]]), new Map([[0, new Edge(0, 1)]])); if (g.nodes.get(1)!.neighbours[0] !== 0) throw new Error(\"create failed\"); }",
+      "name": "static_create"
+    }
+  ],
+  "check": [
+    "test('create', async () => {",
+    "    const nodes = new Map<number, _Node>([[0, new _Node()], [1, new _Node()]]);",
+    "    const edges = new Map<number, Edge>([[0, new Edge(0, 1)]]);",
+    "    const g = await Graph.create(nodes, edges);",
+    "    expect(g.nodes.get(1)!.neighbours[0]).toBe(0);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Core/Graph/Graph/create",
+    "state": "passed",
+    "timestamp": 1796552383588,
+    "sourceHash": "sha256:8d9b16927d9ac5f23fce030868e92b731996baaee90cf6d97437f23b3d38f2b0",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2,
+    "retryCount": 1
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "code": [
+    "static async create(nodes: Map<number, _Node>, edges: Map<number, Edge>): Promise<Graph> {",
+    "    const g = new Graph(nodes, edges);",
+    "    await g.initialize();",
+    "    return g;",
+    "}"
+  ]
+}

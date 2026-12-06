@@ -1,0 +1,21 @@
+{
+  "slate": 3,
+  "name": "_epilogue",
+  "language": "typescript",
+  "kind": "epilogue",
+  "intent": "Default export bundle for ErdosRenyiModel.",
+  "contract": "Export default object containing GenerateErdosReyni_n_p.",
+  "context": [
+    "Models/ErdosRenyiModel/GenerateErdosReyni_n_p"
+  ],
+  "locked": true,
+  "imports": [],
+  "uses": [
+    "Models/ErdosRenyiModel/GenerateErdosReyni_n_p"
+  ],
+  "modulePath": "Models/ErdosRenyiModel.ts",
+  "extension": ".ts",
+  "code": [
+    "export default { GenerateErdosReyni_n_p };"
+  ]
+}

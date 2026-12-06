@@ -1,0 +1,54 @@
+{
+  "slate": 3,
+  "name": "ConstructGraphNodeEdgesList",
+  "language": "typescript",
+  "intent": "Construct and initialize a Graph from arrays of node descriptors/IDs and edge pairs.",
+  "contract": "Graph, _Node, and Edge are already in scope (do NOT import). Build nodeOBJ = new Map() mapping nodes[i] -> new _Node(nodes[i].data), build edgeOBJ = new Map() mapping i -> new Edge(edges[i][0], edges[i][1], edges[i].data), and return await Graph.create(nodeOBJ, edgeOBJ). Keep zero extra branches.",
+  "context": [
+    "Core/Graph/Graph",
+    "Core/_Node/_Node",
+    "Core/Edge/Edge"
+  ],
+  "cases": [
+    {
+      "code": "{ const g = await ConstructGraphNodeEdgesList([10, 20], [[10, 20]]); const empty = await ConstructGraphNodeEdgesList([], []); if (g.nodes.size !== 2 || g.edges.size !== 1 || empty.nodes.size !== 0) throw new Error(\"bad ConstructGraphNodeEdgesList\"); }",
+      "name": "construct_and_empty"
+    }
+  ],
+  "check": [
+    "test('ConstructGraphNodeEdgesList', async () => {",
+    "    const g = await ConstructGraphNodeEdgesList([10, 20], [[10, 20]]);",
+    "    const empty = await ConstructGraphNodeEdgesList([], []);",
+    "    expect(g.nodes.size).toBe(2);",
+    "    expect(g.edges.size).toBe(1);",
+    "    expect(empty.nodes.size).toBe(0);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "HelperClasses/GraphConstructors/ConstructGraphNodeEdgesList",
+    "state": "passed",
+    "timestamp": 1796552403642,
+    "sourceHash": "sha256:955ae30264cdd3e1bfd704a75214c8475359422e44b45e489917b12fa5c1e0d8",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "HelperClasses/GraphConstructors.ts",
+  "exported": true,
+  "code": [
+    "export async function ConstructGraphNodeEdgesList(nodes: any[], edges: any[]): Promise<Graph> {",
+    "    const nodeOBJ = new Map<number, _Node>();",
+    "    for (let i = 0; i < nodes.length; i++) {",
+    "        nodeOBJ.set(nodes[i], new _Node(nodes[i].data));",
+    "    }",
+    "    const edgeOBJ = new Map<number, Edge>();",
+    "    for (let i = 0; i < edges.length; i++) {",
+    "        edgeOBJ.set(i, new Edge(edges[i][0], edges[i][1], edges[i].data));",
+    "    }",
+    "    return await Graph.create(nodeOBJ, edgeOBJ);",
+    "}"
+  ]
+}

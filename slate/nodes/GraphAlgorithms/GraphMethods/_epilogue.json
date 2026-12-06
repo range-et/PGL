@@ -1,0 +1,27 @@
+{
+  "slate": 3,
+  "name": "_epilogue",
+  "language": "typescript",
+  "kind": "epilogue",
+  "intent": "Default export bundle for GraphMethods.",
+  "contract": "Export default object containing GraphDiameter, Dijkstra, BFSSearch, and SelectSubgraph.",
+  "context": [
+    "GraphAlgorithms/GraphMethods/GraphDiameter",
+    "GraphAlgorithms/GraphMethods/Dijkstra",
+    "GraphAlgorithms/GraphMethods/BFSSearch",
+    "GraphAlgorithms/GraphMethods/SelectSubgraph"
+  ],
+  "locked": true,
+  "imports": [],
+  "uses": [
+    "GraphAlgorithms/GraphMethods/GraphDiameter",
+    "GraphAlgorithms/GraphMethods/Dijkstra",
+    "GraphAlgorithms/GraphMethods/BFSSearch",
+    "GraphAlgorithms/GraphMethods/SelectSubgraph"
+  ],
+  "modulePath": "GraphAlgorithms/GraphMethods.ts",
+  "extension": ".ts",
+  "code": [
+    "export default { GraphDiameter, Dijkstra, BFSSearch, SelectSubgraph };"
+  ]
+}

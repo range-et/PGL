@@ -1,0 +1,45 @@
+{
+  "slate": 3,
+  "name": "get_adjacency",
+  "language": "typescript",
+  "classOwner": "Core/Graph/Graph",
+  "intent": "Return a Map from each node ID to its neighbours array.",
+  "contract": "Create SparseMap = new Map<number, number[]>(); iterate key of this.nodes.keys() setting SparseMap.set(key, this.nodes.get(key)!.neighbours); return SparseMap.",
+  "cases": [
+    {
+      "code": "{ const n = new _Node(); n.neighbours = [2]; const g = new Graph(new Map([[1, n]]), new Map()); if (JSON.stringify(g.get_adjacency().get(1)) !== \"[2]\") throw new Error(\"bad get_adjacency\"); }",
+      "name": "returns_adj"
+    }
+  ],
+  "check": [
+    "test('get_adjacency', () => {",
+    "    const n = new _Node();",
+    "    n.neighbours = [2];",
+    "    const g = new Graph(new Map([[1, n]]), new Map());",
+    "    if (JSON.stringify(g.get_adjacency().get(1)) !== \"[2]\") {",
+    "        throw new Error(\"bad get_adjacency\");",
+    "    }",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Core/Graph/Graph/get_adjacency",
+    "state": "passed",
+    "timestamp": 1796552273273,
+    "sourceHash": "sha256:64da45526a8583b4d7119c9de4990e2a32cf70d23fb1700c9e6aa4a3dd0a4bc3",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "code": [
+    "get_adjacency(): Map<number, number[]> {",
+    "    const SparseMap = new Map<number, number[]>();",
+    "    for (const key of this.nodes.keys()) {",
+    "        SparseMap.set(key, this.nodes.get(key)!.neighbours);",
+    "    }",
+    "    return SparseMap;",
+    "}"
+  ]
+}

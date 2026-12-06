@@ -1,0 +1,51 @@
+{
+  "slate": 3,
+  "name": "get_position_map",
+  "language": "typescript",
+  "classOwner": "Core/Graph/Graph",
+  "intent": "Collect non-null data.pos Point objects keyed by node ID.",
+  "contract": "Point is already in scope (do NOT import). Create pmap = new Map<number, Point>(); for each nodeId of this.nodes.keys(), const pos = this.nodes.get(nodeId)!.data.pos; if (pos != null) pmap.set(nodeId, pos); return pmap. Do NOT use optional chaining (?.) so there are zero extra nullish branches.",
+  "context": [
+    "HelperClasses/Point/Point",
+    "Core/_Node/_Node"
+  ],
+  "cases": [
+    {
+      "code": "{ const pt = new Point(1, 2, 3); const g = new Graph(new Map([[0, new _Node({ pos: pt })], [1, new _Node({})]]), new Map()); const m = g.get_position_map(); if (m.size !== 1 || m.get(0) !== pt) throw new Error(\"bad get_position_map\"); }",
+      "name": "skips_missing_pos"
+    }
+  ],
+  "check": [
+    "test('get_position_map', () => {",
+    "    const pt = new Point(1, 2, 3);",
+    "    const g = new Graph(new Map([[0, new _Node({ pos: pt })], [1, new _Node({})]]), new Map());",
+    "    const m = g.get_position_map();",
+    "    expect(m.size).toBe(1);",
+    "    expect(m.get(0)).toBe(pt);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Core/Graph/Graph/get_position_map",
+    "state": "passed",
+    "timestamp": 1796552284698,
+    "sourceHash": "sha256:2c460791a0300f7fb372a4b8f185361edf4b7a0f3a5c5b554f22d4b0052ed62d",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "code": [
+    "get_position_map(): Map<number, Point> {",
+    "    const pmap = new Map<number, Point>();",
+    "    for (const nodeId of this.nodes.keys()) {",
+    "        const pos = this.nodes.get(nodeId)!.data.pos;",
+    "        if (pos != null) {",
+    "            pmap.set(nodeId, pos);",
+    "        }",
+    "    }",
+    "    return pmap;",
+    "}"
+  ]
+}

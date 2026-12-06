@@ -6,9 +6,6 @@
     "outDir": "Src"
   },
   "library": [
-    "Src/Core/_Node.ts",
-    "Src/Core/Edge.ts",
-    "Src/Core/Graph.ts",
     "Src/Core/index.ts",
     "Src/Drawing/Drawing.ts",
     "Src/Drawing/GraphDrawer.ts",
@@ -18,9 +15,7 @@
     "Src/Drawing/MeshLineMaterial.ts",
     "Src/Drawing/ThickLine.ts",
     "Src/Drawing/ThreeJSDrawer.ts",
-    "Src/GraphAlgorithms/GraphMethods.ts",
     "Src/GraphAlgorithms/index.ts",
-    "Src/HelperClasses/GraphConstructors.ts",
     "Src/HelperClasses/index.ts",
     "Src/Hierarchy/buildSimplifiedGraph.ts",
     "Src/Hierarchy/index.ts",
@@ -28,7 +23,6 @@
     "Src/Hierarchy/KDTree.ts",
     "Src/Hierarchy/types.ts",
     "Src/index.ts",
-    "Src/Models/ErdosRenyiModel.ts",
     "Src/Models/index.ts",
     "Src/SampleData/DataLoader.ts",
     "Src/SampleData/index.ts",
