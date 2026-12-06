@@ -1,0 +1,60 @@
+{
+  "slate": 3,
+  "name": "ResetVertexColors",
+  "language": "typescript",
+  "intent": "Reset all vertex RGB customColor channels back to white (1, 1, 1).",
+  "contract": "THREE is in scope (do NOT import). Wrap body in try { ... } catch {} (empty catch block). Extract points = (vertices instanceof THREE.Group ? vertices.children[0] : vertices) as THREE.Points | undefined; customColor = points?.geometry?.attributes?.customColor as THREE.BufferAttribute | undefined; arr = customColor?.array; if (!arr || arr.length === 0) return; count = customColor!.count; for i = 0..count-1 set k = i*3, arr[k] = 1, arr[k+1] = 1, arr[k+2] = 1; customColor!.needsUpdate = true.",
+  "cases": [
+    {
+      "name": "reset_colors",
+      "code": "{ const geom = new THREE.BufferGeometry(); geom.setAttribute('customColor', new THREE.Float32BufferAttribute([0, 0, 0], 3)); const pts = new THREE.Points(geom); ResetVertexColors(pts); ResetVertexColors(new THREE.Group()); if (geom.getAttribute('customColor').array[0] !== 1) throw new Error('bad reset'); }"
+    }
+  ],
+  "check": [
+    "test('ResetVertexColors', () => {",
+    "    const geom = new THREE.BufferGeometry();",
+    "    geom.setAttribute('customColor', new THREE.Float32BufferAttribute([0, 0, 0], 3));",
+    "    const pts = new THREE.Points(geom);",
+    "    ResetVertexColors(pts);",
+    "    ResetVertexColors(new THREE.Group());",
+    "    expect(geom.getAttribute('customColor')!.array[0]).toBe(1);",
+    "    expect(geom.getAttribute('customColor')!.array[1]).toBe(1);",
+    "    expect(geom.getAttribute('customColor')!.array[2]).toBe(1);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Drawing/ThreeJSDrawer/ResetVertexColors",
+    "state": "passed",
+    "timestamp": 1796554324613,
+    "sourceHash": "sha256:5699274e6665c880b88e1f2c8b5a5d1db446bb1aa870df1f77e17e2d346c6d35",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "imports": [
+    "import * as THREE from \"three\";"
+  ],
+  "extension": ".ts",
+  "modulePath": "Drawing/ThreeJSDrawer.ts",
+  "exported": true,
+  "code": [
+    "export function ResetVertexColors(vertices: THREE.Points | THREE.Group): void {",
+    "    try {",
+    "        const points = (vertices instanceof THREE.Group ? vertices.children[0] : vertices) as THREE.Points | undefined;",
+    "        const customColor = points?.geometry?.attributes?.customColor as THREE.BufferAttribute | undefined;",
+    "        const arr = customColor?.array;",
+    "        if (!arr || arr.length === 0) return;",
+    "        const count = customColor!.count;",
+    "        for (let i = 0; i < count; i++) {",
+    "            const k = i * 3;",
+    "            arr[k] = 1;",
+    "            arr[k + 1] = 1;",
+    "            arr[k + 2] = 1;",
+    "        }",
+    "        customColor!.needsUpdate = true;",
+    "    } catch {}",
+    "}"
+  ]
+}

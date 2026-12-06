@@ -1,0 +1,67 @@
+{
+  "slate": 3,
+  "name": "AddCylinderBasedImaging",
+  "language": "typescript",
+  "intent": "Draw CylinderGeometry meshes for every node in nodeMap.",
+  "contract": "THREE and Point are in scope (do NOT import). Let sizes: number[] = typeof size === \"number\" ? Array(nodeMap.size).fill(size) : size; group = new THREE.Group(); material = new THREE.MeshBasicMaterial({ color }); let i = 0; Loop [id, nodeData] of nodeMap: radius = sizes[i]; circumference = 2 * radius * Math.PI; segments = Math.ceil(circumference / divisonLength); geometry = new THREE.CylinderGeometry(radius, radius, 10, segments); geometry.name = String(id); nodeMesh = new THREE.Mesh(geometry, material); nodeMesh.position.set(nodeData.x, nodeData.y, nodeData.z); group.add(nodeMesh); i += 1. Return group.",
+  "context": [
+    "HelperClasses/Point/Point"
+  ],
+  "cases": [
+    {
+      "name": "cylinder_imaging",
+      "code": "{ const g = AddCylinderBasedImaging(new Map([[5, new Point(1, 2, 3)]]), 2, 0xff0000, [3]); if (g.children.length !== 1 || g.children[0].position.y !== 2) throw new Error('bad cylinders'); }"
+    }
+  ],
+  "check": [
+    "test('AddCylinderBasedImaging', () => {",
+    "    const nodeMap = new Map<number, Point>();",
+    "    nodeMap.set(5, new Point(1, 2, 3));",
+    "    const g = AddCylinderBasedImaging(nodeMap, 16, 0xff0000, [3]);",
+    "    ",
+    "    expect(g.children.length).toBe(1);",
+    "    const mesh = g.children[0] as THREE.Mesh;",
+    "    expect(mesh.position.y).toBe(2);",
+    "    expect(mesh.geometry.name).toBe(\"5\");",
+    "    expect((mesh.material as THREE.MeshBasicMaterial).color.getHex()).toBe(0xff0000);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Drawing/ThreeJSDrawer/AddCylinderBasedImaging",
+    "state": "passed",
+    "timestamp": 1796554302692,
+    "sourceHash": "sha256:808db18f7dc5db8e13171e1406980999c4d054f2b2a9546c0db1684be38cdf92",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2,
+    "retryCount": 1
+  },
+  "describedBy": "human",
+  "locked": false,
+  "imports": [
+    "import * as THREE from \"three\";"
+  ],
+  "extension": ".ts",
+  "modulePath": "Drawing/ThreeJSDrawer.ts",
+  "exported": true,
+  "code": [
+    "export function AddCylinderBasedImaging(nodeMap: Map<number, Point>, divisonLength: number = 16, color: number = 0xffffff, size: number | number[] = 10): THREE.Group {",
+    "    const sizes: number[] = typeof size === \"number\" ? Array(nodeMap.size).fill(size) : size;",
+    "    const group = new THREE.Group();",
+    "    const material = new THREE.MeshBasicMaterial({ color });",
+    "    let i = 0;",
+    "    for (const [id, nodeData] of nodeMap) {",
+    "        const radius = sizes[i];",
+    "        const circumference = 2 * radius * Math.PI;",
+    "        const segments = Math.ceil(circumference / divisonLength);",
+    "        const geometry = new THREE.CylinderGeometry(radius, radius, 10, segments);",
+    "        geometry.name = String(id);",
+    "        const nodeMesh = new THREE.Mesh(geometry, material);",
+    "        nodeMesh.position.set(nodeData.x, nodeData.y, nodeData.z);",
+    "        group.add(nodeMesh);",
+    "        i += 1;",
+    "    }",
+    "    return group;",
+    "}"
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "slate": 3,
+  "name": "_prelude",
+  "language": "typescript",
+  "kind": "prelude",
+  "intent": "Import Three.js and declare reusable box instanced-mesh scratch math objects.",
+  "contract": "Locked Three.js import and shared scratch objects for InstancedMesh matrix composition.",
+  "context": [],
+  "locked": true,
+  "imports": [
+    "import * as THREE from \"three\";"
+  ],
+  "uses": [],
+  "modulePath": "Drawing/ThreeJSDrawer.ts",
+  "extension": ".ts",
+  "code": [
+    "const _boxInstanceMatrix = new THREE.Matrix4();",
+    "const _boxInstancePosition = new THREE.Vector3();",
+    "const _boxInstanceQuaternion = new THREE.Quaternion();",
+    "const _boxInstanceScale = new THREE.Vector3();"
+  ]
+}

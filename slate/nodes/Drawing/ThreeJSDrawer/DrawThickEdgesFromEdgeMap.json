@@ -1,0 +1,48 @@
+{
+  "slate": 3,
+  "name": "DrawThickEdgesFromEdgeMap",
+  "language": "typescript",
+  "intent": "Draw billboarded thick edges from a Line map.",
+  "contract": "THREE, Line, createThickEdgesGroup are in scope (do NOT import). Return createThickEdgesGroup(edgeMap, bounds, color, thickness).",
+  "context": [
+    "HelperClasses/Line/Line",
+    "HelperClasses/Point/Point",
+    "Drawing/ThickLine/createThickEdgesGroup"
+  ],
+  "cases": [
+    {
+      "name": "thick_from_map",
+      "code": "{ const g = DrawThickEdgesFromEdgeMap(new Map([[0, new Line([new Point(0, 0, 0), new Point(1, 0, 0)])]]), 1); if (g.children.length !== 1) throw new Error('bad thick map'); }"
+    }
+  ],
+  "check": [
+    "test('DrawThickEdgesFromEdgeMap', () => {",
+    "    const edgeMap = new Map<number, Line>();",
+    "    edgeMap.set(0, new Line([new Point(0, 0, 0), new Point(1, 0, 0)]));",
+    "    const g = DrawThickEdgesFromEdgeMap(edgeMap, 1);",
+    "    expect(g.children.length).toBe(1);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Drawing/ThreeJSDrawer/DrawThickEdgesFromEdgeMap",
+    "state": "passed",
+    "timestamp": 1796554316746,
+    "sourceHash": "sha256:efc6599a6d9904a1cddeae184779a576c11d2127148bc35c09fdc3d6c5261534",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "imports": [
+    "import * as THREE from \"three\";"
+  ],
+  "extension": ".ts",
+  "modulePath": "Drawing/ThreeJSDrawer.ts",
+  "exported": true,
+  "code": [
+    "export function DrawThickEdgesFromEdgeMap(edgeMap: Map<number, Line>, bounds: number, color: number = 0xffffff, thickness: number = 0.4): THREE.Group {",
+    "    return createThickEdgesGroup(edgeMap, bounds, color, thickness);",
+    "}"
+  ]
+}

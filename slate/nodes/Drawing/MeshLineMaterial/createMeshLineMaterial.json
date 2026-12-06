@@ -1,0 +1,68 @@
+{
+  "slate": 3,
+  "name": "createMeshLineMaterial",
+  "language": "typescript",
+  "intent": "Create screen-space thick-line THREE.ShaderMaterial from MeshLineMaterialOptions.",
+  "contract": "THREE, MeshLineMaterialOptions, MESHLINE_VERTEX, and MESHLINE_FRAGMENT are already in scope (do NOT import them). Default color = options.color ?? 0xffffff, lineWidth = options.lineWidth ?? 2, resolution = options.resolution ?? new THREE.Vector2(800, 700). Convert threeColor = new THREE.Color(color). Return new THREE.ShaderMaterial({ uniforms: { resolution: { value: resolution }, lineWidth: { value: lineWidth }, color: { value: new THREE.Vector3(threeColor.r, threeColor.g, threeColor.b) } }, vertexShader: MESHLINE_VERTEX, fragmentShader: MESHLINE_FRAGMENT, transparent: false, depthTest: true, side: THREE.DoubleSide }).",
+  "context": [
+    "Drawing/MeshLineMaterial/MeshLineMaterialOptions"
+  ],
+  "cases": [
+    {
+      "name": "material_defaults",
+      "code": "{ const m = createMeshLineMaterial(); if (m.uniforms.lineWidth.value !== 2) throw new Error('bad default width'); const m2 = createMeshLineMaterial({ color: 0xff0000, lineWidth: 5, resolution: new THREE.Vector2(100, 200) }); if (m2.uniforms.lineWidth.value !== 5) throw new Error('bad opts'); }"
+    }
+  ],
+  "check": [
+    "test('createMeshLineMaterial', () => {",
+    "    const m = createMeshLineMaterial();",
+    "    expect(m.uniforms.lineWidth.value).toBe(2);",
+    "    ",
+    "    const m2 = createMeshLineMaterial({ color: 0xff0000, lineWidth: 5, resolution: new THREE.Vector2(100, 200) });",
+    "    expect(m2.uniforms.lineWidth.value).toBe(5);",
+    "    expect(m2.uniforms.color.value.x).toBeCloseTo(1, 5);",
+    "    expect(m2.uniforms.color.value.y).toBeCloseTo(0, 5);",
+    "    expect(m2.uniforms.color.value.z).toBeCloseTo(0, 5);",
+    "    expect(m2.uniforms.resolution.value.x).toBe(100);",
+    "    expect(m2.uniforms.resolution.value.y).toBe(200);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Drawing/MeshLineMaterial/createMeshLineMaterial",
+    "state": "passed",
+    "timestamp": 1796554253610,
+    "sourceHash": "sha256:542bd8dfa2cbff1f23e72e16194d80ef32d4be2567134523232aeaa250c8e6eb",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "imports": [
+    "import * as THREE from \"three\";"
+  ],
+  "extension": ".ts",
+  "modulePath": "Drawing/MeshLineMaterial.ts",
+  "exported": true,
+  "code": [
+    "export function createMeshLineMaterial(options: MeshLineMaterialOptions = {}): THREE.ShaderMaterial {",
+    "    const color = options.color ?? 0xffffff;",
+    "    const lineWidth = options.lineWidth ?? 2;",
+    "    const resolution = options.resolution ?? new THREE.Vector2(800, 700);",
+    "    const threeColor = new THREE.Color(color);",
+    "",
+    "    return new THREE.ShaderMaterial({",
+    "        uniforms: {",
+    "            resolution: { value: resolution },",
+    "            lineWidth: { value: lineWidth },",
+    "            color: { value: new THREE.Vector3(threeColor.r, threeColor.g, threeColor.b) }",
+    "        },",
+    "        vertexShader: MESHLINE_VERTEX,",
+    "        fragmentShader: MESHLINE_FRAGMENT,",
+    "        transparent: false,",
+    "        depthTest: true,",
+    "        side: THREE.DoubleSide",
+    "    });",
+    "}"
+  ]
+}

@@ -4,7 +4,7 @@
 // slate: nodes/SampleData/ZKC_simulated/_prelude
 // intent: Static pre-simulated Zachary Karate Club dataset with coordinates and community membership.
 // contract: Exports zkc_simulated constant with positioned nodes and edges arrays verbatim.
-const zkc_simulated = {
+export const zkc_simulated = {
   nodes: [
     { id: 0, px: 0.09083423378081436, py: 1.164162667707135, member: 0 },
     { id: 1, px: -0.5395391223661004, py: 0.8787097882002372, member: 0 },
@@ -122,5 +122,3 @@ const zkc_simulated = {
     [32, 33],
   ],
 };
-
-export { zkc_simulated };

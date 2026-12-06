@@ -1,0 +1,77 @@
+{
+  "slate": 3,
+  "name": "buildEdgeSegments",
+  "language": "typescript",
+  "intent": "Flatten polylines in lineMap into LineSegments positions Float32Array and segmentEdgeIds array.",
+  "contract": "IMPORTANT: Do NOT put the `export` keyword in front of `function buildEdgeSegments` — write `function buildEdgeSegments(...)` with NO `export`. Line is in scope (do NOT import). Compute segmentCount summing Math.max(0, line.points.length - 1) over lineMap.values(). Allocate positions = new Float32Array(segmentCount * 6), segmentEdgeIds: number[] = [], let o = 0. Loop [edgeId, line] of lineMap.entries(): loop i = 0..line.points.length-2 pushing scaled start (a.x*bounds, a.y*bounds, a.z*bounds) and end (b.x*bounds, b.y*bounds, b.z*bounds) into positions and pushing edgeId to segmentEdgeIds. Return { positions, segmentEdgeIds }.",
+  "context": [
+    "HelperClasses/Line/Line",
+    "HelperClasses/Point/Point"
+  ],
+  "cases": [
+    {
+      "name": "edge_segments",
+      "code": "{ const r = buildEdgeSegments(new Map([[7, new Line([new Point(1, 0, 0), new Point(2, 0, 0), new Point(3, 0, 0)])]]), 2); if (r.positions.length !== 12 || r.segmentEdgeIds.join(',') !== '7,7' || r.positions[0] !== 2) throw new Error('bad edge segments'); }"
+    }
+  ],
+  "check": [
+    "test('buildEdgeSegments', () => {",
+    "    const lineMap = new Map<number, Line>();",
+    "    const points = [new Point(1, 0, 0), new Point(2, 0, 0), new Point(3, 0, 0)];",
+    "    lineMap.set(7, new Line(points));",
+    "    ",
+    "    const r = buildEdgeSegments(lineMap, 2);",
+    "    ",
+    "    expect(r.positions.length).toBe(12);",
+    "    expect(r.segmentEdgeIds.join(',')).toBe('7,7');",
+    "    expect(r.positions[0]).toBe(2);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Drawing/ThreeJSDrawer/buildEdgeSegments",
+    "state": "passed",
+    "timestamp": 1796554298722,
+    "sourceHash": "sha256:529798e5d9d236a3dbc3dcc8cc62eaeee1f3c8ad9b890aa368ba9790cf408c3f",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "imports": [
+    "import * as THREE from \"three\";"
+  ],
+  "extension": ".ts",
+  "modulePath": "Drawing/ThreeJSDrawer.ts",
+  "exported": false,
+  "code": [
+    "function buildEdgeSegments(lineMap: Map<number, Line>, bounds: number): { positions: Float32Array; segmentEdgeIds: number[] } {",
+    "    let segmentCount = 0;",
+    "    for (const line of lineMap.values()) {",
+    "        segmentCount += Math.max(0, line.points.length - 1);",
+    "    }",
+    "",
+    "    const positions = new Float32Array(segmentCount * 6);",
+    "    const segmentEdgeIds: number[] = [];",
+    "    let o = 0;",
+    "",
+    "    for (const [edgeId, line] of lineMap.entries()) {",
+    "        for (let i = 0; i < line.points.length - 1; i++) {",
+    "            const a = line.points[i];",
+    "            const b = line.points[i + 1];",
+    "",
+    "            positions[o++] = a.x * bounds;",
+    "            positions[o++] = a.y * bounds;",
+    "            positions[o++] = a.z * bounds;",
+    "            positions[o++] = b.x * bounds;",
+    "            positions[o++] = b.y * bounds;",
+    "            positions[o++] = b.z * bounds;",
+    "",
+    "            segmentEdgeIds.push(edgeId);",
+    "        }",
+    "    }",
+    "",
+    "    return { positions, segmentEdgeIds };",
+    "}"
+  ]
+}

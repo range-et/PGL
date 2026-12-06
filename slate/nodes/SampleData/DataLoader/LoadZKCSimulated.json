@@ -1,0 +1,73 @@
+{
+  "slate": 3,
+  "name": "LoadZKCSimulated",
+  "language": "typescript",
+  "intent": "Load pre-simulated Zachary's Karate Club Graph with DrawEdgeLines edge geometry.",
+  "contract": "Graph, _Node, Edge, Point, zkc_simulated, and DrawEdgeLines are in scope (do NOT import). Build nodes = new Map<number, _Node>(), edges = new Map<number, Edge>(). For node of zkc_simulated.nodes: set nodes.set(node.id, new _Node({ pos: new Point(node.px * 50, 0, node.py * 50), size: 10, info: \"Node Info\", modularity: node.member })). Loop i = 0..zkc_simulated.edges.length-1 setting edges.set(i, new Edge(e[0], e[1], {})). Create G = await Graph.create(nodes, edges); lmap = DrawEdgeLines(G, 20); G.apply_edge_pos_maps(lmap); return G.",
+  "context": [
+    "Core/Graph/Graph",
+    "Core/_Node/_Node",
+    "Core/Edge/Edge",
+    "HelperClasses/Point/Point",
+    "SampleData/ZKC_simulated/_prelude",
+    "Drawing/Drawing/DrawEdgeLines"
+  ],
+  "uses": [
+    "SampleData/ZKC_simulated/_prelude"
+  ],
+  "cases": [
+    {
+      "name": "load_zkc_sim",
+      "code": "{ const g = await LoadZKCSimulated(); if (g.nodes.size !== 34 || g.get_edge_map().size !== g.edges.size) throw new Error('bad ZKC_simulated'); }"
+    }
+  ],
+  "check": [
+    "test('LoadZKCSimulated', () => {",
+    "    const g = LoadZKCSimulated();",
+    "    expect(g instanceof Promise).toBe(true);",
+    "    g.then((graph) => {",
+    "        expect(graph.nodes.size).toBe(34);",
+    "        expect(graph.get_edge_map().size).toBe(graph.edges.size);",
+    "    });",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "SampleData/DataLoader/LoadZKCSimulated",
+    "state": "passed",
+    "timestamp": 1796554538184,
+    "sourceHash": "sha256:dd0e9922bb5fac0a54095e878a1c738f500a5a85578b613b78533d2d6e5a39f8",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "SampleData/DataLoader.ts",
+  "exported": true,
+  "code": [
+    "export async function LoadZKCSimulated(): Promise<Graph> {",
+    "    const nodes = new Map<number, _Node>();",
+    "    const edges = new Map<number, Edge>();",
+    "",
+    "    for (const node of zkc_simulated.nodes) {",
+    "        nodes.set(node.id, new _Node({",
+    "            pos: new Point(node.px * 50, 0, node.py * 50),",
+    "            size: 10,",
+    "            info: \"Node Info\",",
+    "            modularity: node.member",
+    "        }));",
+    "    }",
+    "",
+    "    for (let i = 0; i < zkc_simulated.edges.length; i++) {",
+    "        const e = zkc_simulated.edges[i];",
+    "        edges.set(i, new Edge(e[0], e[1], {}));",
+    "    }",
+    "",
+    "    const G = await Graph.create(nodes, edges);",
+    "    const lmap = DrawEdgeLines(G, 20);",
+    "    G.apply_edge_pos_maps(lmap);",
+    "    return G;",
+    "}"
+  ]
+}

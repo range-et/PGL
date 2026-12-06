@@ -1,0 +1,53 @@
+{
+  "slate": 3,
+  "name": "UpdateEdgeLinesDivs",
+  "language": "typescript",
+  "intent": "Recompute and store fixed-division Line ldata on every graph edge in-place.",
+  "contract": "Graph and line_from_start_end_divisions are in scope (do NOT import). For key of graph.edges.keys(): edge = graph.edges.get(key)!, start = graph.nodes.get(edge.start)!.data.pos, end = graph.nodes.get(edge.end)!.data.pos, edge.data.ldata = line_from_start_end_divisions(start, end, divs).",
+  "context": [
+    "Core/Graph/Graph",
+    "HelperClasses/GeometryHelpers/line_from_start_end_divisions",
+    "Core/_Node/_Node",
+    "Core/Edge/Edge",
+    "HelperClasses/Point/Point"
+  ],
+  "cases": [
+    {
+      "name": "update_edge_divs",
+      "code": "{ const g = await Graph.create(new Map([[0, new _Node({ pos: new Point(0, 0, 0) })], [1, new _Node({ pos: new Point(10, 0, 0) })]]), new Map([[0, new Edge(0, 1)]])); UpdateEdgeLinesDivs(g, 2); if (g.edges.get(0)!.data.ldata!.points[1].x !== 5) throw new Error('bad UpdateEdgeLinesDivs'); }"
+    }
+  ],
+  "check": [
+    "test('UpdateEdgeLinesDivs', async () => {",
+    "    const g = await Graph.create(new Map([[0, new _Node({ pos: new Point(0, 0, 0) })], [1, new _Node({ pos: new Point(10, 0, 0) })]]), new Map([[0, new Edge(0, 1)]]));",
+    "    UpdateEdgeLinesDivs(g, 2);",
+    "    expect(g.edges.get(0)!.data.ldata!.points[1].x).toBe(5);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Drawing/Drawing/UpdateEdgeLinesDivs",
+    "state": "passed",
+    "timestamp": 1796554111876,
+    "sourceHash": "sha256:136cec6cc63ed84152d13795578b1fd8c494417a2d1d406bcd562ff192cace86",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2,
+    "retryCount": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Drawing/Drawing.ts",
+  "exported": true,
+  "code": [
+    "export function UpdateEdgeLinesDivs(graph: Graph, divs: number): void {",
+    "    for (const edge of graph.edges.values()) {",
+    "        const startNode = graph.nodes.get(edge.start)!;",
+    "        const endNode = graph.nodes.get(edge.end)!;",
+    "        const start = startNode.data.pos;",
+    "        const end = endNode.data.pos;",
+    "        edge.data.ldata = line_from_start_end_divisions(start, end, divs);",
+    "    }",
+    "}"
+  ]
+}

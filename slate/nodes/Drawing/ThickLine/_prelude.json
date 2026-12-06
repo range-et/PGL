@@ -1,0 +1,19 @@
+{
+  "slate": 3,
+  "name": "_prelude",
+  "language": "typescript",
+  "kind": "prelude",
+  "intent": "Import Three.js and define DEFAULT_LINE_WIDTH_PX for ThickLine.",
+  "contract": "Locked Three.js import and default line pixel width constant.",
+  "context": [],
+  "locked": true,
+  "imports": [
+    "import * as THREE from \"three\";"
+  ],
+  "uses": [],
+  "modulePath": "Drawing/ThickLine.ts",
+  "extension": ".ts",
+  "code": [
+    "const DEFAULT_LINE_WIDTH_PX = 2;"
+  ]
+}

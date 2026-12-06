@@ -1,0 +1,23 @@
+{
+  "slate": 3,
+  "name": "MutableEdgesResult",
+  "language": "typescript",
+  "kind": "type",
+  "intent": "Result object for mutable thin edges with updateEdges callback.",
+  "contract": "Exact exported interface referencing THREE.Group.",
+  "context": [],
+  "imports": [
+    "import * as THREE from \"three\";"
+  ],
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Drawing/ThreeJSDrawer.ts",
+  "exported": true,
+  "code": [
+    "export interface MutableEdgesResult {",
+    "    group: THREE.Group;",
+    "    updateEdges(): void;",
+    "}"
+  ]
+}

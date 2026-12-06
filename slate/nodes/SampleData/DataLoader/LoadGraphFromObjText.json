@@ -1,0 +1,63 @@
+{
+  "slate": 3,
+  "name": "LoadGraphFromObjText",
+  "language": "typescript",
+  "intent": "Parse OBJ mesh text into Graph and Float32Array vertex positions.",
+  "contract": "Graph, _Node, Edge, Point, LoadGraphFromObjResult, and parseObjText are in scope (do NOT import). Call { vertices, edgeSet } = parseObjText(objText). Let n = vertices.length / 3, nodes = new Map<number, _Node>(), set id = 0..n-1 -> new _Node({ pos: new Point(0, 0, 0) }). Build edges = new Map<number, Edge>(), idx = 0, for key of edgeSet split ',' parse base 10 ints [a, b] -> new Edge(a, b, {}). Construct G = await Graph.create(nodes, edges); return { graph: G, positions: new Float32Array(vertices) }.",
+  "context": [
+    "Core/Graph/Graph",
+    "Core/_Node/_Node",
+    "Core/Edge/Edge",
+    "HelperClasses/Point/Point",
+    "SampleData/DataLoader/LoadGraphFromObjResult",
+    "SampleData/DataLoader/parseObjText"
+  ],
+  "cases": [
+    {
+      "name": "load_obj",
+      "code": "{ const r = await LoadGraphFromObjText('v 0 0 0\\nv 1 0 0\\nv 0 1 0\\nf 1 2 3'); if (r.graph.nodes.size !== 3 || r.graph.edges.size !== 3 || r.positions.length !== 9) throw new Error('bad LoadGraphFromObjText'); }"
+    }
+  ],
+  "check": [
+    "test('LoadGraphFromObjText', async () => {",
+    "    const r = await LoadGraphFromObjText('v 0 0 0\\nv 1 0 0\\nv 0 1 0\\nf 1 2 3');",
+    "    expect(r.graph.nodes.size).toBe(3);",
+    "    expect(r.graph.edges.size).toBe(3);",
+    "    expect(r.positions.length).toBe(9);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "SampleData/DataLoader/LoadGraphFromObjText",
+    "state": "passed",
+    "timestamp": 1796554376376,
+    "sourceHash": "sha256:27a20e297297c4cc1c5bb0a5761c57ccd1fcca4e5294bd9bdf652891690f3277",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "SampleData/DataLoader.ts",
+  "exported": true,
+  "code": [
+    "export async function LoadGraphFromObjText(objText: string): Promise<LoadGraphFromObjResult> {",
+    "    const { vertices, edgeSet } = parseObjText(objText);",
+    "    const n = vertices.length / 3;",
+    "    const nodes = new Map<number, _Node>();",
+    "    for (let id = 0; id < n; id++) {",
+    "        nodes.set(id, new _Node({ pos: new Point(0, 0, 0) }));",
+    "    }",
+    "    const edges = new Map<number, Edge>();",
+    "    let idx = 0;",
+    "    for (const key of edgeSet) {",
+    "        const [aStr, bStr] = key.split(',');",
+    "        const a = parseInt(aStr, 10);",
+    "        const b = parseInt(bStr, 10);",
+    "        edges.set(idx++, new Edge(a, b, {}));",
+    "    }",
+    "    const G = await Graph.create(nodes, edges);",
+    "    return { graph: G, positions: new Float32Array(vertices) };",
+    "}"
+  ]
+}

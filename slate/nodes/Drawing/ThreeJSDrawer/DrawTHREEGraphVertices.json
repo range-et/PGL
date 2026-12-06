@@ -1,0 +1,59 @@
+{
+  "slate": 3,
+  "name": "DrawTHREEGraphVertices",
+  "language": "typescript",
+  "intent": "Draw static graph vertices as a Three.js Points group.",
+  "contract": "THREE, Graph, buildPointCloudGeometry, and createPointMaterial are already in scope (do NOT import). Build geometry = buildPointCloudGeometry(Array.from(graph.nodes.keys()), graph.get_position_map(), bounds, size, color); PointMaterial = createPointMaterial(alpha); vertices = new THREE.Group(); vertices.add(new THREE.Points(geometry, PointMaterial)); return vertices. NOTE: Graph.create(...) is async (returns Promise<Graph>), so any check test using Graph.create MUST be `async () =>` with `await Graph.create(...)` and stub `(globalThis as unknown as { document?: unknown }).document = { createElementNS: () => new EventTarget() };` before calling DrawTHREEGraphVertices.",
+  "context": [
+    "Core/Graph/Graph",
+    "Drawing/ThreeJSDrawer/buildPointCloudGeometry",
+    "Drawing/ThreeJSDrawer/createPointMaterial",
+    "Core/_Node/_Node",
+    "HelperClasses/Point/Point"
+  ],
+  "cases": [
+    {
+      "name": "static_vertices",
+      "code": "{ (globalThis as unknown as { document?: unknown }).document = { createElementNS: () => new EventTarget() }; const g = await Graph.create(new Map([[7, new _Node({ pos: new Point(1, 2, 3) })]]), new Map()); const grp = DrawTHREEGraphVertices(g, 2, 3, 0xff0000, 0.5); if (grp.children.length !== 1) throw new Error('bad vertices group'); }"
+    }
+  ],
+  "check": [
+    "test('DrawTHREEGraphVertices', async () => {",
+    "    (globalThis as unknown as { document?: unknown }).document = { createElementNS: () => new EventTarget() };",
+    "    ",
+    "    const g = await Graph.create(new Map([[7, new _Node({ pos: new Point(1, 2, 3) })]]), new Map());",
+    "    const grp = DrawTHREEGraphVertices(g, 2, 3, 0xff0000, 0.5);",
+    "    ",
+    "    expect(grp.children.length).toBe(1);",
+    "    expect(grp.children[0]).toBeInstanceOf(THREE.Points);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Drawing/ThreeJSDrawer/DrawTHREEGraphVertices",
+    "state": "passed",
+    "timestamp": 1796554596769,
+    "sourceHash": "sha256:76b39be20a91796917d09ce34e1c7515bbc5feca347977884547a8eb1f70fdf0",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "imports": [
+    "import * as THREE from \"three\";"
+  ],
+  "extension": ".ts",
+  "modulePath": "Drawing/ThreeJSDrawer.ts",
+  "exported": true,
+  "code": [
+    "export function DrawTHREEGraphVertices(graph: Graph, bounds: number = 1, size: number | number[] = 1, color: number = 0xffffff, alpha: number = 1): THREE.Group {",
+    "    const nodeIds = Array.from(graph.nodes.keys());",
+    "    const pmap = graph.get_position_map();",
+    "    const geometry = buildPointCloudGeometry(nodeIds, pmap, bounds, size, color);",
+    "    const material = createPointMaterial(alpha);",
+    "    const vertices = new THREE.Group();",
+    "    vertices.add(new THREE.Points(geometry, material));",
+    "    return vertices;",
+    "}"
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "slate": 3,
+  "name": "DrawTHREEBoxBasedVertices",
+  "language": "typescript",
+  "intent": "Draw static box-based vertices for a Graph.",
+  "contract": "THREE, Graph, AddBoxBasedImaging are in scope (do NOT import). Return AddBoxBasedImaging(graph.get_position_map(), bounds, color, size).",
+  "context": [
+    "Core/Graph/Graph",
+    "Drawing/ThreeJSDrawer/AddBoxBasedImaging",
+    "Core/_Node/_Node",
+    "HelperClasses/Point/Point"
+  ],
+  "cases": [
+    {
+      "name": "graph_box_vertices",
+      "code": "{ const g = await Graph.create(new Map([[0, new _Node({ pos: new Point(0, 0, 0) })]]), new Map()); if (DrawTHREEBoxBasedVertices(g).children.length !== 1) throw new Error('bad box vertices'); }"
+    }
+  ],
+  "check": [
+    "test('DrawTHREEBoxBasedVertices', async () => {",
+    "    const g = await Graph.create(new Map([[0, new _Node({ pos: new Point(0, 0, 0) })]]), new Map());",
+    "    const result = DrawTHREEBoxBasedVertices(g);",
+    "    expect(result.children.length).toBe(1);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Drawing/ThreeJSDrawer/DrawTHREEBoxBasedVertices",
+    "state": "passed",
+    "timestamp": 1796554387040,
+    "sourceHash": "sha256:45d825f14cc287d22b6cce15650a0a78202648dfb1d2f2b77ca01d5caf59f306",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "imports": [
+    "import * as THREE from \"three\";"
+  ],
+  "extension": ".ts",
+  "modulePath": "Drawing/ThreeJSDrawer.ts",
+  "exported": true,
+  "code": [
+    "export function DrawTHREEBoxBasedVertices(graph: Graph, bounds: number = 1, color: number = 0xffffff, size: number | number[] = 10): THREE.Group {",
+    "    const positionMap = graph.get_position_map();",
+    "    return AddBoxBasedImaging(positionMap, bounds, color, size);",
+    "}"
+  ]
+}

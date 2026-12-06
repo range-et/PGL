@@ -1,0 +1,35 @@
+{
+  "slate": 3,
+  "name": "_epilogue",
+  "language": "typescript",
+  "kind": "epilogue",
+  "intent": "Default export object for SampleData DataLoader.",
+  "contract": "Export all 5 sample data loader functions as module default.",
+  "context": [
+    "SampleData/DataLoader/LoadZKC",
+    "SampleData/DataLoader/LoadZKCSimulated",
+    "SampleData/DataLoader/LoadGraphFromEdgeListText",
+    "SampleData/DataLoader/LoadGraphFromObjText",
+    "SampleData/LoadDwt1005"
+  ],
+  "locked": true,
+  "imports": [],
+  "uses": [
+    "SampleData/DataLoader/LoadZKC",
+    "SampleData/DataLoader/LoadZKCSimulated",
+    "SampleData/DataLoader/LoadGraphFromEdgeListText",
+    "SampleData/DataLoader/LoadGraphFromObjText",
+    "SampleData/LoadDwt1005"
+  ],
+  "modulePath": "SampleData/DataLoader.ts",
+  "extension": ".ts",
+  "code": [
+    "export default {",
+    "    LoadZKC,",
+    "    LoadZKCSimulated,",
+    "    LoadGraphFromEdgeListText,",
+    "    LoadGraphFromObjText,",
+    "    LoadDwt1005,",
+    "};"
+  ]
+}

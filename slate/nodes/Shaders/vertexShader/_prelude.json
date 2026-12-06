@@ -12,7 +12,7 @@
   "modulePath": "Shaders/vertexShader.glsl.ts",
   "extension": ".ts",
   "code": [
-    "const vertexShader = `",
+    "export const vertexShader = `",
     "attribute float size;",
     "attribute vec3 customColor;",
     "",
@@ -24,8 +24,6 @@
     "    gl_PointSize = size * ( 300.0 / -mvPosition.z );",
     "    gl_Position = projectionMatrix * mvPosition;",
     "}",
-    "`",
-    "",
-    "export {vertexShader};"
+    "`"
   ]
 }

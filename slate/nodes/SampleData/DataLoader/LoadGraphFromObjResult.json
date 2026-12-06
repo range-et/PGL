@@ -1,0 +1,22 @@
+{
+  "slate": 3,
+  "name": "LoadGraphFromObjResult",
+  "language": "typescript",
+  "kind": "type",
+  "intent": "Result shape returned by LoadGraphFromObjText containing graph and Float32Array positions.",
+  "contract": "Exact exported interface matching SampleData/DataLoader.ts.",
+  "context": [
+    "Core/Graph/Graph"
+  ],
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "SampleData/DataLoader.ts",
+  "exported": true,
+  "code": [
+    "export interface LoadGraphFromObjResult {",
+    "    graph: Graph;",
+    "    positions: Float32Array;",
+    "}"
+  ]
+}

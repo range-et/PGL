@@ -1,0 +1,82 @@
+{
+  "slate": 3,
+  "name": "DrawTHREEGraphVerticesMutable",
+  "language": "typescript",
+  "intent": "Draw mutable point-cloud vertices returning group and updatePositions updater.",
+  "contract": "THREE, Graph, Point, MutableVerticesResult, buildPointCloudGeometry, and createPointMaterial are in scope (do NOT import). Let nodeIds = graph.get_node_ids_order(), n = nodeIds.length, pmap = graph.get_position_map(). Build geometry = buildPointCloudGeometry(nodeIds, pmap, bounds, size, color), PointMaterial = createPointMaterial(alpha), group = new THREE.Group(); group.add(new THREE.Points(geometry, PointMaterial)). Get positionAttr = geometry.getAttribute(\"position\") as THREE.BufferAttribute. Implement updatePositions(positions: Float32Array | Map<number, Point>): void: arr = positionAttr.array as Float32Array; if (positions instanceof Float32Array) { for (let i = 0; i < n * 3; i++) arr[i] = positions[i] * bounds; } else { for (let i = 0; i < n; i++) { const p = positions.get(nodeIds[i])!; arr[i*3] = p.x * bounds; arr[i*3+1] = p.y * bounds; arr[i*3+2] = p.z * bounds; } } positionAttr.needsUpdate = true; Return { group, updatePositions }.",
+  "context": [
+    "Core/Graph/Graph",
+    "HelperClasses/Point/Point",
+    "Drawing/ThreeJSDrawer/MutableVerticesResult",
+    "Drawing/ThreeJSDrawer/buildPointCloudGeometry",
+    "Drawing/ThreeJSDrawer/createPointMaterial",
+    "Core/_Node/_Node"
+  ],
+  "cases": [
+    {
+      "name": "mutable_vertices",
+      "code": "{ (globalThis as unknown as { document?: unknown }).document = { createElementNS: () => new EventTarget() }; const g = await Graph.create(new Map([[7, new _Node({ pos: new Point(1, 2, 3) })]]), new Map()); const res = DrawTHREEGraphVerticesMutable(g, 2, [4]); res.updatePositions(new Float32Array([3, 4, 5])); res.updatePositions(new Map([[7, new Point(-1, 0, 1)]])); const arr = ((res.group.children[0] as THREE.Points).geometry.getAttribute('position') as THREE.BufferAttribute).array; if (arr[0] !== -2 || arr[2] !== 2) throw new Error('bad updatePositions'); }"
+    }
+  ],
+  "check": [
+    "test('DrawTHREEGraphVerticesMutable', async () => {",
+    "    (globalThis as unknown as { document?: unknown }).document = { createElementNS: () => new EventTarget() };",
+    "    const g = await Graph.create(new Map([[7, new _Node({ pos: new Point(1, 2, 3) })]]), new Map());",
+    "    const res = DrawTHREEGraphVerticesMutable(g, 2, [4]);",
+    "    res.updatePositions(new Float32Array([3, 4, 5]));",
+    "    res.updatePositions(new Map([[7, new Point(-1, 0, 1)]]));",
+    "    const arr = ((res.group.children[0] as THREE.Points).geometry.getAttribute('position') as THREE.BufferAttribute).array;",
+    "    expect(arr[0]).toBe(-2);",
+    "    expect(arr[2]).toBe(2);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Drawing/ThreeJSDrawer/DrawTHREEGraphVerticesMutable",
+    "state": "passed",
+    "timestamp": 1796554563424,
+    "sourceHash": "sha256:c540ed93c02d0769f4c3f6b4ba61783d586a87d3237a4d94679eb298301bc88f",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2,
+    "retryCount": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "imports": [
+    "import * as THREE from \"three\";"
+  ],
+  "extension": ".ts",
+  "modulePath": "Drawing/ThreeJSDrawer.ts",
+  "exported": true,
+  "code": [
+    "export function DrawTHREEGraphVerticesMutable(graph: Graph, bounds: number = 1, size: number | number[] = 1, color: number = 0xffffff, alpha: number = 1): MutableVerticesResult {",
+    "    const nodeIds = graph.get_node_ids_order();",
+    "    const n = nodeIds.length;",
+    "    const pmap = graph.get_position_map();",
+    "    const geometry = buildPointCloudGeometry(nodeIds, pmap, bounds, size, color);",
+    "    const PointMaterial = createPointMaterial(alpha);",
+    "    const group = new THREE.Group();",
+    "    group.add(new THREE.Points(geometry, PointMaterial));",
+    "    const positionAttr = geometry.getAttribute(\"position\") as THREE.BufferAttribute;",
+    "",
+    "    const updatePositions = (positions: Float32Array | Map<number, Point>): void => {",
+    "        const arr = positionAttr.array as Float32Array;",
+    "        if (positions instanceof Float32Array) {",
+    "            for (let i = 0; i < n * 3; i++) {",
+    "                arr[i] = positions[i] * bounds;",
+    "            }",
+    "        } else {",
+    "            for (let i = 0; i < n; i++) {",
+    "                const p = positions.get(nodeIds[i])!;",
+    "                arr[i * 3] = p.x * bounds;",
+    "                arr[i * 3 + 1] = p.y * bounds;",
+    "                arr[i * 3 + 2] = p.z * bounds;",
+    "            }",
+    "        }",
+    "        positionAttr.needsUpdate = true;",
+    "    };",
+    "",
+    "    return { group, updatePositions };",
+    "}"
+  ]
+}

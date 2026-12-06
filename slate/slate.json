@@ -7,19 +7,13 @@
   },
   "library": [
     "Src/Core/index.ts",
-    "Src/Drawing/Drawing.ts",
     "Src/Drawing/GraphDrawer.ts",
     "Src/Drawing/index.ts",
     "Src/Drawing/InteractionLayer.ts",
-    "Src/Drawing/MeshLineGeometry.ts",
-    "Src/Drawing/MeshLineMaterial.ts",
-    "Src/Drawing/ThickLine.ts",
-    "Src/Drawing/ThreeJSDrawer.ts",
     "Src/GraphAlgorithms/index.ts",
     "Src/HelperClasses/index.ts",
     "Src/index.ts",
     "Src/Models/index.ts",
-    "Src/SampleData/DataLoader.ts",
     "Src/SampleData/index.ts"
   ],
   "ci": {

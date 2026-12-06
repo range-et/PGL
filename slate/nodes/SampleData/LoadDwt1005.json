@@ -1,0 +1,73 @@
+{
+  "slate": 3,
+  "name": "LoadDwt1005",
+  "language": "typescript",
+  "intent": "Lazy-load DWT 1005 adjacency dataset dynamically and construct Graph.",
+  "contract": "Graph, _Node, Edge, Point are in scope (do NOT import them). IMPORTANT: 1) Use dynamic import inside LoadDwt1005 (`const { dwt_1005 } = await import(\"./dwt_1005\");`) and do NOT add any static top-level import of dwt_1005. 2) Use `for (const key of Object.keys(adj))` — do NOT use `Object.entries` (tsconfig lib is ES2016). Cast const adj = dwt_1005 as Record<string, number[]>. Collect nodeIdsSet = new Set<number>() and edgeSet = new Set<string>() adding `${Math.min(id, nb)},${Math.max(id, nb)}` where `id = parseInt(key, 10)` and `nb of adj[key]`. Sort sortedIds = [...nodeIdsSet].sort((a, b) => a - b); build nodes Map<number, _Node> with new _Node({ pos: new Point(0, 0, 0) }); build edges Map<number, Edge> parsing `const [a, b] = key.split(\",\").map((s) => parseInt(s, 10)); edges.set(idx++, new Edge(a, b, {}));`. Return await Graph.create(nodes, edges).",
+  "context": [
+    "Core/Graph/Graph",
+    "Core/_Node/_Node",
+    "Core/Edge/Edge",
+    "HelperClasses/Point/Point"
+  ],
+  "cases": [
+    {
+      "name": "load_dwt",
+      "code": "{ const g = await LoadDwt1005(); if (g.nodes.size !== 1005) throw new Error('expected 1005 nodes, got ' + g.nodes.size); }"
+    }
+  ],
+  "check": [
+    "test('LoadDwt1005', async () => {",
+    "    const g = await LoadDwt1005();",
+    "    expect(g.nodes.size).toBe(1005);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "SampleData/LoadDwt1005",
+    "state": "passed",
+    "timestamp": 1796554701642,
+    "sourceHash": "sha256:73c8b5f80e0abd606526022a53f6b1535e71d3e20aaedc62b020b39a821cfa36",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "SampleData/DataLoader.ts",
+  "exported": true,
+  "code": [
+    "export async function LoadDwt1005(): Promise<Graph> {",
+    "    const { dwt_1005 } = await import(\"./dwt_1005\");",
+    "    const adj = dwt_1005 as Record<string, number[]>;",
+    "    const nodeIdsSet = new Set<number>();",
+    "    const edgeSet = new Set<string>();",
+    "",
+    "    for (const key of Object.keys(adj)) {",
+    "        const id = parseInt(key, 10);",
+    "        nodeIdsSet.add(id);",
+    "        for (const nb of adj[key]) {",
+    "            nodeIdsSet.add(nb);",
+    "            const min = Math.min(id, nb);",
+    "            const max = Math.max(id, nb);",
+    "            edgeSet.add(`${min},${max}`);",
+    "        }",
+    "    }",
+    "",
+    "    const sortedIds = [...nodeIdsSet].sort((a, b) => a - b);",
+    "    const nodes = new Map<number, _Node>();",
+    "    for (const id of sortedIds) {",
+    "        nodes.set(id, new _Node({ pos: new Point(0, 0, 0) }));",
+    "    }",
+    "",
+    "    const edges = new Map<number, Edge>();",
+    "    let idx = 0;",
+    "    for (const key of edgeSet) {",
+    "        const [a, b] = key.split(\",\").map((s) => parseInt(s, 10));",
+    "        edges.set(idx++, new Edge(a, b, {}));",
+    "    }",
+    "",
+    "    return await Graph.create(nodes, edges);",
+    "}"
+  ]
+}

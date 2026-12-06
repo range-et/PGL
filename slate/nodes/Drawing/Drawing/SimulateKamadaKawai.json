@@ -1,0 +1,78 @@
+{
+  "slate": 3,
+  "name": "SimulateKamadaKawai",
+  "language": "typescript",
+  "intent": "Run legacy 2D Kamada-Kawai simulation returning centroid-centered position map.",
+  "contract": "Graph, Point, calculateAverage, initKamada2DPositions, stepKamada2DNode, MovePmap are in scope (do NOT import). Get adjList = graph.get_adjacency(); { posMapX, posMapY } = initKamada2DPositions(adjList, simulationBound); For i = 0..iterations-1 loop node of adjList.keys() calling stepKamada2DNode(node, graph, adjList, posMapX, posMapY, cohesionValue, repulsionValue). Construct posMap = new Map<number, Point>() setting (p, new Point(posMapX.get(p)!, 0, posMapY.get(p)!)) for p of posMapX.keys(). Collect sim_x, sim_y, sim_z across posMap.values(), compute averages with calculateAverage, and return MovePmap(posMap, new Point(-x_disp, -y_disp, -z_disp)).",
+  "context": [
+    "Core/Graph/Graph",
+    "HelperClasses/Point/Point",
+    "HelperClasses/Utilities/calculateAverage",
+    "Drawing/Drawing/initKamada2DPositions",
+    "Drawing/Drawing/stepKamada2DNode",
+    "Drawing/Drawing/MovePmap",
+    "Core/_Node/_Node",
+    "Core/Edge/Edge"
+  ],
+  "cases": [
+    {
+      "name": "sim_kamada_2d",
+      "code": "{ const g = await Graph.create(new Map([[0, new _Node()], [1, new _Node()]]), new Map([[0, new Edge(0, 1)]])); const pm = await SimulateKamadaKawai(g, 2, 10, 0.3, 0.2); if (pm.size !== 2 || !Number.isFinite(pm.get(0)!.x)) throw new Error('bad sim'); }"
+    }
+  ],
+  "check": [
+    "test('SimulateKamadaKawai', async () => {",
+    "    const g = await Graph.create(new Map([[0, new _Node()], [1, new _Node()]]), new Map([[0, new Edge(0, 1)]]));",
+    "    const pm = await SimulateKamadaKawai(g, 2, 10, 0.3, 0.2);",
+    "    expect(pm.size).toBe(2);",
+    "    expect(Number.isFinite(pm.get(0)!.x)).toBe(true);",
+    "    expect(Number.isFinite(pm.get(1)!.x)).toBe(true);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Drawing/Drawing/SimulateKamadaKawai",
+    "state": "passed",
+    "timestamp": 1796554172067,
+    "sourceHash": "sha256:773c2a6144f210cb34c4c38370b51dc14a74f4f7f7a48b9a45856be669810689",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Drawing/Drawing.ts",
+  "exported": true,
+  "code": [
+    "export async function SimulateKamadaKawai(graph: Graph, iterations: number, simulationBound: number = 1000, cohesionValue: number = 1, repulsionValue: number = 1): Promise<Map<number, Point>> {",
+    "    const adjList = graph.get_adjacency();",
+    "    const { posMapX, posMapY } = initKamada2DPositions(adjList, simulationBound);",
+    "",
+    "    for (let i = 0; i < iterations; i++) {",
+    "        for (const node of adjList.keys()) {",
+    "            stepKamada2DNode(node, graph, adjList, posMapX, posMapY, cohesionValue, repulsionValue);",
+    "        }",
+    "    }",
+    "",
+    "    const posMap = new Map<number, Point>();",
+    "    for (const p of posMapX.keys()) {",
+    "        posMap.set(p, new Point(posMapX.get(p)!, 0, posMapY.get(p)!));",
+    "    }",
+    "",
+    "    const xs: number[] = [];",
+    "    const ys: number[] = [];",
+    "    const zs: number[] = [];",
+    "    for (const pt of posMap.values()) {",
+    "        xs.push(pt.x);",
+    "        ys.push(pt.y);",
+    "        zs.push(pt.z);",
+    "    }",
+    "",
+    "    const x_disp = calculateAverage(xs);",
+    "    const y_disp = calculateAverage(ys);",
+    "    const z_disp = calculateAverage(zs);",
+    "",
+    "    return MovePmap(posMap, new Point(-x_disp, -y_disp, -z_disp));",
+    "}"
+  ]
+}

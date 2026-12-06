@@ -4,7 +4,7 @@
 // slate: nodes/Shaders/fragmentShader/_prelude
 // intent: GLSL fragment shader template string for textured point-cloud rendering.
 // contract: Exports fragmentShader string verbatim with color, pointTexture, alpha, and colorspace_fragment include.
-const fragmentShader = `
+export const fragmentShader = `
 uniform vec3 color;
 uniform sampler2D pointTexture;
 uniform float alpha;
@@ -18,5 +18,3 @@ void main() {
     #include <colorspace_fragment>
 }
 `;
-
-export { fragmentShader };

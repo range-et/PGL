@@ -1,0 +1,73 @@
+{
+  "slate": 3,
+  "name": "DisplaceEdgeInY",
+  "language": "typescript",
+  "intent": "Return sine-arched vertical Y displacement of edge polylines preserving endpoints.",
+  "contract": "Line is in scope (do NOT import). Clone returnArray = new Map<number, Line>() copying each key -> new Line(lineMap.get(key)!.points). For line of returnArray.values(): if (line.points.length < 2) continue; for i = 0..line.points.length-1 add displacement * Math.sin((Math.PI * i) / (line.points.length - 1)) to line.points[i].y. Return returnArray.",
+  "context": [
+    "HelperClasses/Line/Line",
+    "HelperClasses/Point/Point"
+  ],
+  "cases": [
+    {
+      "name": "displace_y",
+      "code": "{ const m = new Map([[0, new Line([])], [1, new Line([new Point(0, 0, 0), new Point(5, 0, 0), new Point(10, 0, 0)])]]); const out = DisplaceEdgeInY(m, 4); if (out.get(0)!.points.length !== 0 || Math.abs(out.get(1)!.points[1].y - 4) > 1e-6) throw new Error('bad displace y'); }"
+    }
+  ],
+  "check": [
+    "test('DisplaceEdgeInY', () => {",
+    "    const m = new Map([",
+    "        [0, new Line([])],",
+    "        [1, new Line([new Point(0, 0, 0), new Point(5, 0, 0), new Point(10, 0, 0)])]",
+    "    ]);",
+    "    const out = DisplaceEdgeInY(m, 4);",
+    "    ",
+    "    expect(out.get(0)!.points.length).toBe(0);",
+    "    ",
+    "    const line1 = out.get(1)!;",
+    "    expect(line1.points.length).toBe(3);",
+    "    expect(Math.abs(line1.points[1].y - 4)).toBeLessThan(1e-6);",
+    "    ",
+    "    // Verify endpoints unchanged",
+    "    expect(line1.points[0].y).toBeCloseTo(0);",
+    "    expect(line1.points[2].y).toBeCloseTo(0);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Drawing/Drawing/DisplaceEdgeInY",
+    "state": "passed",
+    "timestamp": 1796554068389,
+    "sourceHash": "sha256:b4c1b6c668e7a6a3f0875b0af9aefeebfca4f23e63b9a37183eb0c000123aa14",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Drawing/Drawing.ts",
+  "exported": true,
+  "code": [
+    "export function DisplaceEdgeInY(lineMap: Map<number, Line>, displacement: number): Map<number, Line> {",
+    "    const returnArray = new Map<number, Line>();",
+    "    ",
+    "    for (const [key, line] of lineMap) {",
+    "        const newPoints = line.points.map(p => new Point(p.x, p.y, p.z));",
+    "        const newLine = new Line(newPoints);",
+    "        returnArray.set(key, newLine);",
+    "    }",
+    "    ",
+    "    for (const line of returnArray.values()) {",
+    "        if (line.points.length < 2) continue;",
+    "        ",
+    "        const n = line.points.length - 1;",
+    "        for (let i = 0; i < line.points.length; i++) {",
+    "            const factor = Math.sin((Math.PI * i) / n);",
+    "            line.points[i].y += displacement * factor;",
+    "        }",
+    "    }",
+    "    ",
+    "    return returnArray;",
+    "}"
+  ]
+}

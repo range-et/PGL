@@ -1,0 +1,83 @@
+{
+  "slate": 3,
+  "name": "LoadGraphFromEdgeListText",
+  "language": "typescript",
+  "intent": "Parse s_gd2-style whitespace edge list text into an initialized Graph.",
+  "contract": "Graph, _Node, Edge, Point are in scope (do NOT import). Split edgeListText by /\\r?\\n/. Collect edgePairs: [number, number][] and nodeIdsSet = new Set<number>(). For each line: trimmed = line.trim(); skip if !trimmed || trimmed.startsWith(\"#\"). Split by /\\s+/; skip if parts.length < 2; skip if !/^[+-]?\\d+$/.test(parts[0]) || !/^[+-]?\\d+$/.test(parts[1]); i = Number(parts[0]), j = Number(parts[1]); skip if !Number.isSafeInteger(i) || !Number.isSafeInteger(j); push [i, j], add i, j to nodeIdsSet. Build nodes Map<number, _Node> setting new _Node({ pos: new Point(0, 0, 0) }) and edges Map<number, Edge> setting new Edge(start, end, {}). Return await Graph.create(nodes, edges).",
+  "context": [
+    "Core/Graph/Graph",
+    "Core/_Node/_Node",
+    "Core/Edge/Edge",
+    "HelperClasses/Point/Point"
+  ],
+  "cases": [
+    {
+      "name": "parse_edge_list",
+      "code": "{ const g = await LoadGraphFromEdgeListText('# c\\n-2 7\\n1.5 8\\n'); if (g.nodes.size !== 2 || g.edges.size !== 1 || !g.nodes.has(-2)) throw new Error('bad edge list'); }"
+    }
+  ],
+  "check": [
+    "test('LoadGraphFromEdgeListText', async () => {",
+    "    const g = await LoadGraphFromEdgeListText('# c\\n-2 7\\n1.5 8\\n');",
+    "    expect(g.nodes.size).toBe(2);",
+    "    expect(g.edges.size).toBe(1);",
+    "    expect(g.nodes.has(-2)).toBe(true);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "SampleData/DataLoader/LoadGraphFromEdgeListText",
+    "state": "passed",
+    "timestamp": 1796554338794,
+    "sourceHash": "sha256:50265b1f5cff6ff7b7e87ab8bf88f09cce08316ca75c337c7b005e77c4c64b3f",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "SampleData/DataLoader.ts",
+  "exported": true,
+  "code": [
+    "export async function LoadGraphFromEdgeListText(edgeListText: string): Promise<Graph> {",
+    "    const lines = edgeListText.split(/\\r?\\n/);",
+    "    const edgePairs: [number, number][] = [];",
+    "    const nodeIdsSet = new Set<number>();",
+    "",
+    "    for (const line of lines) {",
+    "        const trimmed = line.trim();",
+    "        if (!trimmed || trimmed.startsWith(\"#\")) continue;",
+    "",
+    "        const parts = trimmed.split(/\\s+/);",
+    "        if (parts.length < 2) continue;",
+    "",
+    "        const iStr = parts[0];",
+    "        const jStr = parts[1];",
+    "",
+    "        if (!/^[+-]?\\d+$/.test(iStr) || !/^[+-]?\\d+$/.test(jStr)) continue;",
+    "",
+    "        const i = Number(iStr);",
+    "        const j = Number(jStr);",
+    "",
+    "        if (!Number.isSafeInteger(i) || !Number.isSafeInteger(j)) continue;",
+    "",
+    "        edgePairs.push([i, j]);",
+    "        nodeIdsSet.add(i);",
+    "        nodeIdsSet.add(j);",
+    "    }",
+    "",
+    "    const nodes = new Map<number, _Node>();",
+    "    for (const id of nodeIdsSet) {",
+    "        nodes.set(id, new _Node({ pos: new Point(0, 0, 0) }));",
+    "    }",
+    "",
+    "    const edges = new Map<number, Edge>();",
+    "    let edgeId = 0;",
+    "    for (const [start, end] of edgePairs) {",
+    "        edges.set(edgeId++, new Edge(start, end, {}));",
+    "    }",
+    "",
+    "    return await Graph.create(nodes, edges);",
+    "}"
+  ]
+}

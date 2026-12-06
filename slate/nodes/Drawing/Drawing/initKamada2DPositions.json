@@ -1,0 +1,70 @@
+{
+  "slate": 3,
+  "name": "initKamada2DPositions",
+  "language": "typescript",
+  "intent": "Initialize 2D random node coordinates in x and y maps using adjList keys order.",
+  "contract": "IMPORTANT: Do NOT put the `export` keyword in front of `function initKamada2DPositions` — write `function initKamada2DPositions(...)` with NO `export`. Create posMapX = new Map<number, number>() and posMapY = new Map<number, number>(). For each node of adjList.keys(): rx = Math.random() * simulationBound; ry = Math.random() * simulationBound; posMapX.set(node, rx); posMapY.set(node, ry). Return { posMapX, posMapY }.",
+  "cases": [
+    {
+      "name": "init_2d_pos",
+      "code": "{ const m = new Map([[0, [1]], [1, [0]]]); const r = initKamada2DPositions(m, 10); if (r.posMapX.size !== 2 || r.posMapY.size !== 2) throw new Error('bad init'); }"
+    }
+  ],
+  "check": [
+    "test('initKamada2DPositions', () => {",
+    "    const m = new Map([[0, [1]], [1, [0]]]);",
+    "    const r = initKamada2DPositions(m, 10);",
+    "    ",
+    "    expect(r.posMapX.size).toBe(2);",
+    "    expect(r.posMapY.size).toBe(2);",
+    "    ",
+    "    expect(r.posMapX.has(0)).toBe(true);",
+    "    expect(r.posMapX.has(1)).toBe(true);",
+    "    expect(r.posMapY.has(0)).toBe(true);",
+    "    expect(r.posMapY.has(1)).toBe(true);",
+    "    ",
+    "    const x0 = r.posMapX.get(0);",
+    "    const y0 = r.posMapY.get(0);",
+    "    const x1 = r.posMapX.get(1);",
+    "    const y1 = r.posMapY.get(1);",
+    "    ",
+    "    expect(x0).toBeGreaterThanOrEqual(0);",
+    "    expect(x0).toBeLessThan(10);",
+    "    expect(y0).toBeGreaterThanOrEqual(0);",
+    "    expect(y0).toBeLessThan(10);",
+    "    expect(x1).toBeGreaterThanOrEqual(0);",
+    "    expect(x1).toBeLessThan(10);",
+    "    expect(y1).toBeGreaterThanOrEqual(0);",
+    "    expect(y1).toBeLessThan(10);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Drawing/Drawing/initKamada2DPositions",
+    "state": "passed",
+    "timestamp": 1796554077701,
+    "sourceHash": "sha256:5f409571a0f62f47c5e233d5fc2801f1db72c371ac98aeb894ad4e364e21d7d8",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Drawing/Drawing.ts",
+  "exported": false,
+  "code": [
+    "function initKamada2DPositions(adjList: Map<number, number[]>, simulationBound: number): { posMapX: Map<number, number>; posMapY: Map<number, number> } {",
+    "    const posMapX = new Map<number, number>();",
+    "    const posMapY = new Map<number, number>();",
+    "    ",
+    "    for (const node of adjList.keys()) {",
+    "        const rx = Math.random() * simulationBound;",
+    "        const ry = Math.random() * simulationBound;",
+    "        posMapX.set(node, rx);",
+    "        posMapY.set(node, ry);",
+    "    }",
+    "    ",
+    "    return { posMapX, posMapY };",
+    "}"
+  ]
+}

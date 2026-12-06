@@ -4,7 +4,7 @@
 // slate: nodes/SampleData/dwt_1005/_prelude
 // intent: Static DWT 1005 benchmark adjacency dataset (1005 nodes).
 // contract: Exports default dwt_1005 adjacency map verbatim.
-const dwt_1005 = {
+export const dwt_1005 = {
   "1": [1, 2, 8, 9, 397, 401, 408, 851, 852],
   "2": [2, 3, 8, 9, 10, 401, 408, 416, 1],
   "3": [3, 4, 9, 10, 11, 408, 416, 424, 2],
@@ -1244,5 +1244,3 @@ const dwt_1005 = {
     964, 966, 1003, 1004,
   ],
 };
-
-export { dwt_1005 };

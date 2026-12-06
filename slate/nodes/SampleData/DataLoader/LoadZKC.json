@@ -1,0 +1,47 @@
+{
+  "slate": 3,
+  "name": "LoadZKC",
+  "language": "typescript",
+  "intent": "Load Zachary's Karate Club raw Graph from bundled zkc dataset.",
+  "contract": "Graph, zkc, and ConstructGraphNodeEdgesList are in scope (do NOT import). Call return await ConstructGraphNodeEdgesList(zkc.nodes, zkc.edges).",
+  "context": [
+    "Core/Graph/Graph",
+    "SampleData/ZKC/_prelude",
+    "HelperClasses/GraphConstructors/ConstructGraphNodeEdgesList"
+  ],
+  "uses": [
+    "SampleData/ZKC/_prelude"
+  ],
+  "cases": [
+    {
+      "name": "load_zkc",
+      "code": "{ const g = await LoadZKC(); if (g.nodes.size !== 34 || g.edges.size !== 78) throw new Error('bad ZKC'); }"
+    }
+  ],
+  "check": [
+    "test('LoadZKC', async () => {",
+    "    const g = await LoadZKC();",
+    "    expect(g.nodes.size).toBe(34);",
+    "    expect(g.edges.size).toBe(78);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "SampleData/DataLoader/LoadZKC",
+    "state": "passed",
+    "timestamp": 1796554531716,
+    "sourceHash": "sha256:62a95184181a192a52021eefdd335d0cf46562113e826253b211e19b3deb5069",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "SampleData/DataLoader.ts",
+  "exported": true,
+  "code": [
+    "export async function LoadZKC(): Promise<Graph> {",
+    "    return await ConstructGraphNodeEdgesList(zkc.nodes, zkc.edges);",
+    "}"
+  ]
+}

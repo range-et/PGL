@@ -143,3 +143,56 @@ Living log of friction points, harness bugs, edge cases, and verification teleme
   - `npm run test:coverage`: **`24/24` test files (`102/102` tests), `100%` Stmts / `100%` Branch / `100%` Funcs / `100%` Lines** across every file (including `LayoutOutput.test.ts` snapshots and `Build.test.ts`)
   - `npm run test:performance`: **`2/2` files (`3/3` tests)** (100k-node `Hierarchy.clusterByDistance` in `433ms`)
   - `npx vite build` + `npx vite build --mode standalone`: **PASSED**
+
+---
+
+## Wave 3 Friction Entries (`Drawing/*` except `InteractionLayer`/`GraphDrawer` + `SampleData/DataLoader`)
+
+### `F-12` — `pkgSegmentsForTsNode` ignores `node.modulePath`, breaking workspace-relative dynamic imports
+- **Status:** Workaround active (place node at `SampleData/LoadDwt1005` matching `modulePath` folder)
+- **Location:** `C:\Users\range\Desktop\slate\vscode-extension\src\verification_runner.ts#L2951-L2995` vs `SampleData/LoadDwt1005`
+- **What happened:** `pkgSegmentsForTsNode` splits `node.classOwner ?? nodeId` rather than `path.dirname(node.modulePath)`. When `LoadDwt1005` lived at `SampleData/DataLoader/LoadDwt1005` (`modulePath: "SampleData/DataLoader.ts"`), `buildTsWorkspaceSearchDirs` probed `Src/SampleData/DataLoader/` (nonexistent) and fell back to `Src/`, skipping `Src/SampleData/` and failing dynamic `await import("./dwt_1005")` with `TS2307`.
+- **Workaround / Fix:** Placed the node at `slate/nodes/SampleData/LoadDwt1005.json` with `"modulePath": "SampleData/DataLoader.ts"` so `pkgSegments` = `["SampleData"]` resolves `Src/SampleData/dwt_1005.ts` during isolated verification while still compiling into `Src/SampleData/DataLoader.ts` (preserving Vite's lazy `dwt_1005` chunk).
+
+### `F-13` — `verification_runner` duplicates `export { X };` on `_prelude` nodes using non-inline exports
+- **Status:** Resolved in Wave 0B `_prelude.json` files
+- **Location:** `C:\Users\range\Desktop\slate\vscode-extension\src\verification_runner.ts#L3806` vs `Shaders/{vertexShader,fragmentShader}/_prelude`, `SampleData/{ZKC,ZKC_simulated,dwt_1005}/_prelude`
+- **What happened:** `_prelude.code` containing `const x = ...; export { x };` was flagged by `decls.unexportedValues` because `const` lacked an inline `export` modifier, appending a second `export { x };` and failing dependent node verification (`createPointMaterial`, `LoadZKC`, `LoadZKCSimulated`) with `TS2300: Duplicate identifier`.
+- **Workaround / Fix:** Converted all five Wave 0B preludes to inline `export const <name> = ...;` and removed trailing `export { <name> };`.
+
+### `F-14` — Standalone target `_impl.ts` does not inherit folder `_prelude.imports` during isolated verification
+- **Status:** Workaround active (declare external `imports` directly on each stub referencing them)
+- **Location:** `Drawing/MeshLineMaterial/createMeshLineMaterial` vs `Drawing/ThreeJSDrawer/*`
+- **What happened:** Putting `"import * as THREE from \"three\";"` solely in folder `_prelude.json` left `createMeshLineMaterial_impl.ts` without `THREE` in scope during isolated verification (`TS2503: Cannot find namespace 'THREE'`), because `verification_runner.ts` builds `rawTargetImports` from `node.imports` + merged companion types rather than folder `_prelude.imports`.
+- **Workaround / Fix:** Declared `"imports": ["import * as THREE from \"three\";"]` directly on every stub referencing `THREE`; `mergeTsImports` deduplicates cleanly on `slate_compile`.
+
+### `F-15` — Cross-module `kind: "prelude"` bindings require `node.uses` in addition to `context`
+- **Status:** Resolved (`uses` added alongside `context`)
+- **Location:** `C:\Users\range\Desktop\slate\vscode-extension\src\compile\ts.ts#L1765-L1780` vs `createPointMaterial`, `LoadZKC`, `LoadZKCSimulated`
+- **What happened:** `verification_runner.ts` loads `context` dependencies during forge verification, but `compile/ts.ts` does not index `kind: "prelude"` symbols in `definitions` — it only imports cross-module `_prelude` bindings listed in `node.uses`. Without `"uses"`, compiled `ThreeJSDrawer.ts` and `DataLoader.ts` omitted `vertexShader`, `fragmentShader`, `zkc`, and `zkc_simulated` imports (`TS2304`/`TS2552`).
+- **Workaround / Fix:** Added `"Shaders/{vertexShader,fragmentShader}/_prelude"` to `createPointMaterial.uses` and `"SampleData/{ZKC,ZKC_simulated}/_prelude"` to `LoadZKC.uses` / `LoadZKCSimulated.uses`.
+
+### `F-16` — `Graph.create` async reminders, ES2016 `Object.keys`, `MoveEmap` dead guard, and JPL-60 split
+- **Status:** Resolved (`100%` per-file coverage & `0` strict ES2016 `tsc` errors)
+- **Location:** `Drawing/MeshLineGeometry/{appendPolylineRibbon,buildMeshLineGeometry}`, `Drawing/Drawing/{DrawEdgeLinesDivisions,UpdateEdgeLinesDist,MoveEmap}`, `Drawing/ThreeJSDrawer/{DrawTHREEGraphVertices,AddInModularityBasedPointGroups,DrawTHREEGraphEdgesThick,DrawTHREEGraphEdgesThinMutable}`, `SampleData/LoadDwt1005`
+- **What happened:**
+  1. `buildMeshLineGeometry` exceeded JPL-60 (`68` lines) -> split per-polyline ribbon emission into `appendPolylineRibbon` (`39` + `37` lines).
+  2. Qwen occasionally omitted `await` before `Graph.create(...)` in `check` tests (`TS2345`), forgot `{ ldata: new Line(...) }` on test edges for `get_edge_map()`, or emitted ES2017 `Object.entries` in `LoadDwt1005` (`TS2550` under `--lib ES2016,DOM`).
+  3. `Drawing.MoveEmap` added `if (line)` (`96.55%` V8 branch coverage in `Drawing.ts:218`) -> tightened contract to `lineMap.get(lineNumber)!` and re-forged (`1` attempt).
+
+---
+
+## Wave 3 Telemetry Summary
+
+- **Modules ported & compiled (`33 / 42` cumulative, `+6` in Wave 3):**
+  - **Wave 3A (`4` modules):** `Drawing/MeshLineGeometry.ts`, `Drawing/MeshLineMaterial.ts`, `Drawing/ThickLine.ts`, `Drawing/Drawing.ts` (`21` atomic stubs, `1` `kind: "type"`, `3` `_prelude`, `1` `_epilogue`).
+  - **Wave 3B (`2` modules):** `Drawing/ThreeJSDrawer.ts`, `SampleData/DataLoader.ts` (`26` atomic stubs, `4` `kind: "type"`, `1` `_prelude`, `2` `_epilogue`).
+  - **Wave 3 nodes added (`59`):** `47` atomic stubs + `12` type/prelude/epilogue nodes; cumulative **`175` Slate nodes**.
+- **Two-Tier split:** **`120 / 120`** atomic functions/methods forged by `qwen/qwen3-coder-next` (**`0`** frontier-written implementation LOC).
+- **Checks passed after Wave 3 final compile:**
+  - `slate_compile`: `33` files written (`0` errors, `0` import cycles)
+  - `slate_verify_ci --require-tests --allow-library-in-out-dir`: **`PASSED 4/4`** (`[1/4 Schema] PASS` 175 nodes / 0 flows, `[2/4 Stub] PASS`, `[3/4 Code] PASS` parity=33/drift=33, `[4/4 Test] PASS` covered=120/120, missing=0, testFiles=26; `9` remaining `library` files skipped cleanly)
+  - Strict `tsc --target es2016 --lib ES2016,DOM` on `Src/index.ts`: **`0` errors**
+  - `npm run test:coverage`: **`24/24` test files (`102/102` tests), `100%` Stmts / `100%` Branch / `100%` Funcs / `100%` Lines** across every file (including `LayoutOutput.test.ts` snapshots and `Build.test.ts`)
+  - `npm run test:performance`: **`2/2` files (`3/3` tests)**
+  - `npx vite build` + `npx vite build --mode standalone`: **PASSED** (preserving lazy `Build/dwt_1005-*.mjs` chunk)

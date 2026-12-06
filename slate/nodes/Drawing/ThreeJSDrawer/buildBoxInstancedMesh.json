@@ -1,0 +1,66 @@
+{
+  "slate": 3,
+  "name": "buildBoxInstancedMesh",
+  "language": "typescript",
+  "intent": "Build InstancedMesh of scaled unit boxes positioned at nodeIds.",
+  "contract": "IMPORTANT: Do NOT put the `export` keyword in front of `function buildBoxInstancedMesh` — write `function buildBoxInstancedMesh(...)` with NO `export`. THREE, Point, _boxInstanceMatrix, _boxInstancePosition, _boxInstanceQuaternion, _boxInstanceScale are in scope (do NOT import). Let n = nodeIds.length, geometry = new THREE.BoxGeometry(1, 1, 1), material = new THREE.MeshBasicMaterial({ color }), instancedMesh = new THREE.InstancedMesh(geometry, material, n); instancedMesh.name = \"boxVertices\"; _boxInstanceQuaternion.identity(); Loop i = 0..n-1: nodeData = pmap.get(nodeIds[i])!; s = sizes[i]; _boxInstancePosition.set(nodeData.x * bounds, nodeData.y * bounds, nodeData.z * bounds); _boxInstanceScale.set(s, s, s); _boxInstanceMatrix.compose(_boxInstancePosition, _boxInstanceQuaternion, _boxInstanceScale); instancedMesh.setMatrixAt(i, _boxInstanceMatrix); Set instancedMesh.instanceMatrix.needsUpdate = true; instancedMesh.userData = { nodeIds: nodeIds.slice() }; return instancedMesh.",
+  "context": [
+    "HelperClasses/Point/Point"
+  ],
+  "cases": [
+    {
+      "name": "box_instanced_mesh",
+      "code": "{ const mesh = buildBoxInstancedMesh([7], new Map([[7, new Point(1, 2, 3)]]), 2, 0xffffff, [4]); const m = new THREE.Matrix4(); mesh.getMatrixAt(0, m); if (mesh.name !== 'boxVertices' || m.elements[12] !== 2 || m.elements[0] !== 4) throw new Error('bad box mesh'); }"
+    }
+  ],
+  "check": [
+    "test('buildBoxInstancedMesh', () => {",
+    "    const mesh = buildBoxInstancedMesh([7], new Map([[7, new Point(1, 2, 3)]]), 2, 0xffffff, [4]);",
+    "    const m = new THREE.Matrix4();",
+    "    mesh.getMatrixAt(0, m);",
+    "    expect(mesh.name).toBe('boxVertices');",
+    "    expect(m.elements[12]).toBe(2);",
+    "    expect(m.elements[0]).toBe(4);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Drawing/ThreeJSDrawer/buildBoxInstancedMesh",
+    "state": "passed",
+    "timestamp": 1796554298667,
+    "sourceHash": "sha256:5522ffab9a127137abe52d32ff802a61f8e46b4aaed8f2a9cc6da07765992456",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "imports": [
+    "import * as THREE from \"three\";"
+  ],
+  "extension": ".ts",
+  "modulePath": "Drawing/ThreeJSDrawer.ts",
+  "exported": false,
+  "code": [
+    "function buildBoxInstancedMesh(nodeIds: number[], pmap: Map<number, Point>, bounds: number, color: number, sizes: number[]): THREE.InstancedMesh {",
+    "    const n = nodeIds.length;",
+    "    const geometry = new THREE.BoxGeometry(1, 1, 1);",
+    "    const material = new THREE.MeshBasicMaterial({ color });",
+    "    const instancedMesh = new THREE.InstancedMesh(geometry, material, n);",
+    "    instancedMesh.name = \"boxVertices\";",
+    "    _boxInstanceQuaternion.identity();",
+    "",
+    "    for (let i = 0; i < n; i++) {",
+    "        const nodeData = pmap.get(nodeIds[i])!;",
+    "        const s = sizes[i];",
+    "        _boxInstancePosition.set(nodeData.x * bounds, nodeData.y * bounds, nodeData.z * bounds);",
+    "        _boxInstanceScale.set(s, s, s);",
+    "        _boxInstanceMatrix.compose(_boxInstancePosition, _boxInstanceQuaternion, _boxInstanceScale);",
+    "        instancedMesh.setMatrixAt(i, _boxInstanceMatrix);",
+    "    }",
+    "",
+    "    instancedMesh.instanceMatrix.needsUpdate = true;",
+    "    instancedMesh.userData = { nodeIds: nodeIds.slice() };",
+    "    return instancedMesh;",
+    "}"
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "slate": 3,
+  "name": "DrawEdgeLines",
+  "language": "typescript",
+  "intent": "Subdivide all graph edges into Lines spaced by divDistance.",
+  "contract": "Graph, Line, line_from_start_end_distance are in scope (do NOT import). Allocate lineMap = new Map<number, Line>(). For key of graph.edges.keys(): edge = graph.edges.get(key)!, start = graph.nodes.get(edge.start)!.data.pos, end = graph.nodes.get(edge.end)!.data.pos; set lineMap.set(key, line_from_start_end_distance(start, end, divDistance)). Return lineMap.",
+  "context": [
+    "Core/Graph/Graph",
+    "HelperClasses/Line/Line",
+    "HelperClasses/GeometryHelpers/line_from_start_end_distance",
+    "Core/_Node/_Node",
+    "Core/Edge/Edge",
+    "HelperClasses/Point/Point"
+  ],
+  "cases": [
+    {
+      "name": "draw_edge_lines_dist",
+      "code": "{ const g = await Graph.create(new Map([[0, new _Node({ pos: new Point(0, 0, 0) })], [1, new _Node({ pos: new Point(10, 0, 0) })]]), new Map([[5, new Edge(0, 1)]])); const lm = DrawEdgeLines(g, 5); if (lm.get(5)!.points.length < 2) throw new Error('bad DrawEdgeLines'); }"
+    }
+  ],
+  "check": [
+    "test('DrawEdgeLines', async () => {",
+    "    const g = await Graph.create(new Map([[0, new _Node({ pos: new Point(0, 0, 0) })], [1, new _Node({ pos: new Point(10, 0, 0) })]]), new Map([[5, new Edge(0, 1)]]));",
+    "    const lm = DrawEdgeLines(g, 5);",
+    "    expect(lm.has(5)).toBe(true);",
+    "    expect(lm.get(5)!.points.length).toBeGreaterThanOrEqual(2);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Drawing/Drawing/DrawEdgeLines",
+    "state": "passed",
+    "timestamp": 1796554082419,
+    "sourceHash": "sha256:389e8644e535e2d99e94d9ac5907a8f01f29eb30c8c284817cc688ffe5bd4734",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2,
+    "retryCount": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Drawing/Drawing.ts",
+  "exported": true,
+  "code": [
+    "export function DrawEdgeLines(graph: Graph, divDistance: number): Map<number, Line> {",
+    "    const lineMap = new Map<number, Line>();",
+    "    for (const key of graph.edges.keys()) {",
+    "        const edge = graph.edges.get(key)!;",
+    "        const start = graph.nodes.get(edge.start)!.data.pos;",
+    "        const end = graph.nodes.get(edge.end)!.data.pos;",
+    "        lineMap.set(key, line_from_start_end_distance(start, end, divDistance));",
+    "    }",
+    "    return lineMap;",
+    "}"
+  ]
+}

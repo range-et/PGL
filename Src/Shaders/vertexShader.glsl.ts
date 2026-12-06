@@ -4,7 +4,7 @@
 // slate: nodes/Shaders/vertexShader/_prelude
 // intent: GLSL vertex shader template string for point-cloud vertex rendering.
 // contract: Exports vertexShader string verbatim with size, customColor, and vColor attributes/varying.
-const vertexShader = `
+export const vertexShader = `
 attribute float size;
 attribute vec3 customColor;
 
@@ -17,5 +17,3 @@ void main() {
     gl_Position = projectionMatrix * mvPosition;
 }
 `
-
-export {vertexShader};

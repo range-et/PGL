@@ -1,0 +1,66 @@
+{
+  "slate": 3,
+  "name": "buildPointCloudGeometry",
+  "language": "typescript",
+  "intent": "Build BufferGeometry with position, customColor, size, and label attributes for point-cloud vertices.",
+  "contract": "IMPORTANT: Do NOT put the `export` keyword in front of `function buildPointCloudGeometry` — write `function buildPointCloudGeometry(...)` with NO `export`. THREE and Point are in scope (do NOT import). Let n = nodeIds.length, sizes: number[] = typeof size === \"number\" ? Array(n).fill(size) : size, positionAttribute: number[] = [], colors: number[] = [], labels = nodeIds.slice(), colorVal = new THREE.Color(color). Loop i = 0..n-1: p = pmap.get(nodeIds[i])!; positionAttribute.push(p.x * bounds, p.y * bounds, p.z * bounds); colorVal.toArray(colors, i * 3). Create geometry = new THREE.BufferGeometry(); set attributes position (Float32BufferAttribute 3), customColor (Float32BufferAttribute 3), size (Float32BufferAttribute 1), label (Int32BufferAttribute 1); set geometry.name = \"nodes\"; return geometry.",
+  "context": [
+    "HelperClasses/Point/Point"
+  ],
+  "cases": [
+    {
+      "name": "point_cloud_geom",
+      "code": "{ const g = buildPointCloudGeometry([7, 12], new Map([[7, new Point(1, 2, 3)], [12, new Point(4, 5, 6)]]), 2, [3, 5], 0xff0000); if (g.name !== 'nodes' || g.getAttribute('position').array[0] !== 2 || g.getAttribute('label').array[1] !== 12) throw new Error('bad geom'); }"
+    }
+  ],
+  "check": [
+    "test('buildPointCloudGeometry', () => {",
+    "    const g = buildPointCloudGeometry([7, 12], new Map([[7, new Point(1, 2, 3)], [12, new Point(4, 5, 6)]]), 2, [3, 5], 0xff0000);",
+    "    expect(g.name).toBe(\"nodes\");",
+    "    expect(g.getAttribute(\"position\").array[0]).toBe(2);",
+    "    expect(g.getAttribute(\"label\").array[1]).toBe(12);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Drawing/ThreeJSDrawer/buildPointCloudGeometry",
+    "state": "passed",
+    "timestamp": 1796554309472,
+    "sourceHash": "sha256:8c729d6724a88b1b2147c14e46e9856fd459f02457512d267751ed2f07a4266b",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "imports": [
+    "import * as THREE from \"three\";"
+  ],
+  "extension": ".ts",
+  "modulePath": "Drawing/ThreeJSDrawer.ts",
+  "exported": false,
+  "code": [
+    "function buildPointCloudGeometry(nodeIds: number[], pmap: Map<number, Point>, bounds: number, size: number | number[], color: number): THREE.BufferGeometry {",
+    "    const n = nodeIds.length;",
+    "    const sizes: number[] = typeof size === \"number\" ? Array(n).fill(size) : size;",
+    "    const positionAttribute: number[] = [];",
+    "    const colors: number[] = [];",
+    "    const labels = nodeIds.slice();",
+    "    const colorVal = new THREE.Color(color);",
+    "",
+    "    for (let i = 0; i < n; i++) {",
+    "        const p = pmap.get(nodeIds[i])!;",
+    "        positionAttribute.push(p.x * bounds, p.y * bounds, p.z * bounds);",
+    "        colorVal.toArray(colors, i * 3);",
+    "    }",
+    "",
+    "    const geometry = new THREE.BufferGeometry();",
+    "    geometry.setAttribute(\"position\", new THREE.Float32BufferAttribute(positionAttribute, 3));",
+    "    geometry.setAttribute(\"customColor\", new THREE.Float32BufferAttribute(colors, 3));",
+    "    geometry.setAttribute(\"size\", new THREE.Float32BufferAttribute(sizes, 1));",
+    "    geometry.setAttribute(\"label\", new THREE.Int32BufferAttribute(labels, 1));",
+    "    geometry.name = \"nodes\";",
+    "",
+    "    return geometry;",
+    "}"
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "slate": 3,
+  "name": "AddInModularityBasedPointGroups",
+  "language": "typescript",
+  "intent": "Split graph into subgraphs by node propertyName and return nodeGroups and EdgeGroups maps.",
+  "contract": "THREE, Graph, SelectSubgraph, DrawTHREEGraphVertices, DrawSimplifiedEdges are already in scope (do NOT import). Build groups = new Map<number, number[]>(): for node of graph.nodes.keys(): ndata = graph.nodes.get(node)!; val = (ndata.data as Record<string, unknown>)[propertyName]; modularity = typeof val === \"number\" ? val : (val != null ? Number(val) : undefined); if (modularity === undefined) continue; if (groups.has(modularity)) groups.get(modularity)!.push(node); else groups.set(modularity, [node]); Create meshGraphVertices = new Map<number, THREE.Group>() and meshGraphEdges = new Map<number, THREE.Group>(). For modularityGroup of groups.keys(): subgraphGroup = groups.get(modularityGroup)!; subgraph = await SelectSubgraph(graph, subgraphGroup); meshGraphVertices.set(modularityGroup, DrawTHREEGraphVertices(subgraph, 1)); meshGraphEdges.set(modularityGroup, DrawSimplifiedEdges(subgraph, 0.03)); Return { nodeGroups: meshGraphVertices, EdgeGroups: meshGraphEdges }. NOTE: Graph.create(...) is async (await it) and stub `(globalThis as unknown as { document?: unknown }).document = { createElementNS: () => new EventTarget() };` in check tests.",
+  "context": [
+    "Core/Graph/Graph",
+    "GraphAlgorithms/GraphMethods/SelectSubgraph",
+    "Drawing/ThreeJSDrawer/DrawTHREEGraphVertices",
+    "Drawing/ThreeJSDrawer/DrawSimplifiedEdges",
+    "Core/_Node/_Node",
+    "HelperClasses/Point/Point"
+  ],
+  "cases": [
+    {
+      "name": "modularity_groups",
+      "code": "{ (globalThis as unknown as { document?: unknown }).document = { createElementNS: () => new EventTarget() }; const g = await Graph.create(new Map([[1, new _Node({ pos: new Point(0, 0, 0), group: '2' })], [2, new _Node({ pos: new Point(1, 0, 0) })]]), new Map()); const res = await AddInModularityBasedPointGroups(g, 'group'); if (res.nodeGroups.size !== 1 || !res.nodeGroups.has(2)) throw new Error('bad modularity groups'); }"
+    }
+  ],
+  "check": [
+    "test('AddInModularityBasedPointGroups', async () => {",
+    "    (globalThis as unknown as { document?: unknown }).document = { createElementNS: () => new EventTarget() };",
+    "    const g = await Graph.create(new Map([[1, new _Node({ pos: new Point(0, 0, 0), group: '2' })], [2, new _Node({ pos: new Point(1, 0, 0) })]]), new Map());",
+    "    const res = await AddInModularityBasedPointGroups(g, 'group');",
+    "    expect(res.nodeGroups.size).toBe(1);",
+    "    expect(res.nodeGroups.has(2)).toBe(true);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Drawing/ThreeJSDrawer/AddInModularityBasedPointGroups",
+    "state": "passed",
+    "timestamp": 1796554604110,
+    "sourceHash": "sha256:0238f1fbf052d63b68138ba8a2aeb5aa99a519b81d3c26efd3eecd63bf9fbd6a",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "imports": [
+    "import * as THREE from \"three\";"
+  ],
+  "extension": ".ts",
+  "modulePath": "Drawing/ThreeJSDrawer.ts",
+  "exported": true,
+  "code": [
+    "export async function AddInModularityBasedPointGroups(graph: Graph, propertyName: string): Promise<{ nodeGroups: Map<number, THREE.Group>; EdgeGroups: Map<number, THREE.Group> }> {",
+    "    const groups = new Map<number, number[]>();",
+    "    for (const node of graph.nodes.keys()) {",
+    "        const ndata = graph.nodes.get(node)!;",
+    "        const val = (ndata.data as Record<string, unknown>)[propertyName];",
+    "        const modularity = typeof val === \"number\" ? val : (val != null ? Number(val) : undefined);",
+    "        if (modularity === undefined) continue;",
+    "        if (groups.has(modularity)) {",
+    "            groups.get(modularity)!.push(node);",
+    "        } else {",
+    "            groups.set(modularity, [node]);",
+    "        }",
+    "    }",
+    "",
+    "    const meshGraphVertices = new Map<number, THREE.Group>();",
+    "    const meshGraphEdges = new Map<number, THREE.Group>();",
+    "",
+    "    for (const modularityGroup of groups.keys()) {",
+    "        const subgraphGroup = groups.get(modularityGroup)!;",
+    "        const subgraph = await SelectSubgraph(graph, subgraphGroup);",
+    "        meshGraphVertices.set(modularityGroup, DrawTHREEGraphVertices(subgraph, 1));",
+    "        meshGraphEdges.set(modularityGroup, DrawSimplifiedEdges(subgraph, 0.03));",
+    "    }",
+    "",
+    "    return { nodeGroups: meshGraphVertices, EdgeGroups: meshGraphEdges };",
+    "}"
+  ]
+}

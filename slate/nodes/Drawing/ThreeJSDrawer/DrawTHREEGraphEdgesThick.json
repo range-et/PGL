@@ -1,0 +1,58 @@
+{
+  "slate": 3,
+  "name": "DrawTHREEGraphEdgesThick",
+  "language": "typescript",
+  "intent": "Draw static billboarded thick edges for a Graph.",
+  "contract": "THREE, Graph, DrawThickEdgesFromEdgeMap are already in scope (do NOT import). Write ONLY `return DrawThickEdgesFromEdgeMap(graph.get_edge_map(), bounds, color, thickness);`. (Note: in tests, edges need `{ ldata: new Line([new Point(...), new Point(...)]) }` and `await Graph.create(nodes, edges)` for `graph.get_edge_map()` to be populated.)",
+  "context": [
+    "Core/Graph/Graph",
+    "Drawing/ThreeJSDrawer/DrawThickEdgesFromEdgeMap",
+    "Core/_Node/_Node",
+    "Core/Edge/Edge",
+    "HelperClasses/Line/Line",
+    "HelperClasses/Point/Point"
+  ],
+  "cases": [
+    {
+      "name": "graph_edges_thick",
+      "code": "{ const g = await Graph.create(new Map([[0, new _Node({ pos: new Point(0, 0, 0) })], [1, new _Node({ pos: new Point(1, 0, 0) })]]), new Map([[0, new Edge(0, 1, { ldata: new Line([new Point(0, 0, 0), new Point(1, 0, 0)]) })]])); if (DrawTHREEGraphEdgesThick(g).children.length !== 1) throw new Error('bad thick edges'); }"
+    }
+  ],
+  "check": [
+    "test('DrawTHREEGraphEdgesThick', async () => {",
+    "    const g = await Graph.create(",
+    "        new Map([",
+    "            [0, new _Node({ pos: new Point(0, 0, 0) })],",
+    "            [1, new _Node({ pos: new Point(1, 0, 0) })]",
+    "        ]),",
+    "        new Map([",
+    "            [0, new Edge(0, 1, { ldata: new Line([new Point(0, 0, 0), new Point(1, 0, 0)]) })]",
+    "        ])",
+    "    );",
+    "    const result = DrawTHREEGraphEdgesThick(g);",
+    "    expect(result.children.length).toBe(1);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Drawing/ThreeJSDrawer/DrawTHREEGraphEdgesThick",
+    "state": "passed",
+    "timestamp": 1796554531627,
+    "sourceHash": "sha256:b8c28327d134b1f874098e06af88fdded5910b18fcebfa9ee808ac65cbdbbd7d",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "imports": [
+    "import * as THREE from \"three\";"
+  ],
+  "extension": ".ts",
+  "modulePath": "Drawing/ThreeJSDrawer.ts",
+  "exported": true,
+  "code": [
+    "export function DrawTHREEGraphEdgesThick(graph: Graph, bounds: number = 1, color: number = 0xffffff, thickness: number = 0.4): THREE.Group {",
+    "    return DrawThickEdgesFromEdgeMap(graph.get_edge_map(), bounds, color, thickness);",
+    "}"
+  ]
+}

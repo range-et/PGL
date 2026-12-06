@@ -4,7 +4,7 @@
 // slate: nodes/SampleData/ZKC/_prelude
 // intent: Static Zachary Karate Club graph dataset (34 nodes, 78 edges).
 // contract: Exports zkc constant with nodes and edges arrays verbatim.
-const zkc = {
+export const zkc = {
   nodes: [
     0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20,
     21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33,
@@ -90,5 +90,3 @@ const zkc = {
     [32, 33],
   ],
 };
-
-export { zkc };

@@ -1,0 +1,45 @@
+{
+  "slate": 3,
+  "name": "toPixelWidth",
+  "language": "typescript",
+  "intent": "Convert world or pixel thickness value to clamped positive integer pixel width.",
+  "contract": "IMPORTANT: Do NOT put the `export` keyword in front of `function toPixelWidth` — write `function toPixelWidth(thickness: number): number` with NO `export`. If (thickness >= 1) return Math.max(1, Math.round(thickness)); return Math.max(1, Math.round(thickness * 100));.",
+  "cases": [
+    {
+      "name": "pixel_width_legacy_and_px",
+      "code": "{ if (toPixelWidth(0.03) !== 3 || toPixelWidth(4.2) !== 4) throw new Error('bad pixel width'); }"
+    }
+  ],
+  "check": [
+    "test('toPixelWidth', () => {",
+    "    expect(toPixelWidth(0.03)).toBe(3);",
+    "    expect(toPixelWidth(4.2)).toBe(4);",
+    "    expect(toPixelWidth(1)).toBe(1);",
+    "    expect(toPixelWidth(0.009)).toBe(1);",
+    "    expect(toPixelWidth(100.4)).toBe(100);",
+    "    expect(toPixelWidth(0.015)).toBe(2);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Drawing/ThickLine/toPixelWidth",
+    "state": "passed",
+    "timestamp": 1796554118448,
+    "sourceHash": "sha256:a7a3306a802056fec3584e687c8cbe2f0b0048dd1db1507b9f6e4374198233ac",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Drawing/ThickLine.ts",
+  "exported": false,
+  "code": [
+    "function toPixelWidth(thickness: number): number {",
+    "    if (thickness >= 1) {",
+    "        return Math.max(1, Math.round(thickness));",
+    "    }",
+    "    return Math.max(1, Math.round(thickness * 100));",
+    "}"
+  ]
+}
