@@ -1,0 +1,53 @@
+{
+  "slate": 3,
+  "name": "clusterByStrategy",
+  "language": "typescript",
+  "intent": "Cluster a Graph using a custom ClusterStrategy and return the simplified Graph.",
+  "contract": "Graph, ClusterStrategy, buildSimplifiedGraph are in scope (do NOT import them). Call const result = strategy.cluster(graph, options); return buildSimplifiedGraph(graph, result);.",
+  "context": [
+    "Core/Graph/Graph",
+    "Hierarchy/types/ClusterStrategy",
+    "Hierarchy/buildSimplifiedGraph/buildSimplifiedGraph",
+    "Core/_Node/_Node",
+    "HelperClasses/Point/Point"
+  ],
+  "cases": [
+    {
+      "name": "cluster_strategy",
+      "code": "{ const g = await Graph.create(new Map([[0, new _Node({ pos: new Point(0, 0, 0) })]]), new Map()); const sg = await clusterByStrategy(g, { cluster: () => ({ nodeToCluster: new Map([[0, 5]]), clusterCentroids: new Map([[5, new Point(1, 2, 3)]]), clusterIds: [5] }) }, {}); if (!sg.nodes.has(5)) throw new Error('expected cluster 5'); }"
+    }
+  ],
+  "check": [
+    "test('clusterByStrategy', async () => {",
+    "    const g = await Graph.create(new Map([[0, new _Node({ pos: new Point(0, 0, 0) })]]), new Map());",
+    "    const sg = await clusterByStrategy(g, { ",
+    "        cluster: () => ({ ",
+    "            nodeToCluster: new Map([[0, 5]]), ",
+    "            clusterCentroids: new Map([[5, new Point(1, 2, 3)]]), ",
+    "            clusterIds: [5] ",
+    "        }) ",
+    "    }, {});",
+    "    expect(sg.nodes.has(5)).toBe(true);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Hierarchy/index/clusterByStrategy",
+    "state": "passed",
+    "timestamp": 1796553113483,
+    "sourceHash": "sha256:4d07b10d41184e6758964f2a844bd7d1bf5ccd69bac4139ffa7fecd0e65cfc86",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Hierarchy/index.ts",
+  "exported": true,
+  "code": [
+    "export async function clusterByStrategy(graph: Graph, strategy: ClusterStrategy, options: Record<string, unknown>): Promise<Graph> {",
+    "    const result = strategy.cluster(graph, options);",
+    "    return buildSimplifiedGraph(graph, result);",
+    "}"
+  ]
+}

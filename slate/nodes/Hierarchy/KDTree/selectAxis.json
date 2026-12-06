@@ -1,0 +1,41 @@
+{
+  "slate": 3,
+  "name": "selectAxis",
+  "language": "typescript",
+  "intent": "Select splitting coordinate axis from KD-tree depth.",
+  "contract": "Module-internal helper: do NOT use export keyword (keep `function selectAxis`). Use const axes: ('x' | 'y' | 'z')[] = ['x', 'y', 'z']; return axes[depth % 3]; with no conditional branches.",
+  "cases": [
+    {
+      "name": "axes_cycle",
+      "code": "{ if (selectAxis(0) !== 'x' || selectAxis(1) !== 'y' || selectAxis(2) !== 'z' || selectAxis(3) !== 'x') throw new Error('bad axis'); }"
+    }
+  ],
+  "check": [
+    "test('selectAxis', () => {",
+    "    if (selectAxis(0) !== 'x' || selectAxis(1) !== 'y' || selectAxis(2) !== 'z' || selectAxis(3) !== 'x') {",
+    "        throw new Error('bad axis');",
+    "    }",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Hierarchy/KDTree/selectAxis",
+    "state": "passed",
+    "timestamp": 1796553167298,
+    "sourceHash": "sha256:73c592a918bff198d785fbf4a7a7d75e41589cf308a9f872708edb279ce43bc7",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Hierarchy/KDTree.ts",
+  "exported": false,
+  "code": [
+    "const axes: ('x' | 'y' | 'z')[] = ['x', 'y', 'z'];",
+    "",
+    "function selectAxis(depth: number): 'x' | 'y' | 'z' {",
+    "    return axes[depth % 3];",
+    "}"
+  ]
+}

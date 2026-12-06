@@ -1,0 +1,21 @@
+{
+  "slate": 3,
+  "name": "_prelude",
+  "language": "typescript",
+  "kind": "prelude",
+  "intent": "Octree constants MAX_DEPTH and OCTANT_OFFSETS.",
+  "contract": "Locked module constants for octree subdivision.",
+  "context": [],
+  "locked": true,
+  "imports": [],
+  "uses": [],
+  "modulePath": "Simulation/Octree.ts",
+  "extension": ".ts",
+  "code": [
+    "const MAX_DEPTH = 64;",
+    "const OCTANT_OFFSETS: readonly [number, number, number][] = [",
+    "    [0, 0, 0], [1, 0, 0], [0, 1, 0], [1, 1, 0],",
+    "    [0, 0, 1], [1, 0, 1], [0, 1, 1], [1, 1, 1],",
+    "];"
+  ]
+}

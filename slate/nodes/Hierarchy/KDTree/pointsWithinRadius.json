@@ -1,0 +1,83 @@
+{
+  "slate": 3,
+  "name": "pointsWithinRadius",
+  "language": "typescript",
+  "intent": "Map each PointWithId nodeId to all nodeIds within Euclidean radius (inclusive).",
+  "contract": "finiteNumber, PointWithId, buildKDT, and rangeQuery are in scope (do NOT import them). Validate finiteNumber(radius, \"radius\", 0). For each item in items, validate finiteNumber(item.point.x, \"point coordinate\"), .y, .z. Build tree = buildKDT(items, 0); dSq = radius * radius; result = new Map<number, number[]>(). For each item of items, create out: number[] = [], call rangeQuery(tree!, item.point, dSq, 0, out), set result.set(item.nodeId, out). Return result. Do NOT add an if (!tree) return result guard (keep minimal branches for 100% coverage).",
+  "context": [
+    "Hierarchy/KDTree/PointWithId",
+    "Hierarchy/KDTree/buildKDT",
+    "Hierarchy/KDTree/rangeQuery",
+    "HelperClasses/Validation/finiteNumber",
+    "HelperClasses/Point/Point"
+  ],
+  "cases": [
+    {
+      "name": "within_radius",
+      "code": "{ const items = [{ point: new Point(0, 0, 0), nodeId: 0 }, { point: new Point(3, 4, 0), nodeId: 1 }, { point: new Point(6, 0, 0), nodeId: 2 }]; const res = pointsWithinRadius(items, 5); if (res.get(0)!.sort().join(',') !== '0,1' || pointsWithinRadius([], 5).size !== 0) throw new Error('bad pointsWithinRadius'); }"
+    },
+    {
+      "name": "invalid_radius",
+      "code": "{ let threw = false; try { pointsWithinRadius([], -1); } catch (e) { threw = e instanceof RangeError; } if (!threw) throw new Error('expected RangeError'); }"
+    }
+  ],
+  "check": [
+    "test('pointsWithinRadius', () => {",
+    "    // Case \"within_radius\"",
+    "    const items = [",
+    "        { point: new Point(0, 0, 0), nodeId: 0 },",
+    "        { point: new Point(3, 4, 0), nodeId: 1 },",
+    "        { point: new Point(6, 0, 0), nodeId: 2 }",
+    "    ];",
+    "    const res = pointsWithinRadius(items, 5);",
+    "    expect(res.get(0)!.sort().join(',')).toBe('0,1');",
+    "    expect(pointsWithinRadius([], 5).size).toBe(0);",
+    "    ",
+    "    // Case \"invalid_radius\"",
+    "    let threw = false;",
+    "    try {",
+    "        pointsWithinRadius([], -1);",
+    "    } catch (e) {",
+    "        threw = e instanceof RangeError;",
+    "    }",
+    "    expect(threw).toBe(true);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Hierarchy/KDTree/pointsWithinRadius",
+    "state": "passed",
+    "timestamp": 1796553199069,
+    "sourceHash": "sha256:415621017a9eaaabf3c0bf1d1a0aec91e20db47392fcffd9725097c9a3720eb1",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Hierarchy/KDTree.ts",
+  "exported": true,
+  "code": [
+    "export function pointsWithinRadius(items: PointWithId[], radius: number): Map<number, number[]> {",
+    "    finiteNumber(radius, \"radius\", 0);",
+    "    ",
+    "    for (const item of items) {",
+    "        finiteNumber(item.point.x, \"point coordinate\");",
+    "        finiteNumber(item.point.y, \"point coordinate\");",
+    "        finiteNumber(item.point.z, \"point coordinate\");",
+    "    }",
+    "    ",
+    "    const tree = buildKDT(items, 0);",
+    "    const dSq = radius * radius;",
+    "    const result = new Map<number, number[]>();",
+    "    ",
+    "    for (const item of items) {",
+    "        const out: number[] = [];",
+    "        rangeQuery(tree!, item.point, dSq, 0, out);",
+    "        result.set(item.nodeId, out);",
+    "    }",
+    "    ",
+    "    return result;",
+    "}"
+  ]
+}

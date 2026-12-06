@@ -1,0 +1,67 @@
+{
+  "slate": 3,
+  "name": "validateKamadaOptions",
+  "language": "typescript",
+  "intent": "Merge DEFAULT_OPTIONS with user options and validate numeric and integer bounds.",
+  "contract": "Module-internal helper: do NOT add export keyword (keep `function validateKamadaOptions`). KamadaKawai3DOptions, DEFAULT_OPTIONS, finiteNumber, integer are in scope (do NOT import). Compute const opts = { ...DEFAULT_OPTIONS, ...options }; Validate finiteNumber(opts.simulationBound, \"simulationBound\", 0), finiteNumber(opts.cohesionValue, \"cohesionValue\"), finiteNumber(opts.repulsionValue, \"repulsionValue\"), finiteNumber(opts.centerPull, \"centerPull\"), finiteNumber(opts.octreeTheta, \"octreeTheta\", 0), integer(opts.iterationsPerStep, \"iterationsPerStep\", 1), integer(opts.octreeThreshold, \"octreeThreshold\", 1). Return opts.",
+  "context": [
+    "Simulation/KamadaKawai3D/KamadaKawai3DOptions",
+    "HelperClasses/Validation/finiteNumber",
+    "HelperClasses/Validation/integer"
+  ],
+  "cases": [
+    {
+      "name": "validate_kamada_defaults",
+      "code": "{ const o = validateKamadaOptions({ iterationsPerStep: 3 }); if (o.simulationBound !== 1000 || o.iterationsPerStep !== 3) throw new Error('bad defaults'); }"
+    },
+    {
+      "name": "validate_kamada_invalid",
+      "code": "{ let threw = false; try { validateKamadaOptions({ simulationBound: NaN }); } catch (e) { threw = e instanceof RangeError; } if (!threw) throw new Error('expected RangeError'); }"
+    }
+  ],
+  "check": [
+    "test('validateKamadaOptions', () => {",
+    "    // Case \"validate_kamada_defaults\"",
+    "    const o = validateKamadaOptions({ iterationsPerStep: 3 });",
+    "    expect(o.simulationBound).toBe(DEFAULT_OPTIONS.simulationBound);",
+    "    expect(o.iterationsPerStep).toBe(3);",
+    "",
+    "    // Case \"validate_kamada_invalid\"",
+    "    let threw = false;",
+    "    try {",
+    "        validateKamadaOptions({ simulationBound: NaN });",
+    "    } catch (e) {",
+    "        threw = e instanceof RangeError;",
+    "    }",
+    "    expect(threw).toBe(true);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Simulation/KamadaKawai3D/validateKamadaOptions",
+    "state": "passed",
+    "timestamp": 1796553389577,
+    "sourceHash": "sha256:e63aa5aab705c34fff0a3bc17164001620b65f2ed2107c98ffc20e8a083b636b",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2,
+    "retryCount": 1
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Simulation/KamadaKawai3D.ts",
+  "exported": false,
+  "code": [
+    "function validateKamadaOptions(options: KamadaKawai3DOptions): Required<KamadaKawai3DOptions> {",
+    "    const opts = { ...DEFAULT_OPTIONS, ...options };",
+    "    finiteNumber(opts.simulationBound, \"simulationBound\", 0);",
+    "    finiteNumber(opts.cohesionValue, \"cohesionValue\");",
+    "    finiteNumber(opts.repulsionValue, \"repulsionValue\");",
+    "    finiteNumber(opts.centerPull, \"centerPull\");",
+    "    finiteNumber(opts.octreeTheta, \"octreeTheta\", 0);",
+    "    integer(opts.iterationsPerStep, \"iterationsPerStep\", 1);",
+    "    integer(opts.octreeThreshold, \"octreeThreshold\", 1);",
+    "    return opts;",
+    "}"
+  ]
+}

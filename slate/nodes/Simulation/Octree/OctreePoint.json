@@ -1,0 +1,22 @@
+{
+  "slate": 3,
+  "name": "OctreePoint",
+  "language": "typescript",
+  "kind": "type",
+  "intent": "3D point entry with node position array index stored in the octree.",
+  "contract": "Exact exported interface matching Simulation/Octree.ts.",
+  "context": [],
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Simulation/Octree.ts",
+  "exported": true,
+  "code": [
+    "export interface OctreePoint {",
+    "    x: number;",
+    "    y: number;",
+    "    z: number;",
+    "    index: number;",
+    "}"
+  ]
+}

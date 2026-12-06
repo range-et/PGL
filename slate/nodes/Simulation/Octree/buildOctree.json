@@ -1,0 +1,85 @@
+{
+  "slate": 3,
+  "name": "buildOctree",
+  "language": "typescript",
+  "intent": "Build a Barnes-Hut 3D octree over OctreePoint entries.",
+  "contract": "OctreePoint, OctreeCell, MAX_DEPTH, OCTANT_OFFSETS, partitionOctants are in scope (do NOT import them). If points.length === 0 return null. If points.length === 1, return single-point leaf { cx: p.x, cy: p.y, cz: p.z, count: 1, size, children: null, point: p }. If depth >= MAX_DEPTH, compute average sx/k, sy/k, sz/k and return { cx: sx / k, cy: sy / k, cz: sz / k, count: k, size, children: null, point: null }. Otherwise midX = minX + size, midY = minY + size, midZ = minZ + size, half = size / 2, call octants = partitionOctants(points, midX, midY, midZ). Iterate oct = 0..7: skip if octants[oct].length === 0; destructure [ox, oy, oz] = OCTANT_OFFSETS[oct]; build child = buildOctree(octants[oct], minX + ox * size, minY + oy * size, minZ + oz * size, half, depth + 1)! (do NOT add an if (!child) guard); push child and accumulate cx += child.cx * child.count, cy += child.cy * child.count, cz += child.cz * child.count, count += child.count. Return { cx: cx / count, cy: cy / count, cz: cz / count, count, size, children, point: null }.",
+  "context": [
+    "Simulation/Octree/OctreePoint",
+    "Simulation/Octree/OctreeCell",
+    "Simulation/Octree/partitionOctants"
+  ],
+  "cases": [
+    {
+      "name": "octree_empty_and_pair",
+      "code": "{ if (buildOctree([], 0, 0, 0, 1) !== null) throw new Error('expected null'); const t = buildOctree([{ x: -1, y: 0, z: 0, index: 0 }, { x: 1, y: 0, z: 0, index: 1 }], -2, -2, -2, 2); if (!t || t.count !== 2 || !t.children || t.children.length !== 2) throw new Error('bad buildOctree'); }"
+    },
+    {
+      "name": "octree_coincident",
+      "code": "{ const t = buildOctree([{ x: 1, y: 1, z: 1, index: 0 }, { x: 1, y: 1, z: 1, index: 1 }], -2, -2, -2, 2); if (!t || t.count !== 2 || t.cx !== 1) throw new Error('bad coincident octree'); }"
+    }
+  ],
+  "check": [
+    "test('buildOctree', () => {",
+    "    // Case: octree_empty_and_pair",
+    "    expect(buildOctree([], 0, 0, 0, 1)).toBeNull();",
+    "    const t = buildOctree([{ x: -1, y: 0, z: 0, index: 0 }, { x: 1, y: 0, z: 0, index: 1 }], -2, -2, -2, 2);",
+    "    expect(t).not.toBeNull();",
+    "    expect(t!.count).toBe(2);",
+    "    expect(Array.isArray(t!.children)).toBe(true);",
+    "    expect(t!.children!.length).toBe(2);",
+    "",
+    "    // Case: octree_coincident",
+    "    const t2 = buildOctree([{ x: 1, y: 1, z: 1, index: 0 }, { x: 1, y: 1, z: 1, index: 1 }], -2, -2, -2, 2);",
+    "    expect(t2).not.toBeNull();",
+    "    expect(t2!.count).toBe(2);",
+    "    expect(t2!.cx).toBe(1);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Simulation/Octree/buildOctree",
+    "state": "passed",
+    "timestamp": 1796553312890,
+    "sourceHash": "sha256:1f80e81b561a64fd50a4d7b0235d6c56f8e5ac3dfef546ca6f1bed8107d74a9a",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Simulation/Octree.ts",
+  "exported": true,
+  "code": [
+    "export function buildOctree(points: OctreePoint[], minX: number, minY: number, minZ: number, size: number, depth: number = 0): OctreeCell | null {",
+    "    if (points.length === 0) return null;",
+    "    if (points.length === 1) {",
+    "        const p = points[0];",
+    "        return { cx: p.x, cy: p.y, cz: p.z, count: 1, size, children: null, point: p };",
+    "    }",
+    "    if (depth >= MAX_DEPTH) {",
+    "        let sx = 0, sy = 0, sz = 0, k = points.length;",
+    "        for (const p of points) { sx += p.x; sy += p.y; sz += p.z; }",
+    "        return { cx: sx / k, cy: sy / k, cz: sz / k, count: k, size, children: null, point: null };",
+    "    }",
+    "    const midX = minX + size;",
+    "    const midY = minY + size;",
+    "    const midZ = minZ + size;",
+    "    const half = size / 2;",
+    "    const octants = partitionOctants(points, midX, midY, midZ);",
+    "    const children: OctreeCell[] = [];",
+    "    let cx = 0, cy = 0, cz = 0, count = 0;",
+    "    for (let oct = 0; oct < 8; oct++) {",
+    "        if (octants[oct].length === 0) continue;",
+    "        const [ox, oy, oz] = OCTANT_OFFSETS[oct];",
+    "        const child = buildOctree(octants[oct], minX + ox * size, minY + oy * size, minZ + oz * size, half, depth + 1)!;",
+    "        children.push(child);",
+    "        cx += child.cx * child.count;",
+    "        cy += child.cy * child.count;",
+    "        cz += child.cz * child.count;",
+    "        count += child.count;",
+    "    }",
+    "    return { cx: cx / count, cy: cy / count, cz: cz / count, count, size, children, point: null };",
+    "}"
+  ]
+}

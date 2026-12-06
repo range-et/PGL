@@ -1,0 +1,42 @@
+{
+  "slate": 3,
+  "name": "constructor",
+  "language": "typescript",
+  "classOwner": "Hierarchy/KDDistanceStrategy/UnionFind",
+  "intent": "Initialize parent and size maps on a UnionFind instance.",
+  "contract": "Set this.parent = new Map<number, number>(); and this.size = new Map<number, number>();.",
+  "cases": [
+    {
+      "name": "uf_construct",
+      "code": "{ const uf = new UnionFind(); if (!(uf instanceof UnionFind)) throw new Error('bad uf'); }"
+    }
+  ],
+  "check": [
+    "test('constructor', () => {",
+    "    const uf = new UnionFind();",
+    "    expect(uf instanceof UnionFind).toBe(true);",
+    "    expect(uf['parent'] instanceof Map).toBe(true);",
+    "    expect(uf['size'] instanceof Map).toBe(true);",
+    "    expect(uf['parent'].size).toBe(0);",
+    "    expect(uf['size'].size).toBe(0);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Hierarchy/KDDistanceStrategy/UnionFind/constructor",
+    "state": "passed",
+    "timestamp": 1796553048572,
+    "sourceHash": "sha256:49a645927159574a532401bcc2ed9b34e1778cd0d5bf7a3b4ca4e57bbd82767f",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "code": [
+    "constructor() {",
+    "    this.parent = new Map<number, number>();",
+    "    this.size = new Map<number, number>();",
+    "}"
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "slate": 3,
+  "name": "PointWithId",
+  "language": "typescript",
+  "kind": "type",
+  "intent": "Pair of 3D Point and numeric graph node ID stored in a KD-tree.",
+  "contract": "Exact exported interface referencing Point.",
+  "context": [
+    "HelperClasses/Point/Point"
+  ],
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Hierarchy/KDTree.ts",
+  "exported": true,
+  "code": [
+    "export interface PointWithId {",
+    "    point: Point;",
+    "    nodeId: number;",
+    "}"
+  ]
+}

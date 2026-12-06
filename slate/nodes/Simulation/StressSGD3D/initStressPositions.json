@@ -1,0 +1,78 @@
+{
+  "slate": 3,
+  "name": "initStressPositions",
+  "language": "typescript",
+  "intent": "Initialize Float32Array positions and optional initialPositionsBackup from initialPositions or seeded RNG.",
+  "contract": "Module-internal helper: do NOT add export keyword (no export keyword). ResolvedStressOptions is in scope (do NOT import). Allocate positions = new Float32Array(n * 3), let initialPositionsBackup: Float32Array | null = null, dims = opts.dimensions. If (opts.initialPositions) (do NOT add && length check): copy opts.initialPositions.subarray(0, n * 3) into positions; if (opts.initialPreservation > 0) initialPositionsBackup = new Float32Array(opts.initialPositions.subarray(0, n * 3)); if (dims === 2) zero positions[i * 3 + 2] = 0 for i = 0..n-1. Else: const scale = opts.simulationBound; for i = 0..n-1 set positions[i*3] = rng() * scale; positions[i*3+1] = rng() * scale; positions[i*3+2] = dims === 2 ? 0 : rng() * scale. Return { positions, initialPositionsBackup }.",
+  "context": [
+    "Simulation/StressSGD3D/ResolvedStressOptions"
+  ],
+  "cases": [
+    {
+      "name": "init_seeded_2d_and_3d",
+      "code": "{ const opts2 = { dimensions: 2 as const, simulationBound: 5, epochsPerStep: 1, centerPull: 0, scaleBound: 0, useSchedule: true, learningRate: 0.08, tMax: 10, eps: 0.01, initialPreservation: 0, seed: 1 }; const r = initStressPositions(2, opts2, () => 0.5); if (r.positions[0] !== 2.5 || r.positions[2] !== 0) throw new Error('bad 2d init'); }"
+    },
+    {
+      "name": "init_with_backup",
+      "code": "{ const opts = { dimensions: 2 as const, simulationBound: 1, epochsPerStep: 1, centerPull: 0, scaleBound: 0, useSchedule: true, learningRate: 0.08, tMax: 10, eps: 0.01, initialPositions: new Float32Array([1, 2, 9]), initialPreservation: 0.2, seed: 1 }; const r = initStressPositions(1, opts, () => 0); if (r.positions[2] !== 0 || !r.initialPositionsBackup || r.initialPositionsBackup[2] !== 9) throw new Error('bad initialPositions'); }"
+    }
+  ],
+  "check": [
+    "test('initStressPositions', () => {",
+    "    // Case \"init_seeded_2d_and_3d\"",
+    "    const opts2 = { dimensions: 2 as const, simulationBound: 5, epochsPerStep: 1, centerPull: 0, scaleBound: 0, useSchedule: true, learningRate: 0.08, tMax: 10, eps: 0.01, initialPreservation: 0, seed: 1 };",
+    "    const r = initStressPositions(2, opts2, () => 0.5);",
+    "    expect(r.positions[0]).toBe(2.5);",
+    "    expect(r.positions[2]).toBe(0);",
+    "",
+    "    // Case \"init_with_backup\"",
+    "    const opts = { dimensions: 2 as const, simulationBound: 1, epochsPerStep: 1, centerPull: 0, scaleBound: 0, useSchedule: true, learningRate: 0.08, tMax: 10, eps: 0.01, initialPositions: new Float32Array([1, 2, 9]), initialPreservation: 0.2, seed: 1 };",
+    "    const r2 = initStressPositions(1, opts, () => 0);",
+    "    expect(r2.positions[2]).toBe(0);",
+    "    expect(r2.initialPositionsBackup).not.toBeNull();",
+    "    expect(r2.initialPositionsBackup![2]).toBe(9);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Simulation/StressSGD3D/initStressPositions",
+    "state": "passed",
+    "timestamp": 1796553258045,
+    "sourceHash": "sha256:0cbee4d472dcee8eae68399919805240776fba0e5b822a6bb2535fbf2b68ef81",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Simulation/StressSGD3D.ts",
+  "exported": false,
+  "code": [
+    "function initStressPositions(n: number, opts: ResolvedStressOptions, rng: () => number): { positions: Float32Array; initialPositionsBackup: Float32Array | null } {",
+    "    const positions = new Float32Array(n * 3);",
+    "    let initialPositionsBackup: Float32Array | null = null;",
+    "    const dims = opts.dimensions;",
+    "",
+    "    if (opts.initialPositions) {",
+    "        positions.set(opts.initialPositions.subarray(0, n * 3));",
+    "        if (opts.initialPreservation > 0) {",
+    "            initialPositionsBackup = new Float32Array(opts.initialPositions.subarray(0, n * 3));",
+    "        }",
+    "        if (dims === 2) {",
+    "            for (let i = 0; i < n; i++) {",
+    "                positions[i * 3 + 2] = 0;",
+    "            }",
+    "        }",
+    "    } else {",
+    "        const scale = opts.simulationBound;",
+    "        for (let i = 0; i < n; i++) {",
+    "            positions[i * 3] = rng() * scale;",
+    "            positions[i * 3 + 1] = rng() * scale;",
+    "            positions[i * 3 + 2] = dims === 2 ? 0 : rng() * scale;",
+    "        }",
+    "    }",
+    "",
+    "    return { positions, initialPositionsBackup };",
+    "}"
+  ]
+}

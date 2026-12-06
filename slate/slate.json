@@ -17,19 +17,10 @@
     "Src/Drawing/ThreeJSDrawer.ts",
     "Src/GraphAlgorithms/index.ts",
     "Src/HelperClasses/index.ts",
-    "Src/Hierarchy/buildSimplifiedGraph.ts",
-    "Src/Hierarchy/index.ts",
-    "Src/Hierarchy/KDDistanceStrategy.ts",
-    "Src/Hierarchy/KDTree.ts",
-    "Src/Hierarchy/types.ts",
     "Src/index.ts",
     "Src/Models/index.ts",
     "Src/SampleData/DataLoader.ts",
-    "Src/SampleData/index.ts",
-    "Src/Simulation/index.ts",
-    "Src/Simulation/KamadaKawai3D.ts",
-    "Src/Simulation/Octree.ts",
-    "Src/Simulation/StressSGD3D.ts"
+    "Src/SampleData/index.ts"
   ],
   "ci": {
     "srcRoots": [

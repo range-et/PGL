@@ -1,0 +1,26 @@
+{
+  "slate": 3,
+  "name": "_prelude",
+  "language": "typescript",
+  "kind": "prelude",
+  "intent": "Barrel re-exports for Simulation module.",
+  "contract": "Verbatim barrel exports matching Src/Simulation/index.ts.",
+  "context": [],
+  "locked": true,
+  "imports": [],
+  "uses": [],
+  "modulePath": "Simulation/index.ts",
+  "extension": ".ts",
+  "code": [
+    "export {",
+    "  createKamadaKawai3D,",
+    "  type KamadaKawai3DSimulation,",
+    "} from \"./KamadaKawai3D\";",
+    "export type { KamadaKawai3DOptions } from \"./KamadaKawai3D\";",
+    "export {",
+    "  createStressSGD3D,",
+    "  type StressSGD3DSimulation,",
+    "} from \"./StressSGD3D\";",
+    "export type { StressSGD3DOptions } from \"./StressSGD3D\";"
+  ]
+}

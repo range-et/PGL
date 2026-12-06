@@ -1,0 +1,26 @@
+{
+  "slate": 3,
+  "name": "KamadaKawai3DOptions",
+  "language": "typescript",
+  "kind": "type",
+  "intent": "Configuration options for 3D Kamada-Kawai force simulation.",
+  "contract": "Exact exported interface matching Simulation/KamadaKawai3D.ts.",
+  "context": [],
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Simulation/KamadaKawai3D.ts",
+  "exported": true,
+  "code": [
+    "export interface KamadaKawai3DOptions {",
+    "    simulationBound?: number;",
+    "    cohesionValue?: number;",
+    "    repulsionValue?: number;",
+    "    centerPull?: number;",
+    "    iterationsPerStep?: number;",
+    "    useOctree?: boolean;",
+    "    octreeThreshold?: number;",
+    "    octreeTheta?: number;",
+    "}"
+  ]
+}

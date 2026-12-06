@@ -1,0 +1,26 @@
+{
+  "slate": 3,
+  "name": "KamadaScratch",
+  "language": "typescript",
+  "kind": "type",
+  "intent": "Reusable gl-matrix vec3 scratch buffers for KamadaKawai3D force accumulation.",
+  "contract": "Internal interface holding 5 glMatrix.vec3 scratch vectors.",
+  "context": [],
+  "imports": [
+    "import * as glMatrix from \"gl-matrix\";"
+  ],
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Simulation/KamadaKawai3D.ts",
+  "exported": false,
+  "code": [
+    "interface KamadaScratch {",
+    "    force: glMatrix.vec3;",
+    "    diff: glMatrix.vec3;",
+    "    neighborAvg: glMatrix.vec3;",
+    "    posI: glMatrix.vec3;",
+    "    posJ: glMatrix.vec3;",
+    "}"
+  ]
+}

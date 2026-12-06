@@ -1,0 +1,73 @@
+{
+  "slate": 3,
+  "name": "buildKDT",
+  "language": "typescript",
+  "intent": "Recursively build a balanced 3D KD-tree without mutating items.",
+  "contract": "Module-internal helper: do NOT use export keyword (keep `function buildKDT`). PointWithId, KDTNode, and selectAxis are in scope (do NOT import them). If items.length === 0 return null. Copy items via items.slice().sort((a, b) => a.point[axis] - b.point[axis]) where axis = selectAxis(depth). Pick mid = Math.floor(sorted.length / 2). Compute left = buildKDT(sorted.slice(0, mid), depth + 1) and right = buildKDT(sorted.slice(mid + 1), depth + 1). Build node: KDTNode = { item: sorted[mid] }; if (left) node.left = left; if (right) node.right = right; return node.",
+  "context": [
+    "Hierarchy/KDTree/PointWithId",
+    "Hierarchy/KDTree/KDTNode",
+    "Hierarchy/KDTree/selectAxis",
+    "HelperClasses/Point/Point"
+  ],
+  "cases": [
+    {
+      "name": "build_empty",
+      "code": "{ if (buildKDT([], 0) !== null) throw new Error('expected null'); }"
+    },
+    {
+      "name": "build_immutable",
+      "code": "{ const arr = [{ point: new Point(5, 0, 0), nodeId: 1 }, { point: new Point(1, 0, 0), nodeId: 2 }, { point: new Point(9, 0, 0), nodeId: 3 }]; const t = buildKDT(arr, 0); if (!t || t.item.nodeId !== 1 || !t.left || !t.right || arr[0].nodeId !== 1) throw new Error('bad buildKDT'); }"
+    }
+  ],
+  "check": [
+    "test('buildKDT', () => {",
+    "    // Case \"build_empty\"",
+    "    if (buildKDT([], 0) !== null) throw new Error('expected null');",
+    "    ",
+    "    // Case \"build_immutable\"",
+    "    const arr = [",
+    "        { point: new Point(5, 0, 0), nodeId: 1 },",
+    "        { point: new Point(1, 0, 0), nodeId: 2 },",
+    "        { point: new Point(9, 0, 0), nodeId: 3 }",
+    "    ];",
+    "    const t = buildKDT(arr, 0);",
+    "    if (!t || t.item.nodeId !== 1 || !t.left || !t.right || arr[0].nodeId !== 1) {",
+    "        throw new Error('bad buildKDT');",
+    "    }",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Hierarchy/KDTree/buildKDT",
+    "state": "passed",
+    "timestamp": 1796553178181,
+    "sourceHash": "sha256:608ebc4e5667ff18b6984439834743306f67b7fccc19d3a33e98fdcad5eb2d1d",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2,
+    "retryCount": 1
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Hierarchy/KDTree.ts",
+  "exported": false,
+  "code": [
+    "function buildKDT(items: PointWithId[], depth: number): KDTNode | null {",
+    "    if (items.length === 0) return null;",
+    "    ",
+    "    const axis = selectAxis(depth);",
+    "    const sorted = items.slice().sort((a, b) => a.point[axis] - b.point[axis]);",
+    "    const mid = Math.floor(sorted.length / 2);",
+    "    ",
+    "    const node: KDTNode = { item: sorted[mid] };",
+    "    const left = buildKDT(sorted.slice(0, mid), depth + 1);",
+    "    const right = buildKDT(sorted.slice(mid + 1), depth + 1);",
+    "    ",
+    "    if (left) node.left = left;",
+    "    if (right) node.right = right;",
+    "    ",
+    "    return node;",
+    "}"
+  ]
+}

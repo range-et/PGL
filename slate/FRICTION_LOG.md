@@ -61,7 +61,7 @@ Living log of friction points, harness bugs, edge cases, and verification teleme
   - `slate_verify_ci --require-tests --allow-library-in-out-dir`: **`PASSED 4/4`** (`[1/4 Schema] PASS` 31 nodes / 0 flows, `[2/4 Stub] PASS`, `[3/4 Code] PASS` parity=12/drift=12, `[4/4 Test] PASS` covered=18/18, missing=0, testFiles=26; `30` remaining `library` files skipped with `[LIBRARY_BURN_DOWN]`)
   - Strict `tsc` on `Src/index.ts`: **`0` errors**
   - `npm run test:coverage`: **`24/24` test files (`102/102` tests), `100%` Stmts / `100%` Branch / `100%` Funcs / `100%` Lines** across every executable `Src/**/*.ts` file
-  - `npx vite build` + `npx vite build --mode standalone`: **PASSED** (`Build/pgl.js`, `Build/pgl_module.js`, `Build/pgl_standalone.js`, `.d.ts`)
+  - `npx vite build` + `npx vite build --mode standalone`: **PASSED**
 
 ---
 
@@ -97,4 +97,49 @@ Living log of friction points, harness bugs, edge cases, and verification teleme
   - Strict `tsc` on `Src/index.ts`: **`0` errors**
   - `npm run test:coverage`: **`24/24` test files (`102/102` tests), `100%` Stmts / `100%` Branch / `100%` Funcs / `100%` Lines**
   - `npm run test:performance`: **`2/2` files (`3/3` tests)**
+  - `npx vite build` + `npx vite build --mode standalone`: **PASSED**
+
+---
+
+## Wave 2 Friction Entries (`Hierarchy/*` + `Simulation/*`)
+
+### `F-08` — `node.imports` requires full ES import statements, not bare module specifiers
+- **Status:** Workaround active (write complete `import ... from "...";` strings)
+- **Location:** `C:\Users\range\Desktop\slate\vscode-extension\src\compile\ts.ts#L1712`, `C:\Users\range\Desktop\slate\vscode-extension\src\verification_runner.ts#L1160` vs `Simulation/KamadaKawai3D/_prelude`
+- **What happened:** Placing bare specifier `"gl-matrix"` in `_prelude.json`'s `"imports"` emitted `gl-matrix` verbatim at line 1 of `__slate_dep_0.ts`, causing `TS2304: Cannot find name 'gl'` / `TS2552: Cannot find name 'matrix'`.
+- **Workaround / Fix:** Put the full import statement `"import * as glMatrix from \"gl-matrix\";"` in `_prelude.json`'s `"imports"` and omit it from `_prelude.code`.
+
+### `F-09` — Qwen repeatedly adds `export` modifier on `exported: false` internal stubs
+- **Status:** Workaround active (forbid `export` explicitly in contracts)
+- **Location:** `Hierarchy/KDTree/{sqDist,selectAxis}`, `Simulation/KamadaKawai3D/{buildKamadaOctree,applyKamadaNodeStep}`
+- **What happened:** Even with non-exported signature `function foo(...)` and `"exported": false`, `qwen/qwen3-coder-next` emitted `export function foo(...)` (`Candidate export modifier "named" does not match target "none"`).
+- **Workaround / Fix:** Begin module-internal contracts with explicit wording (`"IMPORTANT: Do NOT put the \`export\` keyword in front of \`function ...\` — write \`function ...\` with NO \`export\`."`).
+
+### `F-10` — `kind: "type"` nodes do not inherit folder `_prelude.imports` during isolated verification
+- **Status:** Workaround active (declare external `imports` directly on `kind: "type"` nodes)
+- **Location:** `Simulation/KamadaKawai3D/KamadaScratch`
+- **What happened:** When verifying `applyKamadaNodeStep`, Slate emitted `KamadaScratch` into `__slate_dep_2.ts` without inheriting `_prelude.json`'s `gl-matrix` import, failing with `TS2503: Cannot find namespace 'glMatrix'`.
+- **Workaround / Fix:** Added `"imports": ["import * as glMatrix from \"gl-matrix\";"]` directly on `KamadaScratch.json`; `mergeTsImports` deduplicates cleanly in the compiled module.
+
+### `F-11` — Redundant defensive guards / omitted component tracking under 100% V8 branch threshold
+- **Status:** Resolved (`100%` per-file coverage restored in 1 forge attempt)
+- **Location:** `Hierarchy/KDTree/rangeQuery` (`95%` branch), `Simulation/Octree/computeRepulsionForce` (`96.77%` branch), `Simulation/StressSGD3D/computeStressPairs` (`97.33%` branch)
+- **What happened:** After Wave 2 first compile, all `24/24` test files (`102/102` tests including `LayoutOutput.test.ts` snapshots) passed, but V8 flagged `if (!node) return;` in `rangeQuery`, redundant `if (cell.children)` in `computeRepulsionForce`, and `if (!node) continue;` + missing `component[t] = s` in `computeStressPairs`.
+- **Workaround / Fix:** Tightened those 3 contracts to forbid the dead guards and require exact `graph.get_adjacency()` + `component` array population, reset the 3 nodes, re-forged (`3/3` passed on attempt 1), and re-compiled.
+
+---
+
+## Wave 2 Telemetry Summary
+
+- **Modules ported & compiled (`27 / 42` cumulative, `+9` in Wave 2):**
+  - **Wave 2A (`Hierarchy/`, 5 modules):** `Hierarchy/types.ts`, `Hierarchy/KDTree.ts`, `Hierarchy/KDDistanceStrategy.ts` (`UnionFind` class + 3 owned methods + `createKDDistanceStrategy`), `Hierarchy/buildSimplifiedGraph.ts`, `Hierarchy/index.ts`.
+  - **Wave 2B (`Simulation/`, 4 modules):** `Simulation/Octree.ts`, `Simulation/KamadaKawai3D.ts`, `Simulation/StressSGD3D.ts`, `Simulation/index.ts`.
+  - **Wave 2 nodes added (`49`):** `29` atomic stubs (`12` Hierarchy + `17` Simulation), `1` `kind: "class"` frame (`UnionFind`), `14` `kind: "type"` declarations, `4` locked `kind: "prelude"` nodes, `1` locked `kind: "epilogue"` node; cumulative **`116` Slate nodes**.
+- **Two-Tier split:** **`73 / 73`** atomic functions/methods forged by `qwen/qwen3-coder-next` (**`0`** frontier-written implementation LOC).
+- **Checks passed after Wave 2 final compile:**
+  - `slate_compile`: `27` files written (`0` errors, `0` import cycles)
+  - `slate_verify_ci --require-tests --allow-library-in-out-dir`: **`PASSED 4/4`** (`[1/4 Schema] PASS` 116 nodes / 0 flows, `[2/4 Stub] PASS`, `[3/4 Code] PASS` parity=27/drift=27, `[4/4 Test] PASS` covered=73/73, missing=0, testFiles=26; `15` remaining `library` files skipped cleanly)
+  - Strict `tsc` on `Src/index.ts`: **`0` errors**
+  - `npm run test:coverage`: **`24/24` test files (`102/102` tests), `100%` Stmts / `100%` Branch / `100%` Funcs / `100%` Lines** across every file (including `LayoutOutput.test.ts` snapshots and `Build.test.ts`)
+  - `npm run test:performance`: **`2/2` files (`3/3` tests)** (100k-node `Hierarchy.clusterByDistance` in `433ms`)
   - `npx vite build` + `npx vite build --mode standalone`: **PASSED**

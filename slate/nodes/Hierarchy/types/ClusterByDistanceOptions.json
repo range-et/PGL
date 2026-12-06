@@ -1,0 +1,19 @@
+{
+  "slate": 3,
+  "name": "ClusterByDistanceOptions",
+  "language": "typescript",
+  "kind": "type",
+  "intent": "Options for KD-tree distance-based clustering.",
+  "contract": "Exact exported interface with numeric distanceThreshold.",
+  "context": [],
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Hierarchy/types.ts",
+  "exported": true,
+  "code": [
+    "export interface ClusterByDistanceOptions {",
+    "    distanceThreshold: number;",
+    "}"
+  ]
+}

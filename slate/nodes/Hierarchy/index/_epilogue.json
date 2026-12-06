@@ -1,0 +1,35 @@
+{
+  "slate": 3,
+  "name": "_epilogue",
+  "language": "typescript",
+  "kind": "epilogue",
+  "intent": "Re-export Hierarchy types, strategy helpers, and default Hierarchy API object.",
+  "contract": "Export ClusterResult, ClusterStrategy, ClusterByDistanceOptions types, named createKDDistanceStrategy and buildSimplifiedGraph, and default { clusterByDistance, clusterByStrategy }.",
+  "context": [
+    "Hierarchy/types/ClusterResult",
+    "Hierarchy/types/ClusterStrategy",
+    "Hierarchy/types/ClusterByDistanceOptions",
+    "Hierarchy/KDDistanceStrategy/createKDDistanceStrategy",
+    "Hierarchy/buildSimplifiedGraph/buildSimplifiedGraph",
+    "Hierarchy/index/clusterByDistance",
+    "Hierarchy/index/clusterByStrategy"
+  ],
+  "locked": true,
+  "imports": [],
+  "uses": [
+    "Hierarchy/types/ClusterResult",
+    "Hierarchy/types/ClusterStrategy",
+    "Hierarchy/types/ClusterByDistanceOptions",
+    "Hierarchy/KDDistanceStrategy/createKDDistanceStrategy",
+    "Hierarchy/buildSimplifiedGraph/buildSimplifiedGraph",
+    "Hierarchy/index/clusterByDistance",
+    "Hierarchy/index/clusterByStrategy"
+  ],
+  "modulePath": "Hierarchy/index.ts",
+  "extension": ".ts",
+  "code": [
+    "export type { ClusterResult, ClusterStrategy, ClusterByDistanceOptions };",
+    "export { createKDDistanceStrategy, buildSimplifiedGraph };",
+    "export default { clusterByDistance, clusterByStrategy };"
+  ]
+}

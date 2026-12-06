@@ -1,0 +1,20 @@
+{
+  "slate": 3,
+  "name": "UnionFind",
+  "language": "typescript",
+  "kind": "class",
+  "intent": "Iterative union-by-size disjoint-set structure with path compression.",
+  "contract": "Holds private parent and size Maps mapping numeric node IDs.",
+  "context": [],
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Hierarchy/KDDistanceStrategy.ts",
+  "exported": false,
+  "code": [
+    "class UnionFind {",
+    "    private parent: Map<number, number>;",
+    "    private size: Map<number, number>;",
+    "}"
+  ]
+}
