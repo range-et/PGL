@@ -51,11 +51,19 @@ Please follow Code of Conduct in all your interactions with the project.
 
 ## Pull Request Process
 
-1. Ensure any install or build dependencies are removed before the end of the layer when doing a build.
-1. Update the README.md with details of changes to the interface, this includes new environment variables, exposed ports, useful file locations, and container parameters.
-1. Increase the version numbers in any examples files and the README.md to the new version that this Pull Request would represent. The versioning scheme used is SemVer.
-1. The Pull Request will be merged once it is approved and passes CI checks. 
+1. Edit runtime library behavior in `slate/nodes/` (never hand-edit generated files in `Src/`), compile with `slate_compile`, and verify with `slate_verify_ci --require-tests`.
+2. Update `README.md`, `CHANGELOG.md`, and `Examples/examples.html` when public interfaces, validation contracts, or versions change (following SemVer).
+3. Run `npm run verify` and `npm run test:mutation` locally, and add a completed entry to `features.md` linking the GitHub issue and exact verification results.
+4. The Pull Request will be merged once it is approved and passes CI checks.
 
+
+## Slate-first source architecture
+
+PGL uses Slate (`slate/`) as the canonical source of truth for all library TypeScript modules under `Src/` (`slate/slate.json` keeps `"library": []` and `"allowLibraryInOutDir": false`):
+
+- **Two-Tier workflow:** Define typed atomic stubs (`intent`, `contract`, `cases`), `kind: "class"` frames, `kind: "type"` definitions, and locked preludes/epilogues under `slate/nodes/`. Forge atomic function and method bodies via Slate (`slate_forge_batch`), compile deterministically into `Src/` via `slate_compile`, and rebuild `Build/`.
+- **Local parity gate:** Run `slate_verify_ci --require-tests` to verify all 4 pillars (`Schema`, `Stub` JPL-60 `<= 60` lines & strict typing, `Code` parity/drift across all 42 `Src/` modules, and `Test` coverage).
+- **CI vs. local scope:** GitHub Actions (`.github/workflows/ci.yml`) runs `build-and-test` and `mutation`; Slate 4-pillar verification runs locally until the Slate CLI is installable in CI runners.
 
 ## Automated verification
 
@@ -150,3 +158,28 @@ makes the generated demos reproducible (`EXAMPLES_SEED=42` by default). To explo
 different graph sample, use `EXAMPLES_SEED=123 npm run test:examples`. Screenshots
 and per-page results are saved to `reports/examples/` and uploaded by CI. These
 screenshots are review artifacts; only `test:visual` uses a pixel-diff baseline.
+
+## Release process
+
+Release preparation (updating notes, bumping version, auditing builds, verifying) may run on a release branch or PR, but **tagging and publishing to npm require explicit maintainer authorization**.
+
+### Pre-release go/no-go checklist
+
+1. Roll up in-scope vs. deferred backlog issues and verify `git status` is clean.
+2. Promote `[Unreleased]` in `CHANGELOG.md` to the target SemVer heading, including validation/migration notes for any newly rejected inputs, and update `README.md` (consumer runtime vs. dev toolchain requirements) plus `Examples/examples.html`.
+3. Bump `package.json` and `package-lock.json`, run `npm run build`, verify TypeDoc builds cleanly (`npm run document`), and inspect `npm pack --dry-run` to confirm only `Build/`, `Examples/` (excluding `pkustk05.json`), and root docs ship (`slate/`, `test/`, `Src/`, `coverage/`, and `reports/` must not leak).
+4. Install the generated `.tgz` into a clean external project and smoke-test ESM `import`, CJS `require`, TypeScript `.d.ts` type-checking, and lazy `SampleData.LoadDwt1005()` chunk resolution.
+5. Pass `slate_verify_ci --require-tests`, `npm run verify`, and `npm run test:mutation` (>= 80% score) on the exact release commit, record the results in `features.md`, and verify PR approval and green CI.
+
+### Authorized publish steps
+
+Once merged to `main` and explicitly authorized:
+
+```sh
+git pull origin main
+git tag vX.Y.Z
+git push origin vX.Y.Z
+npm publish        # requires npm authentication / 2FA
+```
+
+Then create the GitHub Release from the `[X.Y.Z]` section of `CHANGELOG.md` and run `npm run deploy:public` if refreshing the published docs/examples bundle.
