@@ -65,6 +65,29 @@ PGL uses Slate (`slate/`) as the canonical source of truth for all library TypeS
 - **Local parity gate:** Run `slate_verify_ci --require-tests` to verify all 4 pillars (`Schema`, `Stub` JPL-60 `<= 60` lines & strict typing, `Code` parity/drift across all 42 `Src/` modules, and `Test` coverage).
 - **CI vs. local scope:** GitHub Actions (`.github/workflows/ci.yml`) runs `build-and-test` and `mutation`; Slate 4-pillar verification runs locally until the Slate CLI is installable in CI runners.
 
+### Installing and running Slate
+
+`npm ci` installs PGL's test and build toolchain; Slate itself lives separately in [range-et/slate](https://github.com/range-et/slate) (`slate-code` `0.1.0`, commit `ee16a94` or later). Clone and compile its extension/CLI once:
+
+```sh
+git clone https://github.com/range-et/slate.git "$SLATE_DIR"
+cd "$SLATE_DIR/vscode-extension"
+npm ci && npm run compile
+```
+
+You can register `"$SLATE_DIR/vscode-extension/out/mcp/slate_mcp_server.js"` as an MCP server for your workspace or invoke the CLI tools directly from the PGL repository root (`OPENROUTER_API_KEY` must be set when forging stubs via OpenRouter):
+
+```sh
+# 1. Forge pending/modified stubs
+node "$SLATE_DIR/vscode-extension/out/mcp/slate_mcp_server.js" --workspace . --trust-workspace --approve-llm-pairing "https://openrouter.ai/api/v1|env:OPENROUTER_API_KEY" --call slate_forge_batch --args '{"all": true}'
+
+# 2. Compile slate/nodes/ deterministically into Src/ (then run npm run build if updating Build/)
+node "$SLATE_DIR/vscode-extension/out/mcp/slate_mcp_server.js" --workspace . --trust-workspace --call slate_compile --args '{}'
+
+# 3. Verify Schema, Stub, Code parity/drift, and Test coverage
+node "$SLATE_DIR/vscode-extension/out/cli/slate_verify_ci.js" --workspace . --require-tests
+```
+
 ## Automated verification
 
 Use current Node 22 LTS (22.18 or newer, as in CI) or Node 24.11+ and

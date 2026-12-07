@@ -57,7 +57,7 @@ Inputs that previously truncated, produced `NaN`, or looped excessively now thro
 - `Models/ErdosRenyiModel`: `GenerateErdosReyni_n_p` validates non-negative integer node counts and finite probabilities in `[0, 1]`.
 - `Simulation/KamadaKawai3D`: `validateKamadaOptions` validates finite and integer simulation options.
 - `Simulation/StressSGD3D`: `validateStressOptions` requires `dimensions` to be `2` or `3` and `initialPositions.length === n * 3` when provided, alongside finite/integer option checks.
-- `SampleData/DataLoader`: edge-list and OBJ parsers reject malformed integer IDs, non-finite Float32 coordinates, and invalid face indices instead of producing truncated IDs or dangling mesh edges.
+- `SampleData/DataLoader`: edge-list and OBJ parsers reject malformed integer IDs, non-finite Float32 coordinates, and invalid face indices instead of producing truncated IDs or dangling mesh edges. Text loaders validate record syntax and finiteness but intentionally do not impose a fixed input-size cap (matching prior releases so large valid datasets continue to load); host applications accepting untrusted text should enforce size or line-count limits before calling them.
 
 ## [3.0.2] - 2026-10-13
 
