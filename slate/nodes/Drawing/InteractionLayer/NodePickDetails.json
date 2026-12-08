@@ -1,0 +1,24 @@
+{
+  "slate": 3,
+  "name": "NodePickDetails",
+  "language": "typescript",
+  "kind": "type",
+  "intent": "Details passed to node click and hover callbacks.",
+  "contract": "Exact exported interface matching InteractionLayer.ts.",
+  "context": [
+    "HelperClasses/Point/Point"
+  ],
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Drawing/InteractionLayer.ts",
+  "exported": true,
+  "code": [
+    "export interface NodePickDetails {",
+    "    nodeId: number;",
+    "    data: unknown;",
+    "    neighbours: number[];",
+    "    position?: Point;",
+    "}"
+  ]
+}

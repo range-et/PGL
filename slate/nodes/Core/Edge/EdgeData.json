@@ -1,0 +1,19 @@
+{
+  "slate": 3,
+  "name": "EdgeData",
+  "language": "typescript",
+  "kind": "type",
+  "intent": "Edge data shape with optional Line ldata for drawing and arbitrary metadata.",
+  "contract": "Exact type alias referencing Line.",
+  "context": [
+    "HelperClasses/Line/Line"
+  ],
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Core/Edge.ts",
+  "exported": true,
+  "code": [
+    "export type EdgeData = { ldata?: Line } & Record<string, unknown>;"
+  ]
+}

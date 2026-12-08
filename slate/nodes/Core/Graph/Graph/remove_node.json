@@ -1,0 +1,72 @@
+{
+  "slate": 3,
+  "name": "remove_node",
+  "language": "typescript",
+  "classOwner": "Core/Graph/Graph",
+  "intent": "Remove a node, all incident edges, and references to nodeId in remaining neighbours.",
+  "contract": "if (!this.nodes.has(nodeId)) return false; for (const [edgeId, edge] of this.edges) { if (edge.start === nodeId || edge.end === nodeId) this.edges.delete(edgeId); } this.nodes.delete(nodeId); for (const node of this.nodes.values()) { node.neighbours = node.neighbours.filter(id => id !== nodeId); } return true;.",
+  "context": [
+    "Core/_Node/_Node",
+    "Core/Edge/Edge"
+  ],
+  "cases": [
+    {
+      "code": "{ const g = new Graph(new Map([[0, new _Node()], [1, new _Node()], [2, new _Node()]]), new Map([[0, new Edge(0, 1)], [1, new Edge(1, 2)], [2, new Edge(0, 2)]])); await g.constructAdjacencyList(); if (g.remove_node(99) !== false) throw new Error(\"expected false\"); if (!g.remove_node(1) || g.nodes.has(1) || g.edges.size !== 1 || g.nodes.get(0)!.neighbours.includes(1)) throw new Error(\"bad remove_node\"); }",
+      "name": "remove_node_cases"
+    }
+  ],
+  "check": [
+    "test('remove_node', () => {",
+    "    const g = new Graph(",
+    "        new Map([",
+    "            [0, new _Node()],",
+    "            [1, new _Node()],",
+    "            [2, new _Node()]",
+    "        ]),",
+    "        new Map([",
+    "            [0, new Edge(0, 1)],",
+    "            [1, new Edge(1, 2)],",
+    "            [2, new Edge(0, 2)]",
+    "        ])",
+    "    );",
+    "    ",
+    "    expect(g.remove_node(99)).toBe(false);",
+    "    expect(g.remove_node(1)).toBe(true);",
+    "    expect(g.nodes.has(1)).toBe(false);",
+    "    expect(g.edges.size).toBe(1);",
+    "    expect(g.nodes.get(0)?.neighbours.includes(1)).toBe(false);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Core/Graph/Graph/remove_node",
+    "state": "passed",
+    "timestamp": 1796552354904,
+    "sourceHash": "sha256:e30e33eb97bccd287ffbcbc8e47d838ccf6d8a84d13170a7fc1b05c57a8bf37f",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2,
+    "retryCount": 1
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "code": [
+    "remove_node(nodeId: number): boolean {",
+    "    if (!this.nodes.has(nodeId)) return false;",
+    "    ",
+    "    for (const [edgeId, edge] of this.edges) {",
+    "        if (edge.start === nodeId || edge.end === nodeId) {",
+    "            this.edges.delete(edgeId);",
+    "        }",
+    "    }",
+    "    ",
+    "    this.nodes.delete(nodeId);",
+    "    ",
+    "    for (const node of this.nodes.values()) {",
+    "        node.neighbours = node.neighbours.filter(id => id !== nodeId);",
+    "    }",
+    "    ",
+    "    return true;",
+    "}"
+  ]
+}

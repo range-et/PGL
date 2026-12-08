@@ -1,0 +1,82 @@
+{
+  "slate": 3,
+  "name": "SelectSubgraph",
+  "language": "typescript",
+  "intent": "Extract an induced subgraph over nodeList with cloned nodes/edges and fresh adjacency.",
+  "contract": "Graph, _Node, and Edge are already in scope (do NOT import). Clone matching nodes: if (node) prunedNodes.set(id, new _Node(node.data)); clone induced edges where prunedNodes.has(edge.start) && prunedNodes.has(edge.end) using prunedEdges.set(i++, new Edge(edge.start, edge.end, edge.data)) directly (NO ternary edge.data ? ... : null!). Return await Graph.create(prunedNodes, prunedEdges).",
+  "context": [
+    "Core/Graph/Graph",
+    "Core/_Node/_Node",
+    "Core/Edge/Edge"
+  ],
+  "cases": [
+    {
+      "code": "{ const g = await Graph.create(new Map([[1, new _Node({ a: 1 })], [2, new _Node({ a: 2 })], [3, new _Node({ a: 3 })]]), new Map([[0, new Edge(1, 2)], [1, new Edge(2, 3)]])); const sub = await SelectSubgraph(g, [1, 2, 99]); if (sub.nodes.size !== 2 || sub.edges.size !== 1) throw new Error(\"bad subgraph\"); }",
+      "name": "select_sub"
+    }
+  ],
+  "check": [
+    "test('SelectSubgraph', async () => {",
+    "    const g = await Graph.create(",
+    "        new Map([[1, new _Node({ a: 1 })], [2, new _Node({ a: 2 })], [3, new _Node({ a: 3 })]]),",
+    "        new Map([[0, new Edge(1, 2)], [1, new Edge(2, 3)]])",
+    "    );",
+    "    const sub = await SelectSubgraph(g, [1, 2, 99]);",
+    "    ",
+    "    expect(sub.nodes.size).toBe(2);",
+    "    expect(sub.edges.size).toBe(1);",
+    "    ",
+    "    // Verify node IDs are preserved",
+    "    expect(sub.nodes.has(1)).toBe(true);",
+    "    expect(sub.nodes.has(2)).toBe(true);",
+    "    expect(sub.nodes.has(99)).toBe(false);",
+    "    ",
+    "    // Verify edge exists between 1 and 2",
+    "    let edgeCount = 0;",
+    "    for (const edge of sub.edges.values()) {",
+    "        if ((edge.start === 1 && edge.end === 2) || (edge.start === 2 && edge.end === 1)) {",
+    "            edgeCount++;",
+    "        }",
+    "    }",
+    "    expect(edgeCount).toBe(1);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "GraphAlgorithms/GraphMethods/SelectSubgraph",
+    "state": "passed",
+    "timestamp": 1796552583983,
+    "sourceHash": "sha256:b58333df022a0a94f8153dbdb7416b3943992b381be94b47fe0b39833c3d66d7",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "GraphAlgorithms/GraphMethods.ts",
+  "exported": true,
+  "code": [
+    "export async function SelectSubgraph(graph: Graph, nodeList: number[]): Promise<Graph> {",
+    "    const prunedNodes = new Map<number, _Node>();",
+    "    const prunedEdges = new Map<number, Edge>();",
+    "    ",
+    "    // Clone matching nodes",
+    "    for (const id of nodeList) {",
+    "        const node = graph.nodes.get(id);",
+    "        if (node) {",
+    "            prunedNodes.set(id, new _Node(node.data));",
+    "        }",
+    "    }",
+    "    ",
+    "    // Clone induced edges",
+    "    let i = 0;",
+    "    for (const edge of graph.edges.values()) {",
+    "        if (prunedNodes.has(edge.start) && prunedNodes.has(edge.end)) {",
+    "            prunedEdges.set(i++, new Edge(edge.start, edge.end, edge.data));",
+    "        }",
+    "    }",
+    "    ",
+    "    return await Graph.create(prunedNodes, prunedEdges);",
+    "}"
+  ]
+}

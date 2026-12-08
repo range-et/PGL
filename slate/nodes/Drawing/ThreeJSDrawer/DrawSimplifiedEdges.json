@@ -1,0 +1,72 @@
+{
+  "slate": 3,
+  "name": "DrawSimplifiedEdges",
+  "language": "typescript",
+  "intent": "Randomly sample fraction amount of graph edges and draw each as a THREE.Line.",
+  "contract": "THREE, Graph, Point are in scope (do NOT import). Create lineGroup = new THREE.Group(), material = new THREE.LineBasicMaterial({ color }). For edge of graph.edges.values(): if (Math.random() <= amount) { start = graph.nodes.get(edge.start)!.data.pos; end = graph.nodes.get(edge.end)!.data.pos; points = [new THREE.Vector3(start.x, start.y, start.z), new THREE.Vector3(end.x, end.y, end.z)]; geometry = new THREE.BufferGeometry().setFromPoints(points); line = new THREE.Line(geometry, material); lineGroup.add(line); } Return lineGroup.",
+  "context": [
+    "Core/Graph/Graph",
+    "HelperClasses/Point/Point",
+    "Core/_Node/_Node",
+    "Core/Edge/Edge"
+  ],
+  "cases": [
+    {
+      "name": "simplified_edges",
+      "code": "{ const g = await Graph.create(new Map([[0, new _Node({ pos: new Point(0, 0, 0) })], [1, new _Node({ pos: new Point(1, 0, 0) })]]), new Map([[0, new Edge(0, 1)]])); if (DrawSimplifiedEdges(g, 1).children.length !== 1) throw new Error('bad simplified edges'); }"
+    }
+  ],
+  "check": [
+    "test('DrawSimplifiedEdges', async () => {",
+    "    const g = await Graph.create(new Map([",
+    "        [0, new _Node({ pos: new Point(0, 0, 0) })],",
+    "        [1, new _Node({ pos: new Point(1, 0, 0) })]",
+    "    ]), new Map([",
+    "        [0, new Edge(0, 1)]",
+    "    ]));",
+    "    ",
+    "    const result = DrawSimplifiedEdges(g, 1);",
+    "    expect(result.children.length).toBe(1);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Drawing/ThreeJSDrawer/DrawSimplifiedEdges",
+    "state": "passed",
+    "timestamp": 1796554337217,
+    "sourceHash": "sha256:cde32ca564482d0c7cd273122657c6a00279f33f2192f23857107b994e8e9766",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2,
+    "retryCount": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "imports": [
+    "import * as THREE from \"three\";"
+  ],
+  "extension": ".ts",
+  "modulePath": "Drawing/ThreeJSDrawer.ts",
+  "exported": true,
+  "code": [
+    "export function DrawSimplifiedEdges(graph: Graph, amount: number, color: number = 0xffffff): THREE.Group {",
+    "    const lineGroup = new THREE.Group();",
+    "    const material = new THREE.LineBasicMaterial({ color });",
+    "    ",
+    "    for (const edge of graph.edges.values()) {",
+    "        if (Math.random() <= amount) {",
+    "            const start = graph.nodes.get(edge.start)!.data.pos;",
+    "            const end = graph.nodes.get(edge.end)!.data.pos;",
+    "            const points = [",
+    "                new THREE.Vector3(start.x, start.y, start.z),",
+    "                new THREE.Vector3(end.x, end.y, end.z)",
+    "            ];",
+    "            const geometry = new THREE.BufferGeometry().setFromPoints(points);",
+    "            const line = new THREE.Line(geometry, material);",
+    "            lineGroup.add(line);",
+    "        }",
+    "    }",
+    "    ",
+    "    return lineGroup;",
+    "}"
+  ]
+}

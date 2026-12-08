@@ -1,0 +1,21 @@
+{
+  "slate": 3,
+  "name": "_epilogue",
+  "language": "typescript",
+  "kind": "epilogue",
+  "intent": "Default export for Line class.",
+  "contract": "Re-export Line as module default for legacy/caller compatibility.",
+  "context": [
+    "HelperClasses/Line/Line"
+  ],
+  "locked": true,
+  "imports": [],
+  "uses": [
+    "HelperClasses/Line/Line"
+  ],
+  "modulePath": "HelperClasses/Line.ts",
+  "extension": ".ts",
+  "code": [
+    "export default Line;"
+  ]
+}

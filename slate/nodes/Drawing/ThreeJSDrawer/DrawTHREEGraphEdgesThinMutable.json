@@ -1,0 +1,82 @@
+{
+  "slate": 3,
+  "name": "DrawTHREEGraphEdgesThinMutable",
+  "language": "typescript",
+  "intent": "Draw mutable thin edges group with updateEdges refreshing BufferGeometry.",
+  "contract": "THREE, Graph, MutableEdgesResult, buildEdgeSegments are in scope (do NOT import). Create lines = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color })), group = new THREE.Group(); group.add(lines). Define updateEdges(): void: destructure { positions, segmentEdgeIds } = buildEdgeSegments(graph.get_edge_map(), bounds); attr = lines.geometry.getAttribute(\"position\") as THREE.BufferAttribute | undefined; if (attr && attr.array.length === positions.length) { (attr.array as Float32Array).set(positions); attr.needsUpdate = true; lines.geometry.boundingSphere = null; } else { lines.geometry.dispose(); lines.geometry = new THREE.BufferGeometry(); lines.geometry.setAttribute(\"position\", new THREE.BufferAttribute(positions, 3)); } lines.userData = { segmentEdgeIds }; Call updateEdges() immediately, then return { group, updateEdges }. (Note: in tests, edges need `{ ldata: new Line([new Point(...), new Point(...)]) }` for `graph.get_edge_map()` to include them.)",
+  "context": [
+    "Core/Graph/Graph",
+    "Drawing/ThreeJSDrawer/MutableEdgesResult",
+    "Drawing/ThreeJSDrawer/buildEdgeSegments",
+    "Core/_Node/_Node",
+    "Core/Edge/Edge",
+    "HelperClasses/Line/Line",
+    "HelperClasses/Point/Point"
+  ],
+  "cases": [
+    {
+      "name": "mutable_thin_edges",
+      "code": "{ const g = await Graph.create(new Map([[0, new _Node({ pos: new Point(0, 0, 0) })], [1, new _Node({ pos: new Point(1, 0, 0) })]]), new Map([[0, new Edge(0, 1, { ldata: new Line([new Point(0, 0, 0), new Point(1, 0, 0)]) })]])); const res = DrawTHREEGraphEdgesThinMutable(g, 1); res.updateEdges(); g.add_edge(0, 1, { ldata: new Line([new Point(0, 0, 0), new Point(0, 1, 0)]) }); res.updateEdges(); if (res.group.children[0].userData.segmentEdgeIds.length !== 2) throw new Error('bad updateEdges'); }"
+    }
+  ],
+  "check": [
+    "test('DrawTHREEGraphEdgesThinMutable', async () => {",
+    "    const g = await Graph.create(",
+    "        new Map([",
+    "            [0, new _Node({ pos: new Point(0, 0, 0) })],",
+    "            [1, new _Node({ pos: new Point(1, 0, 0) })]",
+    "        ]),",
+    "        new Map([",
+    "            [0, new Edge(0, 1, { ldata: new Line([new Point(0, 0, 0), new Point(1, 0, 0)]) })]",
+    "        ])",
+    "    );",
+    "    const res = DrawTHREEGraphEdgesThinMutable(g, 1);",
+    "    res.updateEdges();",
+    "    g.add_edge(0, 1, { ldata: new Line([new Point(0, 0, 0), new Point(0, 1, 0)]) });",
+    "    res.updateEdges();",
+    "    expect((res.group.children[0] as THREE.LineSegments).userData.segmentEdgeIds.length).toBe(2);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Drawing/ThreeJSDrawer/DrawTHREEGraphEdgesThinMutable",
+    "state": "passed",
+    "timestamp": 1796554531632,
+    "sourceHash": "sha256:184c016b4b44c678b141d38b79d06f2479c8d7d1e5a8b9134dba3ca7f287d159",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "imports": [
+    "import * as THREE from \"three\";"
+  ],
+  "extension": ".ts",
+  "modulePath": "Drawing/ThreeJSDrawer.ts",
+  "exported": true,
+  "code": [
+    "export function DrawTHREEGraphEdgesThinMutable(graph: Graph, bounds: number = 1, color: number = 0xffffff): MutableEdgesResult {",
+    "    const lines = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color }));",
+    "    const group = new THREE.Group();",
+    "    group.add(lines);",
+    "",
+    "    const updateEdges = (): void => {",
+    "        const { positions, segmentEdgeIds } = buildEdgeSegments(graph.get_edge_map(), bounds);",
+    "        const attr = lines.geometry.getAttribute(\"position\") as THREE.BufferAttribute | undefined;",
+    "        if (attr && attr.array.length === positions.length) {",
+    "            (attr.array as Float32Array).set(positions);",
+    "            attr.needsUpdate = true;",
+    "            lines.geometry.boundingSphere = null;",
+    "        } else {",
+    "            lines.geometry.dispose();",
+    "            lines.geometry = new THREE.BufferGeometry();",
+    "            lines.geometry.setAttribute(\"position\", new THREE.BufferAttribute(positions, 3));",
+    "        }",
+    "        lines.userData = { segmentEdgeIds };",
+    "    };",
+    "",
+    "    updateEdges();",
+    "    return { group, updateEdges };",
+    "}"
+  ]
+}

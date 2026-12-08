@@ -1,0 +1,64 @@
+{
+  "slate": 3,
+  "name": "hexToRgb",
+  "language": "typescript",
+  "intent": "Parse a 3-digit or 6-digit hex color string (with optional #) into { r, g, b } or null if invalid.",
+  "contract": "Convert hex.toString() and expand 3-digit shorthand via /^#?([a-f\\d])([a-f\\d])([a-f\\d])$/i replacing each digit with double. Then match /^#?([a-f\\d]{2})([a-f\\d]{2})([a-f\\d]{2})$/i and return { r: parseInt(result[1], 16), g: parseInt(result[2], 16), b: parseInt(result[3], 16) } or null if no match. Keep minimal branches for 100% coverage.",
+  "cases": [
+    {
+      "code": "const a = hexToRgb(\"#aF3\"); const b = hexToRgb(\"123\"); const c = hexToRgb(\"#ff0010\"); if (!a || a.r !== 170 || a.g !== 255 || a.b !== 51 || !b || b.r !== 17 || !c || c.b !== 16) throw new Error(\"bad parse\"); if (hexToRgb(\"#xyz\") !== null || hexToRgb(\"#12345\") !== null || hexToRgb(\"\") !== null) throw new Error(\"expected null\");",
+      "name": "valid_and_invalid"
+    }
+  ],
+  "check": [
+    "test('hexToRgb', () => {",
+    "    const a = hexToRgb(\"#aF3\");",
+    "    const b = hexToRgb(\"123\");",
+    "    const c = hexToRgb(\"#ff0010\");",
+    "    ",
+    "    if (!a || a.r !== 170 || a.g !== 255 || a.b !== 51) throw new Error(\"bad parse: a\");",
+    "    if (!b || b.r !== 17 || b.g !== 34 || b.b !== 51) throw new Error(\"bad parse: b\");",
+    "    if (!c || c.r !== 255 || c.g !== 0 || c.b !== 16) throw new Error(\"bad parse: c\");",
+    "    ",
+    "    if (hexToRgb(\"#xyz\") !== null) throw new Error(\"expected null for #xyz\");",
+    "    if (hexToRgb(\"#12345\") !== null) throw new Error(\"expected null for #12345\");",
+    "    if (hexToRgb(\"\") !== null) throw new Error(\"expected null for empty string\");",
+    "    ",
+    "    expect(true).toBe(true);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "HelperClasses/ColorHelper/hexToRgb",
+    "state": "passed",
+    "timestamp": 1796551798117,
+    "sourceHash": "sha256:2ca25834aec78a42a496dbc172cf026546ce11c75107c1714ef7e12b6e0ec9a0",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "HelperClasses/ColorHelper.ts",
+  "exported": true,
+  "code": [
+    "export function hexToRgb(hex: string | number): { r: number; g: number; b: number } | null {",
+    "    const str = String(hex).trim();",
+    "    const match3 = str.replace(/^#?/, '').match(/^([a-f\\d])([a-f\\d])([a-f\\d])$/i);",
+    "    if (match3) {",
+    "        const r = parseInt(match3[1] + match3[1], 16);",
+    "        const g = parseInt(match3[2] + match3[2], 16);",
+    "        const b = parseInt(match3[3] + match3[3], 16);",
+    "        return { r, g, b };",
+    "    }",
+    "    const match6 = str.replace(/^#?/, '').match(/^([a-f\\d]{2})([a-f\\d]{2})([a-f\\d]{2})$/i);",
+    "    if (match6) {",
+    "        const r = parseInt(match6[1], 16);",
+    "        const g = parseInt(match6[2], 16);",
+    "        const b = parseInt(match6[3], 16);",
+    "        return { r, g, b };",
+    "    }",
+    "    return null;",
+    "}"
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "slate": 3,
+  "name": "find",
+  "language": "typescript",
+  "classOwner": "Hierarchy/KDDistanceStrategy/UnionFind",
+  "intent": "Find canonical root of x iteratively with path compression.",
+  "contract": "Do NOT use recursion. If (!this.parent.has(x)) { this.parent.set(x, x); this.size.set(x, 1); return x; } Walk let root = x; while (this.parent.get(root)! !== root) root = this.parent.get(root)!; Then compress path: let curr = x; while (curr !== root) { const next = this.parent.get(curr)!; this.parent.set(curr, root); curr = next; } Return root.",
+  "context": [
+    "Hierarchy/KDDistanceStrategy/UnionFind/constructor"
+  ],
+  "cases": [
+    {
+      "name": "uf_find_init",
+      "code": "{ const uf = new UnionFind(); if (uf.find(7) !== 7 || uf.find(7) !== 7) throw new Error('bad find'); }"
+    }
+  ],
+  "check": [
+    "test('find', () => {",
+    "    const uf = new UnionFind();",
+    "    ",
+    "    // Case \"uf_find_init\"",
+    "    if (uf.find(7) !== 7 || uf.find(7) !== 7) {",
+    "        throw new Error('bad find');",
+    "    }",
+    "    ",
+    "    // Additional verification",
+    "    expect(uf.find(7)).toBe(7);",
+    "    expect(uf.find(3)).toBe(3);",
+    "    expect(uf.find(3)).toBe(3);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Hierarchy/KDDistanceStrategy/UnionFind/find",
+    "state": "passed",
+    "timestamp": 1796553053102,
+    "sourceHash": "sha256:5710d4ae61fd5e73faf8bab26fd4e962e54094d401205057cda443fd812937ae",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "code": [
+    "find(x: number): number {",
+    "    if (!this.parent.has(x)) {",
+    "        this.parent.set(x, x);",
+    "        this.size.set(x, 1);",
+    "        return x;",
+    "    }",
+    "    ",
+    "    let root = x;",
+    "    while (this.parent.get(root) !== root) {",
+    "        root = this.parent.get(root)!;",
+    "    }",
+    "    ",
+    "    let curr = x;",
+    "    while (curr !== root) {",
+    "        const next = this.parent.get(curr)!;",
+    "        this.parent.set(curr, root);",
+    "        curr = next;",
+    "    }",
+    "    ",
+    "    return root;",
+    "}"
+  ]
+}

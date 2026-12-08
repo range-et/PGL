@@ -1,0 +1,54 @@
+{
+  "slate": 3,
+  "name": "DrawThinEdgesFromEdgeMap",
+  "language": "typescript",
+  "intent": "Draw thin THREE.LineSegments for all polylines in lineMap.",
+  "contract": "THREE, Line, buildEdgeSegments are in scope (do NOT import). Destructure { positions, segmentEdgeIds } = buildEdgeSegments(lineMap, bounds). Build geometry = new THREE.BufferGeometry(); geometry.setAttribute(\"position\", new THREE.BufferAttribute(positions, 3)); lines = new THREE.LineSegments(geometry, new THREE.LineBasicMaterial({ color })); lines.userData = { segmentEdgeIds }; group = new THREE.Group(); group.add(lines); return group.",
+  "context": [
+    "HelperClasses/Line/Line",
+    "HelperClasses/Point/Point",
+    "Drawing/ThreeJSDrawer/buildEdgeSegments"
+  ],
+  "cases": [
+    {
+      "name": "thin_from_map",
+      "code": "{ const g = DrawThinEdgesFromEdgeMap(new Map([[3, new Line([new Point(0, 0, 0), new Point(1, 2, 3)])]]), 1); if (g.children.length !== 1 || g.children[0].userData.segmentEdgeIds[0] !== 3) throw new Error('bad thin map'); }"
+    }
+  ],
+  "check": [
+    "test('DrawThinEdgesFromEdgeMap', () => {",
+    "    const g = DrawThinEdgesFromEdgeMap(new Map([[3, new Line([new Point(0, 0, 0), new Point(1, 2, 3)])]]), 1);",
+    "    expect(g.children.length).toBe(1);",
+    "    expect(g.children[0].userData.segmentEdgeIds[0]).toBe(3);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Drawing/ThreeJSDrawer/DrawThinEdgesFromEdgeMap",
+    "state": "passed",
+    "timestamp": 1796554361275,
+    "sourceHash": "sha256:cdb642ffb3787d151935ff76b26a6e4347eaca8eed0cc5d63c1b371d3aef66d2",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "imports": [
+    "import * as THREE from \"three\";"
+  ],
+  "extension": ".ts",
+  "modulePath": "Drawing/ThreeJSDrawer.ts",
+  "exported": true,
+  "code": [
+    "export function DrawThinEdgesFromEdgeMap(lineMap: Map<number, Line>, bounds: number = 1, color: number = 0xffffff): THREE.Group {",
+    "    const { positions, segmentEdgeIds } = buildEdgeSegments(lineMap, bounds);",
+    "    const geometry = new THREE.BufferGeometry();",
+    "    geometry.setAttribute(\"position\", new THREE.BufferAttribute(positions, 3));",
+    "    const lines = new THREE.LineSegments(geometry, new THREE.LineBasicMaterial({ color }));",
+    "    lines.userData = { segmentEdgeIds };",
+    "    const group = new THREE.Group();",
+    "    group.add(lines);",
+    "    return group;",
+    "}"
+  ]
+}

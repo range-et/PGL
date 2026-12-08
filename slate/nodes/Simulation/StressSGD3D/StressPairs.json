@@ -1,0 +1,21 @@
+{
+  "slate": 3,
+  "name": "StressPairs",
+  "language": "typescript",
+  "kind": "type",
+  "intent": "Typed arrays holding connected node index pairs (i, j) and hop distance d.",
+  "contract": "Internal interface for StressSGD3D pair storage.",
+  "context": [],
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Simulation/StressSGD3D.ts",
+  "exported": false,
+  "code": [
+    "interface StressPairs {",
+    "    i: Uint32Array;",
+    "    j: Uint32Array;",
+    "    d: Float32Array;",
+    "}"
+  ]
+}

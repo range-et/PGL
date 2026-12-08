@@ -1,0 +1,68 @@
+{
+  "slate": 3,
+  "name": "get_adjacency_matrix",
+  "language": "typescript",
+  "classOwner": "Core/Graph/Graph",
+  "intent": "Build a row-major n-by-n Float32Array adjacency matrix and matching nodeIds order.",
+  "contract": "Call const nodeIds = this.get_node_ids_order(); const n = nodeIds.length; const matrix = new Float32Array(n * n); const adj = this.get_adjacency(); map nodeIds to indices 0..n-1, then for each row i read const neighbours = adj.get(nodeIds[i])!; (NO || [] fallback!) and set matrix[i * n + j] = 1 when nbId has index j !== undefined. Return { matrix, nodeIds }.",
+  "context": [
+    "Core/Graph/Graph/get_node_ids_order",
+    "Core/Graph/Graph/get_adjacency"
+  ],
+  "cases": [
+    {
+      "code": "{ const g = await Graph.create(new Map([[10, new _Node()], [20, new _Node()]]), new Map([[0, new Edge(10, 20)], [1, new Edge(10, 999)]])); const res = g.get_adjacency_matrix(); if (JSON.stringify(res.nodeIds) !== \"[10,20]\" || JSON.stringify(Array.from(res.matrix)) !== \"[0,1,1,0]\") throw new Error(\"bad matrix\"); }",
+      "name": "adj_matrix_with_dangling"
+    }
+  ],
+  "check": [
+    "test('get_adjacency_matrix', () => {",
+    "    const g = Graph.create(",
+    "        new Map([[10, new _Node()], [20, new _Node()]]),",
+    "        new Map([[0, new Edge(10, 20)], [1, new Edge(10, 999)]])",
+    "    ).then(graph => {",
+    "        const res = graph.get_adjacency_matrix();",
+    "        expect(JSON.stringify(res.nodeIds)).toBe(\"[10,20]\");",
+    "        expect(JSON.stringify(Array.from(res.matrix))).toBe(\"[0,1,1,0]\");",
+    "    });",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Core/Graph/Graph/get_adjacency_matrix",
+    "state": "passed",
+    "timestamp": 1796552577174,
+    "sourceHash": "sha256:a67098a64cf5df3e9c76532b5dff6ea12a08fcaed160f2b31708318bdad951d5",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "code": [
+    "get_adjacency_matrix(): { matrix: Float32Array; nodeIds: number[] } {",
+    "    const nodeIds = this.get_node_ids_order();",
+    "    const n = nodeIds.length;",
+    "    const matrix = new Float32Array(n * n);",
+    "    const adj = this.get_adjacency();",
+    "    ",
+    "    const indexMap = new Map<number, number>();",
+    "    for (let i = 0; i < n; i++) {",
+    "        indexMap.set(nodeIds[i], i);",
+    "    }",
+    "    ",
+    "    for (let i = 0; i < n; i++) {",
+    "        const nodeId = nodeIds[i];",
+    "        const neighbours = adj.get(nodeId)!;",
+    "        for (const nbId of neighbours) {",
+    "            const j = indexMap.get(nbId);",
+    "            if (j !== undefined) {",
+    "                matrix[i * n + j] = 1;",
+    "            }",
+    "        }",
+    "    }",
+    "    ",
+    "    return { matrix, nodeIds };",
+    "}"
+  ]
+}

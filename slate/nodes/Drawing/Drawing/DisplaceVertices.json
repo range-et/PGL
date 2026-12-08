@@ -1,0 +1,64 @@
+{
+  "slate": 3,
+  "name": "DisplaceVertices",
+  "language": "typescript",
+  "intent": "Displace vertex Y coordinates in-place linearly proportional to a node data parameter.",
+  "contract": "Graph is in scope (do NOT import). Define helper getParam = (data: Record<string, unknown>) => { const v = data[parameter]; return typeof v === \"number\" ? v : Number(v) || 0; }; Set let max = 0; loop node of graph.nodes.values(): value = getParam(node.data as Record<string, unknown>); if (value >= max) max = value; Loop again over graph.nodes.values(): value = getParam(node.data as Record<string, unknown>); let ydisplacement = max > 0 ? (value / max) * displacement : 0; clamp ydisplacement = Math.min(displacement, Math.max(0, ydisplacement)); assign node.data.pos.y = ydisplacement.",
+  "context": [
+    "Core/Graph/Graph",
+    "Core/_Node/_Node",
+    "HelperClasses/Point/Point"
+  ],
+  "cases": [
+    {
+      "name": "displace_vertices",
+      "code": "{ const g = await Graph.create(new Map([[0, new _Node({ pos: new Point(0, 0, 0), s: '4' })], [1, new _Node({ pos: new Point(1, 0, 0), s: 2 })]]), new Map()); DisplaceVertices(g, 's', 10); if (g.nodes.get(0)!.data.pos.y !== 10 || g.nodes.get(1)!.data.pos.y !== 5) throw new Error('bad displace'); }"
+    }
+  ],
+  "check": [
+    "test('DisplaceVertices', async () => {",
+    "    const g = await Graph.create(new Map([",
+    "        [0, new _Node({ pos: new Point(0, 0, 0), s: '4' })],",
+    "        [1, new _Node({ pos: new Point(1, 0, 0), s: 2 })]",
+    "    ]), new Map());",
+    "    DisplaceVertices(g, 's', 10);",
+    "    expect(g.nodes.get(0)!.data.pos.y).toBe(10);",
+    "    expect(g.nodes.get(1)!.data.pos.y).toBe(5);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Drawing/Drawing/DisplaceVertices",
+    "state": "passed",
+    "timestamp": 1796554062584,
+    "sourceHash": "sha256:66d20d9cc18608f45a7692d1d0d7b5f578fdd929614d94f64d22f5714c9e2f64",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Drawing/Drawing.ts",
+  "exported": true,
+  "code": [
+    "export function DisplaceVertices(graph: Graph, parameter: string, displacement: number): void {",
+    "    const getParam = (data: Record<string, unknown>) => {",
+    "        const v = data[parameter];",
+    "        return typeof v === \"number\" ? v : Number(v) || 0;",
+    "    };",
+    "",
+    "    let max = 0;",
+    "    for (const node of graph.nodes.values()) {",
+    "        const value = getParam(node.data as Record<string, unknown>);",
+    "        if (value >= max) max = value;",
+    "    }",
+    "",
+    "    for (const node of graph.nodes.values()) {",
+    "        const value = getParam(node.data as Record<string, unknown>);",
+    "        let ydisplacement = max > 0 ? (value / max) * displacement : 0;",
+    "        ydisplacement = Math.min(displacement, Math.max(0, ydisplacement));",
+    "        node.data.pos.y = ydisplacement;",
+    "    }",
+    "}"
+  ]
+}

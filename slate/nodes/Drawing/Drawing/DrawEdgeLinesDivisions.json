@@ -1,0 +1,54 @@
+{
+  "slate": 3,
+  "name": "DrawEdgeLinesDivisions",
+  "language": "typescript",
+  "intent": "Subdivide all graph edges into Lines with numberOfDivs segments.",
+  "contract": "Graph, Line, line_from_start_end_divisions are in scope (do NOT import). Allocate lineMap = new Map<number, Line>(). For key of graph.edges.keys(): edge = graph.edges.get(key)!, start = graph.nodes.get(edge.start)!.data.pos, end = graph.nodes.get(edge.end)!.data.pos; set lineMap.set(key, line_from_start_end_divisions(start, end, numberOfDivs)). Return lineMap. NOTE: Graph.create(...) returns Promise<Graph>, so any check test calling Graph.create must be async and await Graph.create(...).",
+  "context": [
+    "Core/Graph/Graph",
+    "HelperClasses/Line/Line",
+    "HelperClasses/GeometryHelpers/line_from_start_end_divisions",
+    "Core/_Node/_Node",
+    "Core/Edge/Edge",
+    "HelperClasses/Point/Point"
+  ],
+  "cases": [
+    {
+      "name": "draw_edge_lines_divs",
+      "code": "{ const g = await Graph.create(new Map([[0, new _Node({ pos: new Point(0, 0, 0) })], [1, new _Node({ pos: new Point(10, 0, 0) })]]), new Map([[5, new Edge(0, 1)]])); const lm = DrawEdgeLinesDivisions(g, 2); if (lm.get(5)!.points[1].x !== 5) throw new Error('bad DrawEdgeLinesDivisions'); }"
+    }
+  ],
+  "check": [
+    "test('DrawEdgeLinesDivisions', async () => {",
+    "    const g = await Graph.create(new Map([[0, new _Node({ pos: new Point(0, 0, 0) })], [1, new _Node({ pos: new Point(10, 0, 0) })]]), new Map([[5, new Edge(0, 1)]]));",
+    "    const lm = DrawEdgeLinesDivisions(g, 2);",
+    "    expect(lm.get(5)!.points[1].x).toBe(5);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Drawing/Drawing/DrawEdgeLinesDivisions",
+    "state": "passed",
+    "timestamp": 1796554241934,
+    "sourceHash": "sha256:7e836c608109591574c4f9b2ea82da3619c0e04382ab5c1ee1fa9db155ccd43c",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Drawing/Drawing.ts",
+  "exported": true,
+  "code": [
+    "export function DrawEdgeLinesDivisions(graph: Graph, numberOfDivs: number): Map<number, Line> {",
+    "    const lineMap = new Map<number, Line>();",
+    "    for (const key of graph.edges.keys()) {",
+    "        const edge = graph.edges.get(key)!;",
+    "        const start = graph.nodes.get(edge.start)!.data.pos;",
+    "        const end = graph.nodes.get(edge.end)!.data.pos;",
+    "        lineMap.set(key, line_from_start_end_divisions(start, end, numberOfDivs));",
+    "    }",
+    "    return lineMap;",
+    "}"
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "slate": 3,
+  "name": "_prelude",
+  "language": "typescript",
+  "kind": "prelude",
+  "intent": "Import gl-matrix vec3 and define DEFAULT_OPTIONS for KamadaKawai3D.",
+  "contract": "Locked gl-matrix import and default simulation options.",
+  "context": [
+    "Simulation/KamadaKawai3D/KamadaKawai3DOptions"
+  ],
+  "locked": true,
+  "imports": [
+    "import * as glMatrix from \"gl-matrix\";"
+  ],
+  "uses": [],
+  "modulePath": "Simulation/KamadaKawai3D.ts",
+  "extension": ".ts",
+  "code": [
+    "const { vec3 } = glMatrix;",
+    "const DEFAULT_OPTIONS: Required<KamadaKawai3DOptions> = {",
+    "    simulationBound: 1000,",
+    "    cohesionValue: 1,",
+    "    repulsionValue: 1,",
+    "    centerPull: 0.1,",
+    "    iterationsPerStep: 1,",
+    "    useOctree: true,",
+    "    octreeThreshold: 64,",
+    "    octreeTheta: 0.8,",
+    "};"
+  ]
+}

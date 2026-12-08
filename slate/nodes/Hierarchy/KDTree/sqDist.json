@@ -1,0 +1,53 @@
+{
+  "slate": 3,
+  "name": "sqDist",
+  "language": "typescript",
+  "intent": "Compute squared Euclidean distance between two 3D Points.",
+  "contract": "Module-internal helper: do NOT use export keyword (keep `function sqDist`). Point is already in scope (do NOT import it). Compute dx = a.x - b.x, dy = a.y - b.y, dz = a.z - b.z and return dx * dx + dy * dy + dz * dz.",
+  "context": [
+    "HelperClasses/Point/Point"
+  ],
+  "cases": [
+    {
+      "name": "sqdist_345",
+      "code": "{ const d = sqDist(new Point(0, 0, 0), new Point(3, 4, 0)); if (d !== 25) throw new Error('expected 25'); }"
+    },
+    {
+      "name": "sqdist_zero",
+      "code": "{ if (sqDist(new Point(1, -2, 3), new Point(1, -2, 3)) !== 0) throw new Error('expected 0'); }"
+    }
+  ],
+  "check": [
+    "test('sqDist', () => {",
+    "    // Case \"sqdist_345\"",
+    "    const d1 = sqDist(new Point(0, 0, 0), new Point(3, 4, 0));",
+    "    expect(d1).toBe(25);",
+    "",
+    "    // Case \"sqdist_zero\"",
+    "    const d2 = sqDist(new Point(1, -2, 3), new Point(1, -2, 3));",
+    "    expect(d2).toBe(0);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Hierarchy/KDTree/sqDist",
+    "state": "passed",
+    "timestamp": 1796553167364,
+    "sourceHash": "sha256:9fb408de3e1ef9d4a9148509a36ff851ea1ec97129c9d67b9df9473df86e3de4",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Hierarchy/KDTree.ts",
+  "exported": false,
+  "code": [
+    "function sqDist(a: Point, b: Point): number {",
+    "    const dx = a.x - b.x;",
+    "    const dy = a.y - b.y;",
+    "    const dz = a.z - b.z;",
+    "    return dx * dx + dy * dy + dz * dz;",
+    "}"
+  ]
+}

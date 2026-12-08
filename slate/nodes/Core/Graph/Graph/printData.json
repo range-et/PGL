@@ -1,0 +1,45 @@
+{
+  "slate": 3,
+  "name": "printData",
+  "language": "typescript",
+  "classOwner": "Core/Graph/Graph",
+  "intent": "Log a summary line reporting node and edge counts.",
+  "contract": "Call console.log(\"This is a graph with \" + this.nodes.size + \" nodes and \" + this.edges.size + \" edges\");.",
+  "cases": [
+    {
+      "code": "{ const g = new Graph(new Map([[1, new _Node()]]), new Map()); const msgs: string[] = []; const orig = console.log; console.log = (m: any) => msgs.push(String(m)); try { g.printData(); } finally { console.log = orig; } if (msgs[0] !== \"This is a graph with 1 nodes and 0 edges\") throw new Error(\"bad log: \" + msgs[0]); }",
+      "name": "logs_summary"
+    }
+  ],
+  "check": [
+    "test('printData', () => {",
+    "    const g = new Graph(new Map([[1, new _Node()]]), new Map());",
+    "    const msgs: string[] = [];",
+    "    const orig = console.log;",
+    "    console.log = (m: any) => msgs.push(String(m));",
+    "    try {",
+    "        g.printData();",
+    "    } finally {",
+    "        console.log = orig;",
+    "    }",
+    "    expect(msgs[0]).toBe(\"This is a graph with 1 nodes and 0 edges\");",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Core/Graph/Graph/printData",
+    "state": "passed",
+    "timestamp": 1796552283238,
+    "sourceHash": "sha256:3386034cc6cdf4e1e9d89c40e1374571290aad2b79067cd7830ac43aae1c31dd",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "code": [
+    "printData(): void {",
+    "    console.log(\"This is a graph with \" + this.nodes.size + \" nodes and \" + this.edges.size + \" edges\");",
+    "}"
+  ]
+}

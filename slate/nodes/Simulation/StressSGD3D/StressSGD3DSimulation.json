@@ -1,0 +1,23 @@
+{
+  "slate": 3,
+  "name": "StressSGD3DSimulation",
+  "language": "typescript",
+  "kind": "type",
+  "intent": "Public simulation handle for stepping and reading StressSGD3D positions.",
+  "contract": "Exact exported interface matching Simulation/StressSGD3D.ts.",
+  "context": [
+    "HelperClasses/Point/Point"
+  ],
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Simulation/StressSGD3D.ts",
+  "exported": true,
+  "code": [
+    "export interface StressSGD3DSimulation {",
+    "    step(deltaTime: number): void;",
+    "    getPositions(): Float32Array;",
+    "    getPositionMap(): Map<number, Point>;",
+    "}"
+  ]
+}

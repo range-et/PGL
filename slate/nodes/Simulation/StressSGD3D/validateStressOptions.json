@@ -1,0 +1,84 @@
+{
+  "slate": 3,
+  "name": "validateStressOptions",
+  "language": "typescript",
+  "intent": "Merge DEFAULT_OPTIONS, supply default seed, and validate StressSGD3DOptions bounds.",
+  "contract": "Module-internal helper: do NOT add export keyword (keep `function validateStressOptions`). StressSGD3DOptions, ResolvedStressOptions, DEFAULT_OPTIONS, finiteNumber, integer are in scope (do NOT import). Compute const opts: ResolvedStressOptions = { ...DEFAULT_OPTIONS, ...options, seed: options.seed ?? Math.floor(Math.random() * 0x7fffffff) }; If (opts.dimensions !== 2 && opts.dimensions !== 3) throw new RangeError(\"dimensions must be 2 or 3\"); Call integer(opts.epochsPerStep, \"epochsPerStep\", 1); integer(opts.tMax, \"tMax\", 1); integer(opts.seed, \"seed\", -Number.MAX_SAFE_INTEGER); finiteNumber(opts.simulationBound, \"simulationBound\", 0); finiteNumber(opts.centerPull, \"centerPull\"); finiteNumber(opts.scaleBound, \"scaleBound\", 0); finiteNumber(opts.learningRate, \"learningRate\", 0); finiteNumber(opts.eps, \"eps\", Number.MIN_VALUE, 1); finiteNumber(opts.initialPreservation, \"initialPreservation\", 0, 1); If (opts.initialPositions) { if (opts.initialPositions.length !== n * 3) throw new RangeError(\"initialPositions must contain n * 3 coordinates\"); for (const value of opts.initialPositions) finiteNumber(value, \"initialPositions coordinate\"); } Return opts.",
+  "context": [
+    "Simulation/StressSGD3D/StressSGD3DOptions",
+    "Simulation/StressSGD3D/ResolvedStressOptions",
+    "HelperClasses/Validation/finiteNumber",
+    "HelperClasses/Validation/integer"
+  ],
+  "cases": [
+    {
+      "name": "validate_stress_ok",
+      "code": "{ const o = validateStressOptions({ seed: 7 }, 2); if (o.dimensions !== 2 || o.seed !== 7) throw new Error('bad opts'); }"
+    },
+    {
+      "name": "validate_stress_bad_dim",
+      "code": "{ let threw = false; try { validateStressOptions({ dimensions: 4 as 3 }, 1); } catch (e) { threw = e instanceof RangeError; } if (!threw) throw new Error('expected RangeError'); }"
+    }
+  ],
+  "check": [
+    "test('validateStressOptions', () => {",
+    "    // Case \"validate_stress_ok\"",
+    "    const o = validateStressOptions({ seed: 7 }, 2);",
+    "    expect(o.dimensions).toBe(2);",
+    "    expect(o.seed).toBe(7);",
+    "    ",
+    "    // Case \"validate_stress_bad_dim\"",
+    "    let threw = false;",
+    "    try {",
+    "        validateStressOptions({ dimensions: 4 as 3 }, 1);",
+    "    } catch (e) {",
+    "        threw = e instanceof RangeError;",
+    "    }",
+    "    expect(threw).toBe(true);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Simulation/StressSGD3D/validateStressOptions",
+    "state": "passed",
+    "timestamp": 1796553264611,
+    "sourceHash": "sha256:fe6a45d30c4455995448180bdd70393d7596d4c6e63f5d2fe0d95e044e7d55fc",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Simulation/StressSGD3D.ts",
+  "exported": false,
+  "code": [
+    "function validateStressOptions(options: StressSGD3DOptions, n: number): ResolvedStressOptions {",
+    "    const opts: ResolvedStressOptions = { ...DEFAULT_OPTIONS, ...options, seed: options.seed ?? Math.floor(Math.random() * 0x7fffffff) };",
+    "    ",
+    "    if (opts.dimensions !== 2 && opts.dimensions !== 3) {",
+    "        throw new RangeError(\"dimensions must be 2 or 3\");",
+    "    }",
+    "    ",
+    "    integer(opts.epochsPerStep, \"epochsPerStep\", 1);",
+    "    integer(opts.tMax, \"tMax\", 1);",
+    "    integer(opts.seed, \"seed\", -Number.MAX_SAFE_INTEGER);",
+    "    finiteNumber(opts.simulationBound, \"simulationBound\", 0);",
+    "    finiteNumber(opts.centerPull, \"centerPull\");",
+    "    finiteNumber(opts.scaleBound, \"scaleBound\", 0);",
+    "    finiteNumber(opts.learningRate, \"learningRate\", 0);",
+    "    finiteNumber(opts.eps, \"eps\", Number.MIN_VALUE, 1);",
+    "    finiteNumber(opts.initialPreservation, \"initialPreservation\", 0, 1);",
+    "    ",
+    "    if (opts.initialPositions) {",
+    "        if (opts.initialPositions.length !== n * 3) {",
+    "            throw new RangeError(\"initialPositions must contain n * 3 coordinates\");",
+    "        }",
+    "        for (const value of opts.initialPositions) {",
+    "            finiteNumber(value, \"initialPositions coordinate\");",
+    "        }",
+    "    }",
+    "    ",
+    "    return opts;",
+    "}"
+  ]
+}

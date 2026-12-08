@@ -1,0 +1,17 @@
+{
+  "slate": 3,
+  "name": "_prelude",
+  "language": "typescript",
+  "kind": "prelude",
+  "intent": "Barrel re-exports for Models module.",
+  "contract": "Verbatim re-exports matching Src/Models/index.ts.",
+  "context": [],
+  "locked": true,
+  "imports": [],
+  "uses": [],
+  "modulePath": "Models/index.ts",
+  "extension": ".ts",
+  "code": [
+    "export { default as Models } from \"./ErdosRenyiModel\";"
+  ]
+}

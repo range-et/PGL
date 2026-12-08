@@ -1,0 +1,54 @@
+{
+  "slate": 3,
+  "name": "rendercall",
+  "language": "typescript",
+  "classOwner": "Drawing/GraphDrawer/GraphDrawer3d",
+  "intent": "Render the scene with the active camera and update OrbitControls.",
+  "contract": "Call this.renderer.render(this.scene, this.camera); this.controls.update();.",
+  "context": [
+    "Drawing/GraphDrawer/GraphDrawer3d/constructor"
+  ],
+  "cases": [
+    {
+      "name": "render_call",
+      "code": "{ const d = new GraphDrawer3d({ canvas: {} as HTMLCanvasElement, width: 100, height: 100 }); let rendered = 0, updated = 0; d.renderer = { render: () => { rendered++; } } as unknown as THREE.WebGLRenderer; d.controls = { update: () => { updated++; } } as unknown as never; d.scene = new THREE.Scene(); d.camera = new THREE.PerspectiveCamera(); d.rendercall(); if (rendered !== 1 || updated !== 1) throw new Error('bad rendercall'); }"
+    }
+  ],
+  "check": [
+    "test('rendercall', () => {",
+    "    const d = new GraphDrawer3d({ canvas: {} as HTMLCanvasElement, width: 100, height: 100 });",
+    "    let rendered = 0, updated = 0;",
+    "    d.renderer = { render: () => { rendered++; } } as unknown as THREE.WebGLRenderer;",
+    "    d.controls = { update: () => { updated++; } } as unknown as never;",
+    "    d.scene = new THREE.Scene();",
+    "    d.camera = new THREE.PerspectiveCamera();",
+    "    d.rendercall();",
+    "    expect(rendered).toBe(1);",
+    "    expect(updated).toBe(1);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Drawing/GraphDrawer/GraphDrawer3d/rendercall",
+    "state": "passed",
+    "timestamp": 1796555518331,
+    "sourceHash": "sha256:6a7db8ed2335e1fe3dcbe3d8702fc1354ca891a80e3b1f95e30183bbb8950f69",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "imports": [
+    "import * as THREE from \"three\";"
+  ],
+  "extension": ".ts",
+  "verifyMocks": {
+    "three/examples/jsm/controls/OrbitControls": "export class OrbitControls { autoRotate = false; maxPolarAngle = 0; maxDistance = 0; minDistance = 0; enabled = true; constructor(..._a: any[]) {} update(): void {} }"
+  },
+  "code": [
+    "rendercall(): void {",
+    "    this.renderer.render(this.scene, this.camera);",
+    "    this.controls.update();",
+    "}"
+  ]
+}

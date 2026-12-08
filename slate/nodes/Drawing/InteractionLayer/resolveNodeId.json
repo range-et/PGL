@@ -1,0 +1,64 @@
+{
+  "slate": 3,
+  "name": "resolveNodeId",
+  "language": "typescript",
+  "intent": "Resolve picked node ID from a THREE.Points label attribute or InstancedMesh userData.nodeIds.",
+  "contract": "IMPORTANT: Do NOT put the `export` keyword in front of `function resolveNodeId` — write `function resolveNodeId(...)` with NO `export`. THREE is already in scope (do NOT import). Check const obj = intersection.object. If (obj instanceof THREE.Points): labelAttr = obj.geometry?.attributes?.label as THREE.BufferAttribute | undefined; if (labelAttr && intersection.index != null) return (labelAttr.array as Int32Array)[intersection.index] ?? null; return null. If (obj instanceof THREE.InstancedMesh && intersection.instanceId != null): nodeIds = (obj.userData as { nodeIds?: number[] }).nodeIds; if (nodeIds && intersection.instanceId < nodeIds.length) return nodeIds[intersection.instanceId]; return null. Return null.",
+  "cases": [
+    {
+      "name": "resolve_points_and_instanced",
+      "code": "{ const g = new THREE.BufferGeometry().setAttribute('label', new THREE.Int32BufferAttribute([42], 1)); const pts = new THREE.Points(g); if (resolveNodeId({ object: pts, distance: 1, index: 0, point: new THREE.Vector3() }) !== 42) throw new Error('bad points resolve'); const boxes = new THREE.InstancedMesh(new THREE.BoxGeometry(), new THREE.MeshBasicMaterial(), 1); boxes.userData.nodeIds = [9]; if (resolveNodeId({ object: boxes, distance: 1, instanceId: 0, point: new THREE.Vector3() }) !== 9) throw new Error('bad box resolve'); }"
+    }
+  ],
+  "check": [
+    "test('resolveNodeId', () => {",
+    "    const g = new THREE.BufferGeometry().setAttribute('label', new THREE.Int32BufferAttribute([42], 1));",
+    "    const pts = new THREE.Points(g);",
+    "    expect(resolveNodeId({ object: pts, distance: 1, index: 0, point: new THREE.Vector3() })).toBe(42);",
+    "    ",
+    "    const boxes = new THREE.InstancedMesh(new THREE.BoxGeometry(), new THREE.MeshBasicMaterial(), 1);",
+    "    boxes.userData.nodeIds = [9];",
+    "    expect(resolveNodeId({ object: boxes, distance: 1, instanceId: 0, point: new THREE.Vector3() })).toBe(9);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Drawing/InteractionLayer/resolveNodeId",
+    "state": "passed",
+    "timestamp": 1796555034758,
+    "sourceHash": "sha256:f9eab67fc5e4765dc6a39e235a60ee6870a0566931de330c5c10940b48447557",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "imports": [
+    "import * as THREE from \"three\";"
+  ],
+  "extension": ".ts",
+  "modulePath": "Drawing/InteractionLayer.ts",
+  "exported": false,
+  "code": [
+    "function resolveNodeId(intersection: THREE.Intersection): number | null {",
+    "    const obj = intersection.object;",
+    "    ",
+    "    if (obj instanceof THREE.Points) {",
+    "        const labelAttr = obj.geometry?.attributes?.label as THREE.BufferAttribute | undefined;",
+    "        if (labelAttr && intersection.index != null) {",
+    "            return (labelAttr.array as Int32Array)[intersection.index] ?? null;",
+    "        }",
+    "        return null;",
+    "    }",
+    "    ",
+    "    if (obj instanceof THREE.InstancedMesh && intersection.instanceId != null) {",
+    "        const nodeIds = (obj.userData as { nodeIds?: number[] }).nodeIds;",
+    "        if (nodeIds && intersection.instanceId < nodeIds.length) {",
+    "            return nodeIds[intersection.instanceId];",
+    "        }",
+    "        return null;",
+    "    }",
+    "    ",
+    "    return null;",
+    "}"
+  ]
+}

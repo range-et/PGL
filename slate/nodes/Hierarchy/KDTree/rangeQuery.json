@@ -1,0 +1,63 @@
+{
+  "slate": 3,
+  "name": "rangeQuery",
+  "language": "typescript",
+  "intent": "Collect nodeIds in KD-tree within squared radius dSq of center into out.",
+  "contract": "Module-internal helper: do NOT use export keyword (keep `function rangeQuery`). IMPORTANT FOR 100% COVERAGE: Do NOT add `if (!node) return;` (node is guaranteed non-null KDTNode). KDTNode, Point, sqDist, and selectAxis are in scope (do NOT import them). If sqDist(center, node.item.point) <= dSq push node.item.nodeId to out. Compute axis = selectAxis(depth) and diff = center[axis] - node.item.point[axis]. Let first = diff <= 0 ? node.left : node.right and second = diff <= 0 ? node.right : node.left. If (first) rangeQuery(first, center, dSq, depth + 1, out). If (diff * diff <= dSq && second) rangeQuery(second, center, dSq, depth + 1, out).",
+  "context": [
+    "Hierarchy/KDTree/KDTNode",
+    "HelperClasses/Point/Point",
+    "Hierarchy/KDTree/sqDist",
+    "Hierarchy/KDTree/selectAxis",
+    "Hierarchy/KDTree/buildKDT"
+  ],
+  "cases": [
+    {
+      "name": "range_query",
+      "code": "{ const items = [{ point: new Point(0, 0, 0), nodeId: 10 }, { point: new Point(3, 4, 0), nodeId: 20 }, { point: new Point(10, 0, 0), nodeId: 30 }]; const tree = buildKDT(items, 0)!; const out: number[] = []; rangeQuery(tree, new Point(0, 0, 0), 25, 0, out); out.sort((a, b) => a - b); if (out.length !== 2 || out[0] !== 10 || out[1] !== 20) throw new Error('bad rangeQuery'); }"
+    }
+  ],
+  "check": [
+    "test('rangeQuery', () => {",
+    "    const items = [",
+    "        { point: new Point(0, 0, 0), nodeId: 10 },",
+    "        { point: new Point(3, 4, 0), nodeId: 20 },",
+    "        { point: new Point(10, 0, 0), nodeId: 30 }",
+    "    ];",
+    "    const tree = buildKDT(items, 0)!;",
+    "    const out: number[] = [];",
+    "    rangeQuery(tree, new Point(0, 0, 0), 25, 0, out);",
+    "    out.sort((a, b) => a - b);",
+    "    expect(out.length).toBe(2);",
+    "    expect(out[0]).toBe(10);",
+    "    expect(out[1]).toBe(20);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Hierarchy/KDTree/rangeQuery",
+    "state": "passed",
+    "timestamp": 1796553718672,
+    "sourceHash": "sha256:9f2e2a1f8430f2049516c1bdb0de56f9d6df782633ddf2e7f352360fa4133586",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Hierarchy/KDTree.ts",
+  "exported": false,
+  "code": [
+    "function rangeQuery(node: KDTNode, center: Point, dSq: number, depth: number, out: number[]): void {",
+    "    if (sqDist(center, node.item.point) <= dSq) {",
+    "        out.push(node.item.nodeId);",
+    "    }",
+    "    const axis: 'x' | 'y' | 'z' = selectAxis(depth);",
+    "    const diff = center[axis] - node.item.point[axis];",
+    "    const first = diff <= 0 ? node.left : node.right;",
+    "    const second = diff <= 0 ? node.right : node.left;",
+    "    if (first) rangeQuery(first, center, dSq, depth + 1, out);",
+    "    if (diff * diff <= dSq && second) rangeQuery(second, center, dSq, depth + 1, out);",
+    "}"
+  ]
+}

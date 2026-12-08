@@ -1,0 +1,70 @@
+{
+  "slate": 3,
+  "name": "DrawThickPathFromNodeIds",
+  "language": "typescript",
+  "intent": "Draw a thick path through ordered pathNodeIds using graph positions.",
+  "contract": "THREE, Graph, Point, Line, createThickEdgesGroup are in scope (do NOT import). Get pmap = graph.get_position_map(); pathPoints = pathNodeIds.map((id) => pmap.get(id)).filter((p): p is Point => p != null). If (pathPoints.length < 2) return new THREE.Group(). Create pathLine = new Line(pathPoints); return createThickEdgesGroup(new Map([[0, pathLine]]), bounds, color, thickness).",
+  "context": [
+    "Core/Graph/Graph",
+    "HelperClasses/Point/Point",
+    "HelperClasses/Line/Line",
+    "Drawing/ThickLine/createThickEdgesGroup",
+    "Core/_Node/_Node"
+  ],
+  "cases": [
+    {
+      "name": "thick_path",
+      "code": "{ const g = await Graph.create(new Map([[0, new _Node({ pos: new Point(0, 0, 0) })], [1, new _Node({ pos: new Point(5, 0, 0) })]]), new Map()); if (DrawThickPathFromNodeIds(g, 1, [99]).children.length !== 0 || DrawThickPathFromNodeIds(g, 1, [0, 1]).children.length !== 1) throw new Error('bad thick path'); }"
+    }
+  ],
+  "check": [
+    "test('DrawThickPathFromNodeIds', async () => {",
+    "    const g = await Graph.create(",
+    "        new Map([",
+    "            [0, new _Node({ pos: new Point(0, 0, 0) })],",
+    "            [1, new _Node({ pos: new Point(5, 0, 0) })]",
+    "        ]),",
+    "        new Map()",
+    "    );",
+    "",
+    "    const emptyPath = DrawThickPathFromNodeIds(g, 1, [99]);",
+    "    expect(emptyPath.children.length).toBe(0);",
+    "",
+    "    const validPath = DrawThickPathFromNodeIds(g, 1, [0, 1]);",
+    "    expect(validPath.children.length).toBe(1);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Drawing/ThreeJSDrawer/DrawThickPathFromNodeIds",
+    "state": "passed",
+    "timestamp": 1796554332251,
+    "sourceHash": "sha256:de545f71b43ca53c62c4b887fa25d140d1a34c3d6a5f0a0e6c810c811648afc3",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2,
+    "retryCount": 1
+  },
+  "describedBy": "human",
+  "locked": false,
+  "imports": [
+    "import * as THREE from \"three\";"
+  ],
+  "extension": ".ts",
+  "modulePath": "Drawing/ThreeJSDrawer.ts",
+  "exported": true,
+  "code": [
+    "export function DrawThickPathFromNodeIds(graph: Graph, bounds: number, pathNodeIds: number[], color: number = 0xffffff, thickness: number = 5): THREE.Group {",
+    "    const pmap = graph.get_position_map();",
+    "    const pathPoints = pathNodeIds",
+    "        .map((id) => pmap.get(id))",
+    "        .filter((p): p is Point => p != null);",
+    "",
+    "    if (pathPoints.length < 2) {",
+    "        return new THREE.Group();",
+    "    }",
+    "",
+    "    const pathLine = new Line(pathPoints);",
+    "    return createThickEdgesGroup(new Map([[0, pathLine]]), bounds, color, thickness);",
+    "}"
+  ]
+}

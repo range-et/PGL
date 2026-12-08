@@ -1,0 +1,30 @@
+{
+  "slate": 3,
+  "name": "_prelude",
+  "language": "typescript",
+  "kind": "prelude",
+  "intent": "Default options constant for StressSGD3D simulation.",
+  "contract": "Locked DEFAULT_OPTIONS matching StressSGD3D.ts.",
+  "context": [
+    "Simulation/StressSGD3D/StressSGD3DOptions"
+  ],
+  "locked": true,
+  "imports": [],
+  "uses": [],
+  "modulePath": "Simulation/StressSGD3D.ts",
+  "extension": ".ts",
+  "code": [
+    "const DEFAULT_OPTIONS: Omit<Required<StressSGD3DOptions>, \"initialPositions\" | \"seed\"> = {",
+    "    dimensions: 2,",
+    "    simulationBound: 1,",
+    "    epochsPerStep: 1,",
+    "    centerPull: 0,",
+    "    scaleBound: 0,",
+    "    useSchedule: true,",
+    "    learningRate: 0.08,",
+    "    tMax: 80,",
+    "    eps: 0.01,",
+    "    initialPreservation: 0,",
+    "};"
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "slate": 3,
+  "name": "ClusterResult",
+  "language": "typescript",
+  "kind": "type",
+  "intent": "Result of graph node clustering with cluster ID mapping, centroids, and ordered IDs.",
+  "contract": "Exact exported interface referencing Point.",
+  "context": [
+    "HelperClasses/Point/Point"
+  ],
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Hierarchy/types.ts",
+  "exported": true,
+  "code": [
+    "export interface ClusterResult {",
+    "    nodeToCluster: Map<number, number>;",
+    "    clusterCentroids: Map<number, Point>;",
+    "    clusterIds: number[];",
+    "}"
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "slate": 3,
+  "name": "apply_drawing_maps",
+  "language": "typescript",
+  "classOwner": "Core/Graph/Graph",
+  "intent": "Apply optional node position map and edge line map to the graph.",
+  "contract": "Point and Line are already in scope (do NOT import). If (layout.pmap) this.apply_position_map(layout.pmap); if (layout.emap) this.apply_edge_pos_maps(layout.emap);.",
+  "context": [
+    "Core/Graph/Graph/apply_position_map",
+    "Core/Graph/Graph/apply_edge_pos_maps",
+    "HelperClasses/Point/Point",
+    "HelperClasses/Line/Line"
+  ],
+  "cases": [
+    {
+      "code": "{ const g = new Graph(new Map([[0, new _Node()]]), new Map([[0, new Edge(0, 0)]])); g.apply_drawing_maps({}); g.apply_drawing_maps({ pmap: new Map([[0, new Point(1, 2, 3)]]), emap: new Map([[0, new Line([new Point(0, 0, 0)])]]) }); if (g.nodes.get(0)!.data.pos.x !== 1 || !g.edges.get(0)!.data.ldata) throw new Error(\"bad apply_drawing_maps\"); }",
+      "name": "apply_both_and_empty"
+    }
+  ],
+  "check": [
+    "test('apply_drawing_maps', () => {",
+    "    const g = new Graph(new Map([[0, new _Node()]]), new Map([[0, new Edge(0, 0)]]));",
+    "    g.apply_drawing_maps({});",
+    "    g.apply_drawing_maps({ pmap: new Map([[0, new Point(1, 2, 3)]]), emap: new Map([[0, new Line([new Point(0, 0, 0)])]]) });",
+    "    if (g.nodes.get(0)!.data.pos.x !== 1 || !g.edges.get(0)!.data.ldata) throw new Error(\"bad apply_drawing_maps\");",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Core/Graph/Graph/apply_drawing_maps",
+    "state": "passed",
+    "timestamp": 1796552338994,
+    "sourceHash": "sha256:254791bf7196a6ecc189db5cc8573128542182f8cb42791ef2b18642c542dbd5",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "code": [
+    "apply_drawing_maps(layout: { pmap?: Map<number, Point>; emap?: Map<number, Line> }): void {",
+    "    if (layout.pmap) this.apply_position_map(layout.pmap);",
+    "    if (layout.emap) this.apply_edge_pos_maps(layout.emap);",
+    "}"
+  ]
+}

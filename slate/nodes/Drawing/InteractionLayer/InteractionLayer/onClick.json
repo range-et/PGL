@@ -1,0 +1,68 @@
+{
+  "slate": 3,
+  "name": "onClick",
+  "language": "typescript",
+  "classOwner": "Drawing/InteractionLayer/InteractionLayer",
+  "intent": "Handle click events by picking node/edge unless click followed a drag.",
+  "contract": "buildNodePickDetails and buildEdgePickDetails are in scope (do NOT import). If (this.wasDragging) { this.wasDragging = false; return; } Call this.getMouseNDC(event); const { nodeId, edgeId } = this.pick(); If (nodeId != null && this.options.onNodeClick) this.options.onNodeClick(buildNodePickDetails(this.graph, nodeId)); If (edgeId != null && this.options.onEdgeClick) { const details = buildEdgePickDetails(this.graph, edgeId); if (details) this.options.onEdgeClick(details); }",
+  "context": [
+    "Core/Graph/Graph",
+    "Drawing/InteractionLayer/buildNodePickDetails",
+    "Drawing/InteractionLayer/buildEdgePickDetails",
+    "Drawing/InteractionLayer/InteractionLayer/getMouseNDC",
+    "Drawing/InteractionLayer/InteractionLayer/pick",
+    "Drawing/InteractionLayer/InteractionLayer/constructor"
+  ],
+  "cases": [
+    {
+      "name": "click_node",
+      "code": "{ const dom = Object.assign(new EventTarget(), { offsetWidth: 100, offsetHeight: 100 }) as unknown as HTMLElement; const g = new Graph(new Map(), new Map()); let clicked = -1; const l = new InteractionLayer(new THREE.Scene(), new THREE.PerspectiveCamera(), dom, g, { graph: g, onNodeClick: (d) => { clicked = d.nodeId; } }); (l as unknown as { pick(): { nodeId: number | null; edgeId: number | null } }).pick = () => ({ nodeId: 5, edgeId: null }); dom.dispatchEvent(Object.assign(new Event('click'), { offsetX: 50, offsetY: 50 })); if (clicked !== 5) throw new Error('bad click'); }"
+    }
+  ],
+  "check": [
+    "test('onClick', () => {",
+    "    const dom = Object.assign(new EventTarget(), { offsetWidth: 100, offsetHeight: 100 }) as unknown as HTMLElement;",
+    "    const g = new Graph(new Map(), new Map());",
+    "    let clicked = -1;",
+    "    const l = new InteractionLayer(new THREE.Scene(), new THREE.PerspectiveCamera(), dom, g, { graph: g, onNodeClick: (d) => { clicked = d.nodeId; } });",
+    "    (l as unknown as { pick(): { nodeId: number | null; edgeId: number | null } }).pick = () => ({ nodeId: 5, edgeId: null });",
+    "    dom.dispatchEvent(Object.assign(new Event('click'), { offsetX: 50, offsetY: 50 }));",
+    "    expect(clicked).toBe(5);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Drawing/InteractionLayer/InteractionLayer/onClick",
+    "state": "passed",
+    "timestamp": 1796555387160,
+    "sourceHash": "sha256:fa71bfaa4b9b0e23743d6079b6e714f59043700bfa9dcd69ace59c74188c64f9",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "imports": [
+    "import * as THREE from \"three\";"
+  ],
+  "extension": ".ts",
+  "verifyMocks": {
+    "three/examples/jsm/controls/OrbitControls": "export class OrbitControls { enabled = true; autoRotate = false; maxPolarAngle = 0; maxDistance = 0; minDistance = 0; constructor(_cam?: unknown, _dom?: unknown) {} update(): void {} }"
+  },
+  "code": [
+    "private onClick(event: MouseEvent): void {",
+    "    if (this.wasDragging) {",
+    "        this.wasDragging = false;",
+    "        return;",
+    "    }",
+    "    this.getMouseNDC(event);",
+    "    const { nodeId, edgeId } = this.pick();",
+    "    if (nodeId != null && this.options.onNodeClick) {",
+    "        this.options.onNodeClick(buildNodePickDetails(this.graph, nodeId));",
+    "    }",
+    "    if (edgeId != null && this.options.onEdgeClick) {",
+    "        const details = buildEdgePickDetails(this.graph, edgeId);",
+    "        if (details) this.options.onEdgeClick(details);",
+    "    }",
+    "}"
+  ]
+}

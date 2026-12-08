@@ -1,0 +1,49 @@
+{
+  "slate": 3,
+  "name": "clusterByDistance",
+  "language": "typescript",
+  "intent": "Cluster a Graph by Euclidean distance threshold and return the simplified Graph.",
+  "contract": "Graph, ClusterByDistanceOptions, createKDDistanceStrategy, buildSimplifiedGraph are in scope (do NOT import them). Call const result = createKDDistanceStrategy().cluster(graph, options); return buildSimplifiedGraph(graph, result);.",
+  "context": [
+    "Core/Graph/Graph",
+    "Hierarchy/types/ClusterByDistanceOptions",
+    "Hierarchy/KDDistanceStrategy/createKDDistanceStrategy",
+    "Hierarchy/buildSimplifiedGraph/buildSimplifiedGraph",
+    "Core/_Node/_Node",
+    "HelperClasses/Point/Point"
+  ],
+  "cases": [
+    {
+      "name": "cluster_distance",
+      "code": "{ const g = await Graph.create(new Map([[0, new _Node({ pos: new Point(0, 0, 0) })], [1, new _Node({ pos: new Point(1, 0, 0) })]]), new Map()); const sg = await clusterByDistance(g, { distanceThreshold: 2 }); if (sg.nodes.size !== 1) throw new Error('expected 1 cluster'); }"
+    }
+  ],
+  "check": [
+    "test('clusterByDistance', async () => {",
+    "    const g = await Graph.create(new Map([[0, new _Node({ pos: new Point(0, 0, 0) })], [1, new _Node({ pos: new Point(1, 0, 0) })]]), new Map());",
+    "    const sg = await clusterByDistance(g, { distanceThreshold: 2 });",
+    "    expect(sg.nodes.size).toBe(1);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Hierarchy/index/clusterByDistance",
+    "state": "passed",
+    "timestamp": 1796553217751,
+    "sourceHash": "sha256:f04ac31d2f9f9774db1eb2d492868919979677a73826c2aed186878d551a42df",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Hierarchy/index.ts",
+  "exported": true,
+  "code": [
+    "export async function clusterByDistance(graph: Graph, options: ClusterByDistanceOptions): Promise<Graph> {",
+    "    const strategy = createKDDistanceStrategy();",
+    "    const result = strategy.cluster(graph, options);",
+    "    return buildSimplifiedGraph(graph, result);",
+    "}"
+  ]
+}

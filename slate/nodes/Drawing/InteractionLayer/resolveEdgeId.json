@@ -1,0 +1,53 @@
+{
+  "slate": 3,
+  "name": "resolveEdgeId",
+  "language": "typescript",
+  "intent": "Resolve picked edge ID from segmentEdgeIds userData or single edgeId userData.",
+  "contract": "IMPORTANT: Do NOT put the `export` keyword in front of `function resolveEdgeId` — write `function resolveEdgeId(...)` with NO `export`. THREE is already in scope (do NOT import). Destructure const { edgeId, segmentEdgeIds } = intersection.object.userData as { edgeId?: number; segmentEdgeIds?: number[] }; if (segmentEdgeIds && intersection.index != null) return segmentEdgeIds[Math.floor(intersection.index / 2)] ?? null; return edgeId != null ? edgeId : null;.",
+  "cases": [
+    {
+      "name": "resolve_segment_and_single",
+      "code": "{ const obj = new THREE.Object3D(); obj.userData.segmentEdgeIds = [7, 9]; if (resolveEdgeId({ object: obj, distance: 1, index: 2, point: new THREE.Vector3() }) !== 9) throw new Error('bad segment resolve'); const obj2 = new THREE.Object3D(); obj2.userData.edgeId = 5; if (resolveEdgeId({ object: obj2, distance: 1, point: new THREE.Vector3() }) !== 5) throw new Error('bad edgeId resolve'); }"
+    }
+  ],
+  "check": [
+    "test('resolveEdgeId', () => {",
+    "    const obj = new THREE.Object3D();",
+    "    obj.userData.segmentEdgeIds = [7, 9];",
+    "    if (resolveEdgeId({ object: obj, distance: 1, index: 2, point: new THREE.Vector3() }) !== 9) {",
+    "        throw new Error('bad segment resolve');",
+    "    }",
+    "    const obj2 = new THREE.Object3D();",
+    "    obj2.userData.edgeId = 5;",
+    "    if (resolveEdgeId({ object: obj2, distance: 1, point: new THREE.Vector3() }) !== 5) {",
+    "        throw new Error('bad edgeId resolve');",
+    "    }",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Drawing/InteractionLayer/resolveEdgeId",
+    "state": "passed",
+    "timestamp": 1796555033570,
+    "sourceHash": "sha256:79a353c8217b641c84cca2e321407e847c14bc61f85be7776ca6b7754be3be42",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "imports": [
+    "import * as THREE from \"three\";"
+  ],
+  "extension": ".ts",
+  "modulePath": "Drawing/InteractionLayer.ts",
+  "exported": false,
+  "code": [
+    "function resolveEdgeId(intersection: THREE.Intersection): number | null {",
+    "    const { edgeId, segmentEdgeIds } = intersection.object.userData as { edgeId?: number; segmentEdgeIds?: number[] };",
+    "    if (segmentEdgeIds && intersection.index != null) {",
+    "        return segmentEdgeIds[Math.floor(intersection.index / 2)] ?? null;",
+    "    }",
+    "    return edgeId != null ? edgeId : null;",
+    "}"
+  ]
+}

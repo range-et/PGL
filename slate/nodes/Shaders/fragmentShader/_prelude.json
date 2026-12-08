@@ -1,0 +1,30 @@
+{
+  "slate": 3,
+  "name": "_prelude",
+  "language": "typescript",
+  "kind": "prelude",
+  "intent": "GLSL fragment shader template string for textured point-cloud rendering.",
+  "contract": "Exports fragmentShader string verbatim with color, pointTexture, alpha, and colorspace_fragment include.",
+  "context": [],
+  "locked": true,
+  "imports": [],
+  "uses": [],
+  "modulePath": "Shaders/fragmentShader.glsl.ts",
+  "extension": ".ts",
+  "code": [
+    "export const fragmentShader = `",
+    "uniform vec3 color;",
+    "uniform sampler2D pointTexture;",
+    "uniform float alpha;",
+    "",
+    "varying vec3 vColor;",
+    "",
+    "void main() {",
+    "    gl_FragColor = vec4( color * vColor, alpha );",
+    "    gl_FragColor = gl_FragColor * texture2D( pointTexture, gl_PointCoord );",
+    "    // colors are linear (THREE.Color); convert to the renderer's output color space",
+    "    #include <colorspace_fragment>",
+    "}",
+    "`;"
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "slate": 3,
+  "name": "MovePmap",
+  "language": "typescript",
+  "intent": "Return a new Map translating each Point by displacement without mutating inputs.",
+  "contract": "IMPORTANT: Do NOT put the `export` keyword in front of `function MovePmap` — write `function MovePmap(...)` with NO `export`. Point is in scope (do NOT import). Allocate newPmap = new Map<number, Point>(), loop node of nodeMap.keys(), get p = nodeMap.get(node)!, set newPmap.set(node, new Point(p.x + displacement.x, p.y + displacement.y, p.z + displacement.z)). Return newPmap.",
+  "context": [
+    "HelperClasses/Point/Point"
+  ],
+  "cases": [
+    {
+      "name": "move_pmap",
+      "code": "{ const m = MovePmap(new Map([[1, new Point(1, 2, 3)]]), new Point(4, -1, 2)); if (m.get(1)!.x !== 5 || m.get(1)!.y !== 1 || m.get(1)!.z !== 5) throw new Error('bad move pmap'); }"
+    }
+  ],
+  "check": [
+    "test('MovePmap', () => {",
+    "    const m = MovePmap(new Map([[1, new Point(1, 2, 3)]]), new Point(4, -1, 2));",
+    "    expect(m.get(1)!.x).toBe(5);",
+    "    expect(m.get(1)!.y).toBe(1);",
+    "    expect(m.get(1)!.z).toBe(5);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Drawing/Drawing/MovePmap",
+    "state": "passed",
+    "timestamp": 1796554092912,
+    "sourceHash": "sha256:d6b15edfcb02e6e9da5d8aeb3484e2ca3140f9d643183e4507e6134cc6cd1b65",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Drawing/Drawing.ts",
+  "exported": false,
+  "code": [
+    "function MovePmap(nodeMap: Map<number, Point>, displacement: Point): Map<number, Point> {",
+    "    const newPmap = new Map<number, Point>();",
+    "    for (const node of nodeMap.keys()) {",
+    "        const p = nodeMap.get(node)!;",
+    "        newPmap.set(node, new Point(p.x + displacement.x, p.y + displacement.y, p.z + displacement.z));",
+    "    }",
+    "    return newPmap;",
+    "}"
+  ]
+}

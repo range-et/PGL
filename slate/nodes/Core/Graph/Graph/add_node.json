@@ -1,0 +1,41 @@
+{
+  "slate": 3,
+  "name": "add_node",
+  "language": "typescript",
+  "classOwner": "Core/Graph/Graph",
+  "intent": "Insert or replace a _Node in this.nodes by nodeID.",
+  "contract": "Call this.nodes.set(nodeID, data);.",
+  "context": [
+    "Core/_Node/_Node"
+  ],
+  "cases": [
+    {
+      "code": "{ const g = new Graph(new Map(), new Map()); g.add_node(7, new _Node({ tag: \"a\" })); if (g.nodes.get(7)?.data.tag !== \"a\") throw new Error(\"missing node\"); }",
+      "name": "adds_node"
+    }
+  ],
+  "check": [
+    "test('add_node', () => {",
+    "    const g = new Graph(new Map(), new Map());",
+    "    g.add_node(7, new _Node({ tag: \"a\" }));",
+    "    expect(g.nodes.get(7)?.data.tag).toBe(\"a\");",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Core/Graph/Graph/add_node",
+    "state": "passed",
+    "timestamp": 1796552268408,
+    "sourceHash": "sha256:21504e0a34f92815316b6cfb3897b29c4db2be6a40c9f5539af2a0debdb7295a",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "code": [
+    "add_node(nodeID: number, data: _Node): void {",
+    "    this.nodes.set(nodeID, data);",
+    "}"
+  ]
+}

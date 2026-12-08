@@ -1,0 +1,63 @@
+{
+  "slate": 3,
+  "name": "constructor",
+  "language": "typescript",
+  "classOwner": "Drawing/GraphDrawer/GraphDrawer3d",
+  "intent": "Initialize GraphDrawer3d canvas, dimensions, scene resource maps, and optional graph.",
+  "contract": "Set this.canvas = GraphDrawerOptions3d.canvas; this.width = GraphDrawerOptions3d.width; this.height = GraphDrawerOptions3d.height; this.geometryMap = new Map(); this.materialMap = new Map(); this.meshMap = new Map(); this.graphs = new Map(); if (GraphDrawerOptions3d.graph) this.graphs.set(0, GraphDrawerOptions3d.graph);.",
+  "context": [
+    "Core/Graph/Graph",
+    "Drawing/GraphDrawer/GraphDrawer3dOptions"
+  ],
+  "cases": [
+    {
+      "name": "construct_drawer",
+      "code": "{ const d = new GraphDrawer3d({ canvas: {} as HTMLCanvasElement, width: 800, height: 600 }); if (d.width !== 800 || d.graphs.size !== 0) throw new Error('bad construct'); }"
+    }
+  ],
+  "check": [
+    "test('constructor', () => {",
+    "    const d = new GraphDrawer3d({ canvas: {} as HTMLCanvasElement, width: 800, height: 600 });",
+    "    expect(d.width).toBe(800);",
+    "    expect(d.height).toBe(600);",
+    "    expect(d.geometryMap instanceof Map).toBe(true);",
+    "    expect(d.materialMap instanceof Map).toBe(true);",
+    "    expect(d.meshMap instanceof Map).toBe(true);",
+    "    expect(d.graphs instanceof Map).toBe(true);",
+    "    expect(d.graphs.size).toBe(0);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Drawing/GraphDrawer/GraphDrawer3d/constructor",
+    "state": "passed",
+    "timestamp": 1796555493015,
+    "sourceHash": "sha256:72d73eed4b224191e24db77e42cf31d1d6c46790a1e5aabb5a59157a89f476f5",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "imports": [
+    "import * as THREE from \"three\";",
+    "import { OrbitControls } from \"three/examples/jsm/controls/OrbitControls\";"
+  ],
+  "extension": ".ts",
+  "verifyMocks": {
+    "three/examples/jsm/controls/OrbitControls": "export class OrbitControls { autoRotate = false; maxPolarAngle = 0; maxDistance = 0; minDistance = 0; enabled = true; constructor(..._a: any[]) {} update(): void {} }"
+  },
+  "code": [
+    "constructor(GraphDrawerOptions3d: GraphDrawer3dOptions) {",
+    "    this.canvas = GraphDrawerOptions3d.canvas;",
+    "    this.width = GraphDrawerOptions3d.width;",
+    "    this.height = GraphDrawerOptions3d.height;",
+    "    this.geometryMap = new Map();",
+    "    this.materialMap = new Map();",
+    "    this.meshMap = new Map();",
+    "    this.graphs = new Map();",
+    "    if (GraphDrawerOptions3d.graph) {",
+    "        this.graphs.set(0, GraphDrawerOptions3d.graph);",
+    "    }",
+    "}"
+  ]
+}

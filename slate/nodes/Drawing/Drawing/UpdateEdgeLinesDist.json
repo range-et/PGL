@@ -1,0 +1,53 @@
+{
+  "slate": 3,
+  "name": "UpdateEdgeLinesDist",
+  "language": "typescript",
+  "intent": "Recompute and store distance-subdivided Line ldata on every graph edge in-place.",
+  "contract": "Graph and line_from_start_end_distance are in scope (do NOT import). For key of graph.edges.keys(): edge = graph.edges.get(key)!, start = graph.nodes.get(edge.start)!.data.pos, end = graph.nodes.get(edge.end)!.data.pos, edge.data.ldata = line_from_start_end_distance(start, end, divDistance). NOTE: Graph.create(...) returns Promise<Graph>, so any check test calling Graph.create must be async and await Graph.create(...).",
+  "context": [
+    "Core/Graph/Graph",
+    "HelperClasses/GeometryHelpers/line_from_start_end_distance",
+    "Core/_Node/_Node",
+    "Core/Edge/Edge",
+    "HelperClasses/Point/Point"
+  ],
+  "cases": [
+    {
+      "name": "update_edge_dist",
+      "code": "{ const g = await Graph.create(new Map([[0, new _Node({ pos: new Point(0, 0, 0) })], [1, new _Node({ pos: new Point(10, 0, 0) })]]), new Map([[0, new Edge(0, 1)]])); UpdateEdgeLinesDist(g, 5); if (g.edges.get(0)!.data.ldata!.points.length < 2) throw new Error('bad UpdateEdgeLinesDist'); }"
+    }
+  ],
+  "check": [
+    "test('UpdateEdgeLinesDist', async () => {",
+    "    const g = await Graph.create(new Map([[0, new _Node({ pos: new Point(0, 0, 0) })], [1, new _Node({ pos: new Point(10, 0, 0) })]]), new Map([[0, new Edge(0, 1)]]));",
+    "    UpdateEdgeLinesDist(g, 5);",
+    "    expect(g.edges.get(0)!.data.ldata!.points.length).toBeGreaterThanOrEqual(2);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Drawing/Drawing/UpdateEdgeLinesDist",
+    "state": "passed",
+    "timestamp": 1796554244910,
+    "sourceHash": "sha256:9fbdc691a0de2345a60e769106a0dcd1684a150d145b5ccf80ab08fd01d7e2fa",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Drawing/Drawing.ts",
+  "exported": true,
+  "code": [
+    "export function UpdateEdgeLinesDist(graph: Graph, divDistance: number): void {",
+    "    finiteNumber(divDistance, \"divDistance\", Number.MIN_VALUE);",
+    "    for (const edge of graph.edges.values()) {",
+    "        const startNode = graph.nodes.get(edge.start)!;",
+    "        const endNode = graph.nodes.get(edge.end)!;",
+    "        const start = startNode.data.pos;",
+    "        const end = endNode.data.pos;",
+    "        edge.data.ldata = line_from_start_end_distance(start, end, divDistance);",
+    "    }",
+    "}"
+  ]
+}

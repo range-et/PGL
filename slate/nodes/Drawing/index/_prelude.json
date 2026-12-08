@@ -1,0 +1,19 @@
+{
+  "slate": 3,
+  "name": "_prelude",
+  "language": "typescript",
+  "kind": "prelude",
+  "intent": "Barrel re-exports for Drawing module.",
+  "contract": "Verbatim re-exports matching Src/Drawing/index.ts.",
+  "context": [],
+  "locked": true,
+  "imports": [],
+  "uses": [],
+  "modulePath": "Drawing/index.ts",
+  "extension": ".ts",
+  "code": [
+    "export { default as Drawing } from \"./Drawing\";",
+    "export { default as ThreeWrapper } from \"./ThreeJSDrawer\";",
+    "export { default as GraphDrawer } from \"./GraphDrawer\";"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "slate": 3,
+  "name": "MutableVerticesResult",
+  "language": "typescript",
+  "kind": "type",
+  "intent": "Result object for mutable point-cloud vertices with updatePositions callback.",
+  "contract": "Exact exported interface referencing THREE.Group and Point.",
+  "context": [
+    "HelperClasses/Point/Point"
+  ],
+  "imports": [
+    "import * as THREE from \"three\";"
+  ],
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Drawing/ThreeJSDrawer.ts",
+  "exported": true,
+  "code": [
+    "export interface MutableVerticesResult {",
+    "    group: THREE.Group;",
+    "    updatePositions(positions: Float32Array | Map<number, Point>): void;",
+    "}"
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "slate": 3,
+  "name": "OctreeCell",
+  "language": "typescript",
+  "kind": "type",
+  "intent": "Barnes-Hut 3D octree cell storing center of mass, count, half-width, children, or single leaf point.",
+  "contract": "Exact exported interface matching Simulation/Octree.ts.",
+  "context": [
+    "Simulation/Octree/OctreePoint"
+  ],
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Simulation/Octree.ts",
+  "exported": true,
+  "code": [
+    "export interface OctreeCell {",
+    "    cx: number;",
+    "    cy: number;",
+    "    cz: number;",
+    "    count: number;",
+    "    size: number;",
+    "    children: OctreeCell[] | null;",
+    "    point: OctreePoint | null;",
+    "}"
+  ]
+}

@@ -10,6 +10,12 @@ Leveraging the power of WebGL, PGL offers an efficient and interactive solution 
 
 ![PGL graph animation](graph_animation.gif)
 
+## What's new in 3.1
+
+- **Stricter numeric & parser validation (`RangeError`):** Graph generation, geometry subdivision/centroid, KD-tree queries, matrix helpers, simulation options (`KamadaKawai3D` / `StressSGD3D`), and OBJ/edge-list loaders now validate bounds cleanly instead of silently corrupting output. See [CHANGELOG.md](CHANGELOG.md#validation-and-migration-notes) for the full caller list.
+- **Correctness & demo fixes:** Fixed node `-1` shortest-path root collisions, parallel-edge removal and adjacency rebuilds, structural `{ x, y, z }` movement, OBJ tab/non-finite handling, Octree center-of-mass descent, and example hover/growth/custom-layout bugs.
+- **Full verification & Slate Two-Tier architecture:** Enforces 100% per-file code coverage, >=80% Stryker mutation score, and an automated 19-page Chrome WebGL walkthrough (`npm run test:examples`), with all 42 `Src/` modules compiled from `slate/nodes/`.
+
 ## What's new in 3.0
 
 - **three.js is a peer dependency.** Install it next to PGL (`npm i plebeiangraphlibrary three`); the npm build no longer bundles it, so your app and PGL share one instance. `Build/pgl_standalone.js` still bundles three.js for use without a bundler.
@@ -499,16 +505,22 @@ than converted into truncated IDs or dangling mesh edges.
 
 ## Usage / Installation
 
-Install it from the npm repository. Note that this method needs a npm folder to be set up with a build tool like parcel to package the visualizations
+### Consumer runtime requirements
+
+- Browser or environment with WebGL (tested in Chrome, Firefox, and Edge)
+- `three >= 0.170.0` (peer dependency) and `gl-matrix ^3.4.3` when consuming the npm ESM/CJS builds with a bundler:
 
 ```
 npm i plebeiangraphlibrary three
 ```
-There is a boiler plate example of this in [repository](https://github.com/range-et/pgl_example)
 
-`three` (>= 0.170) is a peer dependency: the npm build imports it from your project instead of bundling it, so your app and PGL share one copy of three.js.
+There is a boilerplate example of this in [repository](https://github.com/range-et/pgl_example).
 
-Or head over to the GitHub, download the pgl_standalone.js [Builds](https://github.com/range-et/PGL/tree/main/Build) file (three.js included) and then start using it as a standalone module without a bundler.
+The npm builds (`Build/pgl_module.js`, `Build/pgl.js`) import `three` and `gl-matrix` from your project rather than bundling them, so your app and PGL share one copy of three.js. Without a bundler, download `Build/pgl_standalone.js` (and the lazy `dwt_1005` chunk if calling `LoadDwt1005`) from [Builds](https://github.com/range-et/PGL/tree/main/Build).
+
+### Development toolchain requirements
+
+- Node 22 LTS (`>=22.18`) or `24.11+` (`.nvmrc` selects Node 22) and `npm ci` to run TypeScript checks, Vitest, Stryker mutation testing, and headless Chrome verification. See [CONTRIBUTING.md](CONTRIBUTING.md#automated-verification).
 
 ## More examples
 
@@ -540,7 +552,7 @@ Contributions are welcome to the plebeian Graph Library (PGL)! Whether you're fi
 
 * Improving Documentation: Good documentation is crucial for any project. If you see an area that needs improvement or have ideas for new content, don't hesitate to reach out and open an issue.
 
-Also remember to check out the contributions file where there are more details on how to contribute to the project.
+Also remember to check out [CONTRIBUTING.md](CONTRIBUTING.md) for the Slate-first workflow (`slate/nodes/` -> `slate_compile` -> `Src/`), verification requirements, and release checklist.
 
 Remember to follow our Code of Conduct to ensure a welcoming and inclusive environment for everyone
 

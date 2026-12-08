@@ -1,0 +1,19 @@
+{
+  "slate": 3,
+  "name": "ResolvedStressOptions",
+  "language": "typescript",
+  "kind": "type",
+  "intent": "Resolved options type for StressSGD3D with required fields except optional initialPositions.",
+  "contract": "Internal type alias referencing StressSGD3DOptions.",
+  "context": [
+    "Simulation/StressSGD3D/StressSGD3DOptions"
+  ],
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Simulation/StressSGD3D.ts",
+  "exported": false,
+  "code": [
+    "type ResolvedStressOptions = Omit<Required<StressSGD3DOptions>, \"initialPositions\"> & { initialPositions?: Float32Array };"
+  ]
+}

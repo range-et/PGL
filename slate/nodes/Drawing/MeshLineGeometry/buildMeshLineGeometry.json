@@ -1,0 +1,82 @@
+{
+  "slate": 3,
+  "name": "buildMeshLineGeometry",
+  "language": "typescript",
+  "intent": "Build one BufferGeometry ribbon with position, positionPrev, positionNext, side, and index attributes for all polylines with length >= 2.",
+  "contract": "THREE, MESHLINE_MAX_UINT16, and appendPolylineRibbon are already in scope (do NOT import them). Keep concise under 40 lines using appendPolylineRibbon. Count vertexCount += line.length * 2 and indexCount += (line.length - 1) * 6 across polylines where line.length >= 2. Allocate posArr, prevArr, nextArr (Float32Array vertexCount*3), sideArr (Float32Array vertexCount), indices = vertexCount > MESHLINE_MAX_UINT16 ? new Uint32Array(indexCount) : new Uint16Array(indexCount). Loop line of polylines: if (line.length < 2) continue; ({ v, k } = appendPolylineRibbon(line, v, k, posArr, prevArr, nextArr, sideArr, indices)); Construct geometry = new THREE.BufferGeometry(), set attributes position (3), positionPrev (3), positionNext (3), side (1), setIndex (1), call geometry.computeBoundingSphere(), return geometry.",
+  "context": [
+    "Drawing/MeshLineGeometry/appendPolylineRibbon"
+  ],
+  "cases": [
+    {
+      "name": "ribbon_attrs_and_indices",
+      "code": "{ const a = new THREE.Vector3(1, 2, 3), b = new THREE.Vector3(4, 5, 6); const g = buildMeshLineGeometry([[], [a], [a, b]]); if (g.getAttribute('position').count !== 4 || g.index!.array.length !== 6) throw new Error('bad geometry'); }"
+    }
+  ],
+  "check": [
+    "test('buildMeshLineGeometry', () => {",
+    "    const a = new THREE.Vector3(1, 2, 3);",
+    "    const b = new THREE.Vector3(4, 5, 6);",
+    "    const g = buildMeshLineGeometry([[], [a], [a, b]]);",
+    "",
+    "    expect(g.getAttribute('position').count).toBe(4);",
+    "    expect(g.index!.array.length).toBe(6);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Drawing/MeshLineGeometry/buildMeshLineGeometry",
+    "state": "passed",
+    "timestamp": 1796554261149,
+    "sourceHash": "sha256:81391ddf90b7c152e0bf4644f8d9821039506b837844eb00418680f977d1172f",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "imports": [
+    "import * as THREE from \"three\";"
+  ],
+  "extension": ".ts",
+  "modulePath": "Drawing/MeshLineGeometry.ts",
+  "exported": true,
+  "code": [
+    "export function buildMeshLineGeometry(polylines: THREE.Vector3[][]): THREE.BufferGeometry {",
+    "    let vertexCount = 0;",
+    "    let indexCount = 0;",
+    "",
+    "    for (const line of polylines) {",
+    "        if (line.length >= 2) {",
+    "            vertexCount += line.length * 2;",
+    "            indexCount += (line.length - 1) * 6;",
+    "        }",
+    "    }",
+    "",
+    "    const posArr = new Float32Array(vertexCount * 3);",
+    "    const prevArr = new Float32Array(vertexCount * 3);",
+    "    const nextArr = new Float32Array(vertexCount * 3);",
+    "    const sideArr = new Float32Array(vertexCount);",
+    "    const indices = vertexCount > MESHLINE_MAX_UINT16 ? new Uint32Array(indexCount) : new Uint16Array(indexCount);",
+    "",
+    "    let v = 0;",
+    "    let k = 0;",
+    "",
+    "    for (const line of polylines) {",
+    "        if (line.length < 2) continue;",
+    "        const { v: newV, k: newK } = appendPolylineRibbon(line, v, k, posArr, prevArr, nextArr, sideArr, indices);",
+    "        v = newV;",
+    "        k = newK;",
+    "    }",
+    "",
+    "    const geometry = new THREE.BufferGeometry();",
+    "    geometry.setAttribute('position', new THREE.BufferAttribute(posArr, 3));",
+    "    geometry.setAttribute('positionPrev', new THREE.BufferAttribute(prevArr, 3));",
+    "    geometry.setAttribute('positionNext', new THREE.BufferAttribute(nextArr, 3));",
+    "    geometry.setAttribute('side', new THREE.BufferAttribute(sideArr, 1));",
+    "    geometry.setIndex(new THREE.BufferAttribute(indices, 1));",
+    "    geometry.computeBoundingSphere();",
+    "",
+    "    return geometry;",
+    "}"
+  ]
+}

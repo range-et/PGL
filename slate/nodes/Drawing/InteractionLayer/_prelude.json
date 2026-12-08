@@ -1,0 +1,21 @@
+{
+  "slate": 3,
+  "name": "_prelude",
+  "language": "typescript",
+  "kind": "prelude",
+  "intent": "Scratch Three.js plane/vector objects for node dragging in InteractionLayer.",
+  "contract": "Locked Three.js import and shared scratch plane math objects.",
+  "context": [],
+  "locked": true,
+  "imports": [
+    "import * as THREE from \"three\";"
+  ],
+  "uses": [],
+  "modulePath": "Drawing/InteractionLayer.ts",
+  "extension": ".ts",
+  "code": [
+    "const _intersectPoint = new THREE.Vector3();",
+    "const _plane = new THREE.Plane();",
+    "const _planeNormal = new THREE.Vector3();"
+  ]
+}

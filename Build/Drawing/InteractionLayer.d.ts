@@ -1,49 +1,14 @@
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls';
-import { default as Graph } from '../Core/Graph';
-import { default as Point, PointLike } from '../HelperClasses/Point';
-/**
- * Opt-in interaction layer for PGL: node and edge picking via Three.js Raycaster.
- * Callbacks receive graph details (node data, neighbours, edge endpoints).
- * 100% opt-in — no interaction unless enableInteraction() is called.
- */
+import { Graph } from '../Core/Graph';
+import { PointLike, Point } from '../HelperClasses/Point';
 import * as THREE from "three";
-/** Details passed to node click/hover callbacks */
-export interface NodePickDetails {
-    nodeId: number;
-    data: unknown;
-    neighbours: number[];
-    position?: Point;
-}
-/** Details passed to edge click/hover callbacks */
+export declare function buildEdgePickDetails(graph: Graph, edgeId: number): EdgePickDetails | null;
+export declare function buildNodePickDetails(graph: Graph, nodeId: number): NodePickDetails;
 export interface EdgePickDetails {
     edgeId: number;
     start: number;
     end: number;
     data: unknown;
-}
-/**
- * Options for GraphDrawer3d.enableInteraction.
- * Requires `graph`; all callbacks are optional.
- */
-export interface InteractionOptions {
-    /** Graph used to look up node/edge details for callbacks. */
-    graph: Graph;
-    /** Fired when a node is clicked. */
-    onNodeClick?: (details: NodePickDetails) => void;
-    /** Fired when an edge is clicked. */
-    onEdgeClick?: (details: EdgePickDetails) => void;
-    /** Fired when pointer enters/leaves a node. Receives `null` when leaving. */
-    onNodeHover?: (details: NodePickDetails | null) => void;
-    /** Fired when pointer enters/leaves an edge. Receives `null` when leaving. */
-    onEdgeHover?: (details: EdgePickDetails | null) => void;
-    /** Default true. Set false to disable hover callbacks. */
-    hoverEnabled?: boolean;
-    /** Enable drag-to-reposition for nodes (use with box/instanced vertices). Disables OrbitControls during drag. */
-    enableNodeDrag?: boolean;
-    /** Called each pointer move while dragging. Update graph position and call updatePositions()/updateEdges() for mutable geometry. */
-    onNodeDrag?: (nodeId: number, newPosition: PointLike) => void;
-    /** OrbitControls to disable during drag (prevents camera orbit while moving nodes). Auto-passed by GraphDrawer if omitted. */
-    controls?: OrbitControls;
 }
 export declare class InteractionLayer {
     private scene;
@@ -65,12 +30,31 @@ export declare class InteractionLayer {
     private boundOnPointerUp;
     constructor(scene: THREE.Scene, camera: THREE.Camera, domElement: HTMLElement, graph: Graph, options: InteractionOptions);
     dispose(): void;
+    private fireHoverCallbacks;
+    private getDragPosition;
     private getMouseNDC;
-    private pick;
     private onClick;
     private onPointerDown;
-    private onPointerUp;
-    private getDragPosition;
     private onPointerMove;
-    private fireHoverCallbacks;
+    private onPointerUp;
+    private pick;
 }
+export interface InteractionOptions {
+    graph: Graph;
+    onNodeClick?: (details: NodePickDetails) => void;
+    onEdgeClick?: (details: EdgePickDetails) => void;
+    onNodeHover?: (details: NodePickDetails | null) => void;
+    onEdgeHover?: (details: EdgePickDetails | null) => void;
+    hoverEnabled?: boolean;
+    enableNodeDrag?: boolean;
+    onNodeDrag?: (nodeId: number, newPosition: PointLike) => void;
+    controls?: OrbitControls;
+}
+export interface NodePickDetails {
+    nodeId: number;
+    data: unknown;
+    neighbours: number[];
+    position?: Point;
+}
+export declare function resolveEdgeId(intersection: THREE.Intersection): number | null;
+export declare function resolveNodeId(intersection: THREE.Intersection): number | null;

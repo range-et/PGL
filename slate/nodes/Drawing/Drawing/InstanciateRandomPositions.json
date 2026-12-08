@@ -1,0 +1,78 @@
+{
+  "slate": 3,
+  "name": "InstanciateRandomPositions",
+  "language": "typescript",
+  "intent": "Generate random XZ positions in [0, 200) for all adjacency keys of graph.",
+  "contract": "Graph and Point are in scope (do NOT import). Get adjList = graph.get_adjacency(), posMapX = new Map<number, number>(), posMapY = new Map<number, number>(). For node of adjList.keys(): posMapX.set(node, Math.random() * 200); posMapY.set(node, Math.random() * 200). Build posMap = new Map<number, Point>() with new Point(posMapX.get(p)!, 0, posMapY.get(p)!) and return posMap.",
+  "context": [
+    "Core/Graph/Graph",
+    "HelperClasses/Point/Point",
+    "Core/_Node/_Node"
+  ],
+  "cases": [
+    {
+      "name": "rand_pos",
+      "code": "{ const g = new Graph(new Map([[7, new _Node()], [12, new _Node()]]), new Map()); const m = InstanciateRandomPositions(g); if (m.size !== 2 || m.get(7)!.y !== 0) throw new Error('bad random positions'); }"
+    }
+  ],
+  "check": [
+    "test('InstanciateRandomPositions', () => {",
+    "    const g = new Graph(new Map([[7, new _Node()], [12, new _Node()]]), new Map());",
+    "    const m = InstanciateRandomPositions(g);",
+    "    ",
+    "    expect(m.size).toBe(2);",
+    "    expect(m.has(7)).toBe(true);",
+    "    expect(m.has(12)).toBe(true);",
+    "    expect(m.get(7)!.y).toBe(0);",
+    "    expect(m.get(12)!.y).toBe(0);",
+    "    ",
+    "    const p7 = m.get(7)!;",
+    "    const p12 = m.get(12)!;",
+    "    ",
+    "    expect(p7.x).toBeGreaterThanOrEqual(0);",
+    "    expect(p7.x).toBeLessThan(200);",
+    "    expect(p7.z).toBeGreaterThanOrEqual(0);",
+    "    expect(p7.z).toBeLessThan(200);",
+    "    ",
+    "    expect(p12.x).toBeGreaterThanOrEqual(0);",
+    "    expect(p12.x).toBeLessThan(200);",
+    "    expect(p12.z).toBeGreaterThanOrEqual(0);",
+    "    expect(p12.z).toBeLessThan(200);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Drawing/Drawing/InstanciateRandomPositions",
+    "state": "passed",
+    "timestamp": 1796554085689,
+    "sourceHash": "sha256:eeba14148dc33083183ea606176532ab70f7a770d6115e27391897c72501b141",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Drawing/Drawing.ts",
+  "exported": true,
+  "code": [
+    "export function InstanciateRandomPositions(graph: Graph): Map<number, Point> {",
+    "    const adjList = graph.get_adjacency();",
+    "    const posMapX = new Map<number, number>();",
+    "    const posMapY = new Map<number, number>();",
+    "",
+    "    for (const node of adjList.keys()) {",
+    "        posMapX.set(node, Math.random() * 200);",
+    "        posMapY.set(node, Math.random() * 200);",
+    "    }",
+    "",
+    "    const posMap = new Map<number, Point>();",
+    "    for (const p of adjList.keys()) {",
+    "        const x = posMapX.get(p)!;",
+    "        const z = posMapY.get(p)!;",
+    "        posMap.set(p, new Point(x, 0, z));",
+    "    }",
+    "",
+    "    return posMap;",
+    "}"
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "slate": 3,
+  "name": "DrawTHREEGraphEdgesThin",
+  "language": "typescript",
+  "intent": "Draw static thin line edges for a Graph.",
+  "contract": "THREE, Graph, DrawThinEdgesFromEdgeMap are in scope (do NOT import). Return DrawThinEdgesFromEdgeMap(graph.get_edge_map(), bounds, color).",
+  "context": [
+    "Core/Graph/Graph",
+    "Drawing/ThreeJSDrawer/DrawThinEdgesFromEdgeMap",
+    "Core/_Node/_Node",
+    "Core/Edge/Edge",
+    "HelperClasses/Point/Point"
+  ],
+  "cases": [
+    {
+      "name": "graph_edges_thin",
+      "code": "{ const g = await Graph.create(new Map([[0, new _Node({ pos: new Point(0, 0, 0) })], [1, new _Node({ pos: new Point(1, 0, 0) })]]), new Map([[0, new Edge(0, 1)]])); if (DrawTHREEGraphEdgesThin(g).children.length !== 1) throw new Error('bad thin edges'); }"
+    }
+  ],
+  "check": [
+    "test('DrawTHREEGraphEdgesThin', async () => {",
+    "    const g = await Graph.create(new Map([[0, new _Node({ pos: new Point(0, 0, 0) })], [1, new _Node({ pos: new Point(1, 0, 0) })]]), new Map([[0, new Edge(0, 1)]]));",
+    "    const result = DrawTHREEGraphEdgesThin(g);",
+    "    expect(result.children.length).toBe(1);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Drawing/ThreeJSDrawer/DrawTHREEGraphEdgesThin",
+    "state": "passed",
+    "timestamp": 1796554390109,
+    "sourceHash": "sha256:7a46aa1b6d0a77d07ab83090f2ab8585ead9237565c014eb4be371afa60da257",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "imports": [
+    "import * as THREE from \"three\";"
+  ],
+  "extension": ".ts",
+  "modulePath": "Drawing/ThreeJSDrawer.ts",
+  "exported": true,
+  "code": [
+    "export function DrawTHREEGraphEdgesThin(graph: Graph, bounds: number = 1, color: number = 0xffffff): THREE.Group {",
+    "    const edgeMap = graph.get_edge_map();",
+    "    return DrawThinEdgesFromEdgeMap(edgeMap, bounds, color);",
+    "}"
+  ]
+}

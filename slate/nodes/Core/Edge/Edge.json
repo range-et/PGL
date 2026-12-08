@@ -1,0 +1,20 @@
+{
+  "slate": 3,
+  "name": "Edge",
+  "language": "typescript",
+  "kind": "class",
+  "intent": "Undirected graph edge connecting start and end node IDs with optional cloned data.",
+  "contract": "Holds start: number, end: number, and data: any.",
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Core/Edge.ts",
+  "exported": true,
+  "code": [
+    "export class Edge {",
+    "    start: number;",
+    "    end: number;",
+    "    data: any;",
+    "}"
+  ]
+}

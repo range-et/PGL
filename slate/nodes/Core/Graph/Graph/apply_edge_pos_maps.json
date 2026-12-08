@@ -1,0 +1,46 @@
+{
+  "slate": 3,
+  "name": "apply_edge_pos_maps",
+  "language": "typescript",
+  "classOwner": "Core/Graph/Graph",
+  "intent": "Merge Line geometry (ldata) from a Map<number, Line> onto matching edges.",
+  "contract": "Line is already in scope (do NOT import). For each key of data.keys(), set this.edges.get(key)!.data = { ...this.edges.get(key)!.data, ldata: data.get(key) }; with zero extra null-check branches.",
+  "context": [
+    "HelperClasses/Line/Line",
+    "Core/Edge/Edge"
+  ],
+  "cases": [
+    {
+      "code": "{ const g = new Graph(new Map(), new Map([[0, new Edge(0, 1, { w: 1 })]])); const ln = new Line([new Point(0, 0, 0), new Point(1, 1, 1)]); g.apply_edge_pos_maps(new Map([[0, ln]])); if (g.edges.get(0)!.data.ldata !== ln || g.edges.get(0)!.data.w !== 1) throw new Error(\"bad ldata\"); }",
+      "name": "applies_ldata"
+    }
+  ],
+  "check": [
+    "test('apply_edge_pos_maps', () => {",
+    "    const g = new Graph(new Map(), new Map([[0, new Edge(0, 1, { w: 1 })]]));",
+    "    const ln = new Line([new Point(0, 0, 0), new Point(1, 1, 1)]);",
+    "    g.apply_edge_pos_maps(new Map([[0, ln]]));",
+    "    expect(g.edges.get(0)!.data.ldata).toBe(ln);",
+    "    expect(g.edges.get(0)!.data.w).toBe(1);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Core/Graph/Graph/apply_edge_pos_maps",
+    "state": "passed",
+    "timestamp": 1796552268411,
+    "sourceHash": "sha256:ef13bfd3cb5a7fe6f72891d59fe570ff54a244387784396ff1c6912c1422287e",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "code": [
+    "apply_edge_pos_maps(data: Map<number, Line>): void {",
+    "    for (const key of data.keys()) {",
+    "        this.edges.get(key)!.data = { ...this.edges.get(key)!.data, ldata: data.get(key) };",
+    "    }",
+    "}"
+  ]
+}

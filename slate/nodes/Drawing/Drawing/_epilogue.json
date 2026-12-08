@@ -1,0 +1,53 @@
+{
+  "slate": 3,
+  "name": "_epilogue",
+  "language": "typescript",
+  "kind": "epilogue",
+  "intent": "Default export object for Drawing utilities.",
+  "contract": "Export all 11 Drawing API methods as module default.",
+  "context": [
+    "Drawing/Drawing/SimulateKamadaKawai",
+    "Drawing/Drawing/DrawEdgeLines",
+    "Drawing/Drawing/DrawEdgeLinesDivisions",
+    "Drawing/Drawing/DrawEdgeBundling",
+    "Drawing/Drawing/HivePlot",
+    "Drawing/Drawing/DisplaceEdgeInY",
+    "Drawing/Drawing/MoveGraph",
+    "Drawing/Drawing/InstanciateRandomPositions",
+    "Drawing/Drawing/DisplaceVertices",
+    "Drawing/Drawing/UpdateEdgeLinesDist",
+    "Drawing/Drawing/UpdateEdgeLinesDivs"
+  ],
+  "locked": true,
+  "imports": [],
+  "uses": [
+    "Drawing/Drawing/SimulateKamadaKawai",
+    "Drawing/Drawing/DrawEdgeLines",
+    "Drawing/Drawing/DrawEdgeLinesDivisions",
+    "Drawing/Drawing/DrawEdgeBundling",
+    "Drawing/Drawing/HivePlot",
+    "Drawing/Drawing/DisplaceEdgeInY",
+    "Drawing/Drawing/MoveGraph",
+    "Drawing/Drawing/InstanciateRandomPositions",
+    "Drawing/Drawing/DisplaceVertices",
+    "Drawing/Drawing/UpdateEdgeLinesDist",
+    "Drawing/Drawing/UpdateEdgeLinesDivs"
+  ],
+  "modulePath": "Drawing/Drawing.ts",
+  "extension": ".ts",
+  "code": [
+    "export default {",
+    "    SimulateKamadaKawai,",
+    "    DrawEdgeLines,",
+    "    DrawEdgeLinesDivisions,",
+    "    DrawEdgeBundling,",
+    "    HivePlot,",
+    "    DisplaceEdgeInY,",
+    "    MoveGraph,",
+    "    InstanciateRandomPositions,",
+    "    DisplaceVertices,",
+    "    UpdateEdgeLinesDist,",
+    "    UpdateEdgeLinesDivs,",
+    "};"
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "slate": 3,
+  "name": "computeStressSchedule",
+  "language": "typescript",
+  "intent": "Compute exponential learning-rate schedule eta(t) = etaMax * exp(-lambda * t) from stress pair weights.",
+  "contract": "Module-internal helper: do NOT add export keyword (no export keyword). StressPairs is in scope (do NOT import). Loop k = 0..pairs.d.length-1 computing w = 1 / (pairs.d[k] * pairs.d[k]) tracking wMin and wMax starting from Infinity and -Infinity. Then if (wMin <= 0 || wMax <= 0) wMin = 1; if (wMax <= 0) wMax = 1; Set etaMax = 1 / wMin, etaMin = eps / wMax, lambda = tMax > 1 ? Math.log(etaMax / etaMin) / (tMax - 1) : 0. Return (t: number): number => etaMax * Math.exp(-lambda * t).",
+  "context": [
+    "Simulation/StressSGD3D/StressPairs"
+  ],
+  "cases": [
+    {
+      "name": "schedule_decay",
+      "code": "{ const fn = computeStressSchedule({ i: new Uint32Array([0]), j: new Uint32Array([1]), d: new Float32Array([2]) }, 0.01, 10); if (!(fn(0) > fn(9)) || Math.abs(fn(0) - 4) > 1e-6) throw new Error('bad schedule'); }"
+    },
+    {
+      "name": "schedule_empty_pairs",
+      "code": "{ const fn = computeStressSchedule({ i: new Uint32Array(0), j: new Uint32Array(0), d: new Float32Array(0) }, 0.01, 1); if (fn(0) !== 1) throw new Error('bad empty schedule'); }"
+    }
+  ],
+  "check": [
+    "test('computeStressSchedule', () => {",
+    "    // Case \"schedule_decay\"",
+    "    const fn1 = computeStressSchedule(",
+    "        { i: new Uint32Array([0]), j: new Uint32Array([1]), d: new Float32Array([2]) },",
+    "        0.01,",
+    "        10",
+    "    );",
+    "    expect(fn1(0) > fn1(9)).toBe(true);",
+    "    expect(Math.abs(fn1(0) - 4)).toBeLessThan(1e-6);",
+    "    ",
+    "    // Case \"schedule_empty_pairs\"",
+    "    const fn2 = computeStressSchedule(",
+    "        { i: new Uint32Array(0), j: new Uint32Array(0), d: new Float32Array(0) },",
+    "        0.01,",
+    "        1",
+    "    );",
+    "    expect(fn2(0)).toBe(1);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Simulation/StressSGD3D/computeStressSchedule",
+    "state": "passed",
+    "timestamp": 1796553237118,
+    "sourceHash": "sha256:fbabbe5a8e1e1e7e46cdc85bdfd8abf732961e8e5820c0cf94cdb5087e46ac20",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Simulation/StressSGD3D.ts",
+  "exported": false,
+  "code": [
+    "function computeStressSchedule(pairs: StressPairs, eps: number, tMax: number): (t: number) => number {",
+    "    let wMin = Infinity;",
+    "    let wMax = -Infinity;",
+    "    ",
+    "    for (let k = 0; k < pairs.d.length; k++) {",
+    "        const w = 1 / (pairs.d[k] * pairs.d[k]);",
+    "        if (w < wMin) wMin = w;",
+    "        if (w > wMax) wMax = w;",
+    "    }",
+    "    ",
+    "    if (wMin <= 0 || wMax <= 0) {",
+    "        wMin = 1;",
+    "    }",
+    "    if (wMax <= 0) {",
+    "        wMax = 1;",
+    "    }",
+    "    ",
+    "    const etaMax = 1 / wMin;",
+    "    const etaMin = eps / wMax;",
+    "    const lambda = tMax > 1 ? Math.log(etaMax / etaMin) / (tMax - 1) : 0;",
+    "    ",
+    "    return (t: number): number => etaMax * Math.exp(-lambda * t);",
+    "}"
+  ]
+}

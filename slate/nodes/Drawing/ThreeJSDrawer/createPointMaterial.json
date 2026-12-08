@@ -1,0 +1,64 @@
+{
+  "slate": 3,
+  "name": "createPointMaterial",
+  "language": "typescript",
+  "intent": "Create Three.js ShaderMaterial for point-cloud vertices with pointTexture and alpha.",
+  "contract": "IMPORTANT: Do NOT put the `export` keyword in front of `function createPointMaterial` — write `function createPointMaterial(alpha: number): THREE.ShaderMaterial` with NO `export`. THREE, vertexShader, and fragmentShader are in scope (do NOT import). Return new THREE.ShaderMaterial({ uniforms: { color: { value: new THREE.Color(0xffffff) }, pointTexture: { value: new THREE.TextureLoader().load(\"./Textures/Square.png\") }, alpha: { value: alpha } }, vertexShader: vertexShader, fragmentShader: fragmentShader, transparent: alpha < 1, depthWrite: alpha >= 1 }).",
+  "context": [
+    "Shaders/vertexShader/_prelude",
+    "Shaders/fragmentShader/_prelude"
+  ],
+  "uses": [
+    "Shaders/vertexShader/_prelude",
+    "Shaders/fragmentShader/_prelude"
+  ],
+  "cases": [
+    {
+      "name": "point_material_alpha",
+      "code": "{ (globalThis as unknown as { document?: unknown }).document = { createElementNS: () => new EventTarget() }; const m1 = createPointMaterial(0.5); const m2 = createPointMaterial(1); if (!m1.transparent || m1.depthWrite || m2.transparent || !m2.depthWrite) throw new Error('bad material flags'); }"
+    }
+  ],
+  "check": [
+    "test('createPointMaterial', () => {",
+    "    (globalThis as unknown as { document?: unknown }).document = { createElementNS: () => new EventTarget() };",
+    "    const m1 = createPointMaterial(0.5);",
+    "    const m2 = createPointMaterial(1);",
+    "    expect(m1.transparent).toBe(true);",
+    "    expect(m1.depthWrite).toBe(false);",
+    "    expect(m2.transparent).toBe(false);",
+    "    expect(m2.depthWrite).toBe(true);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Drawing/ThreeJSDrawer/createPointMaterial",
+    "state": "passed",
+    "timestamp": 1796554526431,
+    "sourceHash": "sha256:84497f1ce914ddf725dc2c1b24e8fb3c43bf9d86e1f9d9e6e5913d0b7e624afb",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "imports": [
+    "import * as THREE from \"three\";"
+  ],
+  "extension": ".ts",
+  "modulePath": "Drawing/ThreeJSDrawer.ts",
+  "exported": false,
+  "code": [
+    "function createPointMaterial(alpha: number): THREE.ShaderMaterial {",
+    "    return new THREE.ShaderMaterial({",
+    "        uniforms: {",
+    "            color: { value: new THREE.Color(0xffffff) },",
+    "            pointTexture: { value: new THREE.TextureLoader().load(\"./Textures/Square.png\") },",
+    "            alpha: { value: alpha }",
+    "        },",
+    "        vertexShader: vertexShader,",
+    "        fragmentShader: fragmentShader,",
+    "        transparent: alpha < 1,",
+    "        depthWrite: alpha >= 1",
+    "    });",
+    "}"
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "slate": 3,
+  "name": "apply_position_map",
+  "language": "typescript",
+  "classOwner": "Core/Graph/Graph",
+  "intent": "Merge pos coordinates from a Map<number, Point> onto matching nodes.",
+  "contract": "Point is already in scope (do NOT import). For each n of data.keys(), set this.nodes.get(n)!.data = { ...this.nodes.get(n)!.data, pos: data.get(n) }; with zero extra null-check branches.",
+  "context": [
+    "HelperClasses/Point/Point",
+    "Core/_Node/_Node"
+  ],
+  "cases": [
+    {
+      "code": "{ const g = new Graph(new Map([[0, new _Node({ tag: 1 })]]), new Map()); g.apply_position_map(new Map([[0, new Point(1, 2, 3)]])); if (g.nodes.get(0)!.data.pos.z !== 3 || g.nodes.get(0)!.data.tag !== 1) throw new Error(\"bad pos\"); }",
+      "name": "applies_pos"
+    }
+  ],
+  "check": [
+    "test('apply_position_map', () => {",
+    "    const g = new Graph(new Map([[0, new _Node({ tag: 1 })]]), new Map());",
+    "    g.apply_position_map(new Map([[0, new Point(1, 2, 3)]]));",
+    "    expect(g.nodes.get(0)!.data.pos.z).toBe(3);",
+    "    expect(g.nodes.get(0)!.data.tag).toBe(1);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Core/Graph/Graph/apply_position_map",
+    "state": "passed",
+    "timestamp": 1796552273343,
+    "sourceHash": "sha256:d1673f7410e50047840ccb814b7de10824e5682587b7ae13f9238c597ca19fef",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "code": [
+    "apply_position_map(data: Map<number, Point>): void {",
+    "    for (const n of data.keys()) {",
+    "        this.nodes.get(n)!.data = { ...this.nodes.get(n)!.data, pos: data.get(n)! };",
+    "    }",
+    "}"
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "slate": 3,
+  "name": "DrawEdgeBundling",
+  "language": "typescript",
+  "intent": "Iteratively bundle interior points of edges within distance threshold.",
+  "contract": "Line and bundlePointStep are in scope (do NOT import). Clone returnArray = new Map<number, Line>() copying each key -> new Line(lineMap.get(key)!.points). Let distSq = Math.pow(distance, 2). For i = 0..iterations-1: for key of returnArray.keys(): let line = returnArray.get(key)!; for ii = 1..line.points.length-2 assign line.points[ii] = bundlePointStep(key, line.points[ii], returnArray, distSq). Return returnArray.",
+  "context": [
+    "HelperClasses/Line/Line",
+    "HelperClasses/Point/Point",
+    "Drawing/Drawing/bundlePointStep"
+  ],
+  "cases": [
+    {
+      "name": "edge_bundling",
+      "code": "{ const m = new Map([[0, new Line([new Point(0, 0, 0), new Point(5, 0, 0), new Point(10, 0, 0)])], [1, new Line([new Point(0, 1, 0), new Point(5, 1, 0), new Point(10, 1, 0)])]]); const res = await DrawEdgeBundling(m, 1, 5); if (!(res.get(0)!.points[1].y > 0)) throw new Error('expected bundling'); }"
+    }
+  ],
+  "check": [
+    "test('DrawEdgeBundling', () => {",
+    "    const m = new Map([",
+    "        [0, new Line([new Point(0, 0, 0), new Point(5, 0, 0), new Point(10, 0, 0)])],",
+    "        [1, new Line([new Point(0, 1, 0), new Point(5, 1, 0), new Point(10, 1, 0)])]",
+    "    ]);",
+    "    const res = DrawEdgeBundling(m, 5, 1);",
+    "    expect(res instanceof Promise).toBe(true);",
+    "    res.then(result => {",
+    "        expect(result.get(0)).toBeDefined();",
+    "        expect(result.get(0)!.points[1].y > 0).toBe(true);",
+    "    });",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Drawing/Drawing/DrawEdgeBundling",
+    "state": "passed",
+    "timestamp": 1796554170204,
+    "sourceHash": "sha256:a3b76bcf703ec4a53ce180c818ab3f709dbc313f414948055217bd0c8687b2e1",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2,
+    "retryCount": 1
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Drawing/Drawing.ts",
+  "exported": true,
+  "code": [
+    "export async function DrawEdgeBundling(lineMap: Map<number, Line>, iterations: number, distance: number): Promise<Map<number, Line>> {",
+    "    const returnArray = new Map<number, Line>();",
+    "    for (const [key, line] of lineMap) {",
+    "        returnArray.set(key, new Line(line.points));",
+    "    }",
+    "    const distSq = Math.pow(distance, 2);",
+    "    for (let i = 0; i < iterations; i++) {",
+    "        for (const key of returnArray.keys()) {",
+    "            const line = returnArray.get(key)!;",
+    "            for (let ii = 1; ii < line.points.length - 1; ii++) {",
+    "                line.points[ii] = bundlePointStep(key, line.points[ii], returnArray, distSq);",
+    "            }",
+    "        }",
+    "    }",
+    "    return returnArray;",
+    "}"
+  ]
+}

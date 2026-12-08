@@ -1,0 +1,17 @@
+{
+  "slate": 3,
+  "name": "_prelude",
+  "language": "typescript",
+  "kind": "prelude",
+  "intent": "Barrel re-exports for GraphAlgorithms module.",
+  "contract": "Verbatim re-exports matching Src/GraphAlgorithms/index.ts.",
+  "context": [],
+  "locked": true,
+  "imports": [],
+  "uses": [],
+  "modulePath": "GraphAlgorithms/index.ts",
+  "extension": ".ts",
+  "code": [
+    "export { default as GraphMethods } from \"./GraphMethods\";"
+  ]
+}

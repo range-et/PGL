@@ -1,0 +1,69 @@
+{
+  "slate": 3,
+  "name": "buildKamadaOctree",
+  "language": "typescript",
+  "intent": "Update octreePoints coordinates from positions and build cubic bounding octree.",
+  "contract": "IMPORTANT: Do NOT put the `export` keyword in front of `function buildKamadaOctree` — write `function buildKamadaOctree(...)` with NO `export`. OctreePoint, OctreeCell, buildOctree are in scope (do NOT import). Initialize minX = Infinity, minY = Infinity, minZ = Infinity, maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity. Loop i = 0..n-1: read x, y, z at i*3..i*3+2, assign octreePoints[i].x = x, .y = y, .z = z, and update minX/maxX/minY/maxY/minZ/maxZ. Set pad = 1e-6, size = Math.max(maxX - minX, maxY - minY, maxZ - minZ, pad) / 2 + pad, cx = (minX + maxX) / 2, cy = (minY + maxY) / 2, cz = (minZ + maxZ) / 2. Return buildOctree(octreePoints, cx - size, cy - size, cz - size, size).",
+  "context": [
+    "Simulation/Octree/OctreePoint",
+    "Simulation/Octree/OctreeCell",
+    "Simulation/Octree/buildOctree"
+  ],
+  "cases": [
+    {
+      "name": "kamada_octree_build",
+      "code": "{ const pts: OctreePoint[] = [{ x: 0, y: 0, z: 0, index: 0 }, { x: 0, y: 0, z: 0, index: 1 }]; const t = buildKamadaOctree(new Float32Array([0, 0, 0, 2, 0, 0]), pts, 2); if (!t || t.count !== 2) throw new Error('bad kamada octree'); }"
+    }
+  ],
+  "check": [
+    "test('buildKamadaOctree', () => {",
+    "    const pts: OctreePoint[] = [{ x: 0, y: 0, z: 0, index: 0 }, { x: 0, y: 0, z: 0, index: 1 }];",
+    "    const t = buildKamadaOctree(new Float32Array([0, 0, 0, 2, 0, 0]), pts, 2);",
+    "    expect(t).not.toBeNull();",
+    "    expect(t!.count).toBe(2);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Simulation/KamadaKawai3D/buildKamadaOctree",
+    "state": "passed",
+    "timestamp": 1796553387176,
+    "sourceHash": "sha256:0cf171831cf5ec4e749a8e4201fd8f18eecab4dd6bffc2d595f7e85b51dc7207",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Simulation/KamadaKawai3D.ts",
+  "exported": false,
+  "code": [
+    "function buildKamadaOctree(positions: Float32Array, octreePoints: OctreePoint[], n: number): OctreeCell | null {",
+    "    let minX = Infinity, minY = Infinity, minZ = Infinity;",
+    "    let maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;",
+    "",
+    "    for (let i = 0; i < n; i++) {",
+    "        const x = positions[i * 3];",
+    "        const y = positions[i * 3 + 1];",
+    "        const z = positions[i * 3 + 2];",
+    "        octreePoints[i].x = x;",
+    "        octreePoints[i].y = y;",
+    "        octreePoints[i].z = z;",
+    "        if (x < minX) minX = x;",
+    "        if (x > maxX) maxX = x;",
+    "        if (y < minY) minY = y;",
+    "        if (y > maxY) maxY = y;",
+    "        if (z < minZ) minZ = z;",
+    "        if (z > maxZ) maxZ = z;",
+    "    }",
+    "",
+    "    const pad = 1e-6;",
+    "    const size = Math.max(maxX - minX, maxY - minY, maxZ - minZ, pad) / 2 + pad;",
+    "    const cx = (minX + maxX) / 2;",
+    "    const cy = (minY + maxY) / 2;",
+    "    const cz = (minZ + maxZ) / 2;",
+    "",
+    "    return buildOctree(octreePoints, cx - size, cy - size, cz - size, size);",
+    "}"
+  ]
+}

@@ -1,8 +1,12 @@
-import { default as Graph } from '../Core/Graph';
-import { ClusterResult, ClusterByDistanceOptions } from './types';
-/**
- * Cluster strategy that groups nodes by Euclidean distance using a KD-tree.
- */
+import { Graph } from '../Core/Graph';
+import { ClusterByDistanceOptions, ClusterResult } from './types';
 export declare function createKDDistanceStrategy(): {
     cluster: (graph: Graph, options: ClusterByDistanceOptions) => ClusterResult;
 };
+export declare class UnionFind {
+    private parent;
+    private size;
+    constructor();
+    find(x: number): number;
+    union(x: number, y: number): void;
+}

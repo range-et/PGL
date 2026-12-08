@@ -1,0 +1,52 @@
+{
+  "slate": 3,
+  "name": "MoveGraph",
+  "language": "typescript",
+  "intent": "Translate both node positions and edge polylines of graph in-place by displacement.",
+  "contract": "Graph, Point, MovePmap, MoveEmap are in scope (do NOT import). Call const Gmap = graph.get_map(); const NewPmap = MovePmap(Gmap.pmap, displacement); const NewEmap = MoveEmap(Gmap.emap, displacement); graph.apply_drawing_maps({ pmap: NewPmap, emap: NewEmap });.",
+  "context": [
+    "Core/Graph/Graph",
+    "HelperClasses/Point/Point",
+    "Drawing/Drawing/MovePmap",
+    "Drawing/Drawing/MoveEmap",
+    "Core/_Node/_Node",
+    "Core/Edge/Edge"
+  ],
+  "cases": [
+    {
+      "name": "move_graph",
+      "code": "{ const g = await Graph.create(new Map([[0, new _Node({ pos: new Point(1, 2, 3) })]]), new Map()); MoveGraph(g, new Point(2, 3, 4)); if (g.nodes.get(0)!.data.pos.x !== 3) throw new Error('bad MoveGraph'); }"
+    }
+  ],
+  "check": [
+    "test('MoveGraph', async () => {",
+    "    const g = await Graph.create(new Map([[0, new _Node({ pos: new Point(1, 2, 3) })]]), new Map());",
+    "    MoveGraph(g, new Point(2, 3, 4));",
+    "    expect(g.nodes.get(0)!.data.pos.x).toBe(3);",
+    "    expect(g.nodes.get(0)!.data.pos.y).toBe(5);",
+    "    expect(g.nodes.get(0)!.data.pos.z).toBe(7);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Drawing/Drawing/MoveGraph",
+    "state": "passed",
+    "timestamp": 1796554162913,
+    "sourceHash": "sha256:b5fd5e5ea8f4240ccc9a232c0c21698f18546c98d0be3d92daeb47c25f76a123",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Drawing/Drawing.ts",
+  "exported": true,
+  "code": [
+    "export function MoveGraph(graph: Graph, displacement: Point): void {",
+    "    const Gmap = graph.get_map();",
+    "    const NewPmap = MovePmap(Gmap.pmap, displacement);",
+    "    const NewEmap = MoveEmap(Gmap.emap, displacement);",
+    "    graph.apply_drawing_maps({ pmap: NewPmap, emap: NewEmap });",
+    "}"
+  ]
+}

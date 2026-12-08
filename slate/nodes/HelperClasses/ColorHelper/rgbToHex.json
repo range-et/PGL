@@ -1,0 +1,41 @@
+{
+  "slate": 3,
+  "name": "rgbToHex",
+  "language": "typescript",
+  "intent": "Convert RGB channel values into a #rrggbb hex color string.",
+  "contract": "componentToHex is already in scope (do NOT import it). Return \"#\" + componentToHex(r) + componentToHex(g) + componentToHex(b).",
+  "context": [
+    "HelperClasses/ColorHelper/componentToHex"
+  ],
+  "cases": [
+    {
+      "code": "if (rgbToHex(255, 0, 16) !== \"#ff0010\" || rgbToHex(127.6, -5, 300) !== \"#8000ff\") throw new Error(\"bad rgbToHex\");",
+      "name": "rgb_convert"
+    }
+  ],
+  "check": [
+    "test('rgbToHex', () => {",
+    "    expect(rgbToHex(255, 0, 16)).toBe(\"#ff0010\");",
+    "    expect(rgbToHex(127.6, -5, 300)).toBe(\"#8000ff\");",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "HelperClasses/ColorHelper/rgbToHex",
+    "state": "passed",
+    "timestamp": 1796551867466,
+    "sourceHash": "sha256:dd0aba442c8c7269ea9a401a705e14d1e41a45a461b2a3949ae5f6ade968b644",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "HelperClasses/ColorHelper.ts",
+  "exported": true,
+  "code": [
+    "export function rgbToHex(r: number, g: number, b: number): string {",
+    "    return \"#\" + componentToHex(r) + componentToHex(g) + componentToHex(b);",
+    "}"
+  ]
+}

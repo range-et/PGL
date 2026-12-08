@@ -1,0 +1,21 @@
+{
+  "slate": 3,
+  "name": "_epilogue",
+  "language": "typescript",
+  "kind": "epilogue",
+  "intent": "Default export for Graph class.",
+  "contract": "Export Graph as module default.",
+  "context": [
+    "Core/Graph/Graph"
+  ],
+  "locked": true,
+  "imports": [],
+  "uses": [
+    "Core/Graph/Graph"
+  ],
+  "modulePath": "Core/Graph.ts",
+  "extension": ".ts",
+  "code": [
+    "export default Graph;"
+  ]
+}

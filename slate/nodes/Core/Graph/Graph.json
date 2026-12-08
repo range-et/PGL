@@ -1,0 +1,27 @@
+{
+  "slate": 3,
+  "name": "Graph",
+  "language": "typescript",
+  "kind": "class",
+  "intent": "Main undirected graph container holding nodes, edges, and next edge ID counter.",
+  "contract": "Holds Map<number, _Node> nodes, Map<number, Edge> edges, and private _nextEdgeId: number.",
+  "context": [
+    "Core/_Node/_Node",
+    "Core/Edge/Edge",
+    "Core/Edge/EdgeData",
+    "HelperClasses/Point/Point",
+    "HelperClasses/Line/Line"
+  ],
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Core/Graph.ts",
+  "exported": true,
+  "code": [
+    "export class Graph {",
+    "    nodes: Map<number, _Node>;",
+    "    edges: Map<number, Edge>;",
+    "    private _nextEdgeId: number;",
+    "}"
+  ]
+}

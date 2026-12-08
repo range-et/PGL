@@ -1,0 +1,52 @@
+{
+  "slate": 3,
+  "name": "AddBoxBasedImaging",
+  "language": "typescript",
+  "intent": "Create THREE.Group holding an InstancedMesh of boxes for nodeMap.",
+  "contract": "THREE, Point, buildBoxInstancedMesh are in scope (do NOT import). Compute nodeIds = Array.from(nodeMap.keys()), sizes: number[] = typeof size === \"number\" ? Array(nodeIds.length).fill(size) : size, instancedMesh = buildBoxInstancedMesh(nodeIds, nodeMap, bounds, color, sizes), group = new THREE.Group(); group.add(instancedMesh); return group.",
+  "context": [
+    "HelperClasses/Point/Point",
+    "Drawing/ThreeJSDrawer/buildBoxInstancedMesh"
+  ],
+  "cases": [
+    {
+      "name": "add_box_imaging",
+      "code": "{ const g = AddBoxBasedImaging(new Map([[1, new Point(1, 2, 3)]]), 1, 0xffffff, [5]); if (g.children.length !== 1) throw new Error('bad box imaging'); }"
+    }
+  ],
+  "check": [
+    "test('AddBoxBasedImaging', () => {",
+    "    const g = AddBoxBasedImaging(new Map([[1, new Point(1, 2, 3)]]), 1, 0xffffff, [5]);",
+    "    expect(g.children.length).toBe(1);",
+    "    expect(g.children[0] instanceof THREE.InstancedMesh).toBe(true);",
+    "    expect(g.children[0].userData.nodeIds).toEqual([1]);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Drawing/ThreeJSDrawer/AddBoxBasedImaging",
+    "state": "passed",
+    "timestamp": 1796554361408,
+    "sourceHash": "sha256:6ef41a4e17c523ede2e2c0b66f63918e093170138f12e7197bca3667a3c0d7cd",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "imports": [
+    "import * as THREE from \"three\";"
+  ],
+  "extension": ".ts",
+  "modulePath": "Drawing/ThreeJSDrawer.ts",
+  "exported": true,
+  "code": [
+    "export function AddBoxBasedImaging(nodeMap: Map<number, Point>, bounds: number = 1, color: number = 0xffffff, size: number | number[] = 10): THREE.Group {",
+    "    const nodeIds = Array.from(nodeMap.keys());",
+    "    const sizes: number[] = typeof size === \"number\" ? Array(nodeIds.length).fill(size) : size;",
+    "    const instancedMesh = buildBoxInstancedMesh(nodeIds, nodeMap, bounds, color, sizes);",
+    "    const group = new THREE.Group();",
+    "    group.add(instancedMesh);",
+    "    return group;",
+    "}"
+  ]
+}

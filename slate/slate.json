@@ -1,0 +1,29 @@
+{
+  "slate": 3,
+  "name": "pgl",
+  "language": "typescript",
+  "compile": {
+    "outDir": "Src"
+  },
+  "library": [],
+  "ci": {
+    "srcRoots": [
+      "Src"
+    ],
+    "testRoots": [
+      "test"
+    ],
+    "requireTests": true,
+    "allowLibraryInOutDir": false
+  },
+  "llm": {
+    "provider": "openrouter",
+    "endpoint": "https://openrouter.ai/api/v1",
+    "model": "qwen/qwen3-coder-next",
+    "apiKeyEnv": "OPENROUTER_API_KEY",
+    "concurrency": 3,
+    "contextWindow": 6000,
+    "inputBudgetTokens": 4000,
+    "outputTokens": 2000
+  }
+}

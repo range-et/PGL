@@ -1,0 +1,67 @@
+{
+  "slate": 3,
+  "name": "BFSSearch",
+  "language": "typescript",
+  "intent": "Perform BFS from node on graph and return parent map with -1 at root.",
+  "contract": "Graph is already in scope (do NOT import). Use adj = graph.get_adjacency(), exploredFromMap = new Map<number, number>(), explored = new Set<number>([node]), queue = [node], exploredFromMap.set(node, -1). Loop head = 0..queue.length-1 with neighbours = adj.get(currentNode) ?? []; enqueue each neighbour where !explored.has(neighbour) && adj.has(neighbour), setting exploredFromMap.set(neighbour, currentNode). Return exploredFromMap.",
+  "context": [
+    "Core/Graph/Graph"
+  ],
+  "cases": [
+    {
+      "code": "{ const g = await Graph.create(new Map([[1, new _Node()], [2, new _Node()], [3, new _Node()]]), new Map([[0, new Edge(1, 2)], [1, new Edge(2, 3)], [2, new Edge(1, 99)]])); const m = await BFSSearch(g, 1); const missing = await BFSSearch(g, 99); if (m.get(1) !== -1 || m.get(2) !== 1 || m.get(3) !== 2 || missing.get(99) !== -1 || missing.size !== 1) throw new Error(\"bad BFS\"); }",
+      "name": "bfs_path_and_missing"
+    }
+  ],
+  "check": [
+    "test('BFSSearch', async () => {",
+    "    const g = await Graph.create(new Map([[1, new _Node()], [2, new _Node()], [3, new _Node()]]), new Map([[0, new Edge(1, 2)], [1, new Edge(2, 3)], [2, new Edge(1, 99)]]));",
+    "    const m = await BFSSearch(g, 1);",
+    "    const missing = await BFSSearch(g, 99);",
+    "    ",
+    "    expect(m.get(1)).toBe(-1);",
+    "    expect(m.get(2)).toBe(1);",
+    "    expect(m.get(3)).toBe(2);",
+    "    expect(missing.get(99)).toBe(-1);",
+    "    expect(missing.size).toBe(1);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "GraphAlgorithms/GraphMethods/BFSSearch",
+    "state": "passed",
+    "timestamp": 1796552410459,
+    "sourceHash": "sha256:94910f542e7bc66983886e886004e2212a13cddebbd0afe0353408226aef2228",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "GraphAlgorithms/GraphMethods.ts",
+  "exported": true,
+  "code": [
+    "export async function BFSSearch(graph: Graph, node: number): Promise<Map<number, number>> {",
+    "    const adj = graph.get_adjacency();",
+    "    const exploredFromMap = new Map<number, number>();",
+    "    const explored = new Set<number>([node]);",
+    "    const queue: number[] = [node];",
+    "    exploredFromMap.set(node, -1);",
+    "",
+    "    for (let head = 0; head < queue.length; head++) {",
+    "        const currentNode = queue[head];",
+    "        const neighbours = adj.get(currentNode) ?? [];",
+    "        ",
+    "        for (const neighbour of neighbours) {",
+    "            if (!explored.has(neighbour) && adj.has(neighbour)) {",
+    "                explored.add(neighbour);",
+    "                queue.push(neighbour);",
+    "                exploredFromMap.set(neighbour, currentNode);",
+    "            }",
+    "        }",
+    "    }",
+    "",
+    "    return exploredFromMap;",
+    "}"
+  ]
+}

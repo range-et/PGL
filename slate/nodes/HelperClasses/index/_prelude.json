@@ -1,0 +1,19 @@
+{
+  "slate": 3,
+  "name": "_prelude",
+  "language": "typescript",
+  "kind": "prelude",
+  "intent": "Barrel re-exports for HelperClasses module.",
+  "contract": "Verbatim re-exports matching Src/HelperClasses/index.ts.",
+  "context": [],
+  "locked": true,
+  "imports": [],
+  "uses": [],
+  "modulePath": "HelperClasses/index.ts",
+  "extension": ".ts",
+  "code": [
+    "export { default as Constructors } from \"./GraphConstructors\";",
+    "export { default as Geometry } from \"./GeometryHelpers\";",
+    "export { default as Utilities } from \"./Utilities\";"
+  ]
+}

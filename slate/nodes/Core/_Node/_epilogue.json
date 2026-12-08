@@ -1,0 +1,21 @@
+{
+  "slate": 3,
+  "name": "_epilogue",
+  "language": "typescript",
+  "kind": "epilogue",
+  "intent": "Default export for _Node class.",
+  "contract": "Export _Node as module default.",
+  "context": [
+    "Core/_Node/_Node"
+  ],
+  "locked": true,
+  "imports": [],
+  "uses": [
+    "Core/_Node/_Node"
+  ],
+  "modulePath": "Core/_Node.ts",
+  "extension": ".ts",
+  "code": [
+    "export default _Node;"
+  ]
+}

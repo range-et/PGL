@@ -1,0 +1,30 @@
+{
+  "slate": 3,
+  "name": "StressSGD3DOptions",
+  "language": "typescript",
+  "kind": "type",
+  "intent": "Configuration options for 2D/3D stress minimization SGD layout.",
+  "contract": "Exact exported interface matching Simulation/StressSGD3D.ts.",
+  "context": [],
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Simulation/StressSGD3D.ts",
+  "exported": true,
+  "code": [
+    "export interface StressSGD3DOptions {",
+    "    dimensions?: 2 | 3;",
+    "    simulationBound?: number;",
+    "    epochsPerStep?: number;",
+    "    centerPull?: number;",
+    "    scaleBound?: number;",
+    "    useSchedule?: boolean;",
+    "    learningRate?: number;",
+    "    tMax?: number;",
+    "    eps?: number;",
+    "    initialPositions?: Float32Array;",
+    "    initialPreservation?: number;",
+    "    seed?: number;",
+    "}"
+  ]
+}

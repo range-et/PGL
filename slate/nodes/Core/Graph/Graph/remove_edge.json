@@ -1,0 +1,69 @@
+{
+  "slate": 3,
+  "name": "remove_edge",
+  "language": "typescript",
+  "classOwner": "Core/Graph/Graph",
+  "intent": "Remove an edge by ID and update endpoint adjacency lists only if no parallel edge remains.",
+  "contract": "const edge = this.edges.get(edgeId); if (!edge) return false; const { start, end } = edge; this.edges.delete(edgeId); const stillConnected = [...this.edges.values()].some(other => (other.start === start && other.end === end) || (other.start === end && other.end === start)); if (!stillConnected) { const startNode = this.nodes.get(start); const endNode = this.nodes.get(end); if (startNode) startNode.neighbours = startNode.neighbours.filter(id => id !== end); if (endNode) endNode.neighbours = endNode.neighbours.filter(id => id !== start); } return true;. NOTE FOR TESTS: Graph, _Node, and Edge are ALREADY in scope — NEVER declare local class _Node or class Edge inside test(); instantiate the real Graph and _Node directly.",
+  "context": [
+    "Core/_Node/_Node",
+    "Core/Edge/Edge"
+  ],
+  "cases": [
+    {
+      "code": "{ const g = new Graph(new Map([[0, new _Node()], [1, new _Node()]]), new Map()); if (g.remove_edge(999) !== false) throw new Error(\"expected false\"); g.add_edge(0, 1); g.add_edge(1, 0); if (!g.remove_edge(0) || g.nodes.get(0)!.neighbours[0] !== 1) throw new Error(\"parallel lost\"); if (!g.remove_edge(1) || g.nodes.get(0)!.neighbours.length !== 0) throw new Error(\"adj kept\"); g.add_edge(0, 99); g.add_edge(98, 0); if (!g.remove_edge(2) || !g.remove_edge(3)) throw new Error(\"dangling failed\"); }",
+      "name": "remove_missing_parallel_dangling"
+    }
+  ],
+  "check": [
+    "test('remove_edge', () => {",
+    "    const g = new Graph(new Map([[0, new _Node()], [1, new _Node()]]), new Map());",
+    "    expect(g.remove_edge(999)).toBe(false);",
+    "    g.add_edge(0, 1);",
+    "    g.add_edge(1, 0);",
+    "    expect(g.remove_edge(0)).toBe(true);",
+    "    expect(g.nodes.get(0)!.neighbours[0]).toBe(1);",
+    "    expect(g.remove_edge(1)).toBe(true);",
+    "    expect(g.nodes.get(0)!.neighbours.length).toBe(0);",
+    "    g.add_edge(0, 99);",
+    "    g.add_edge(98, 0);",
+    "    expect(g.remove_edge(2)).toBe(true);",
+    "    expect(g.remove_edge(3)).toBe(true);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Core/Graph/Graph/remove_edge",
+    "state": "passed",
+    "timestamp": 1796589978536,
+    "sourceHash": "sha256:12ce0e37329aad9e35dc859bfd3cbb2ee55ece9bf07fa4bcf78e2f60b3ebab88",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "code": [
+    "remove_edge(edgeId: number): boolean {",
+    "    const edge = this.edges.get(edgeId);",
+    "    if (!edge) return false;",
+    "    const { start, end } = edge;",
+    "    this.edges.delete(edgeId);",
+    "    const stillConnected = [...this.edges.values()].some(other => ",
+    "        (other.start === start && other.end === end) || ",
+    "        (other.start === end && other.end === start)",
+    "    );",
+    "    if (!stillConnected) {",
+    "        const startNode = this.nodes.get(start);",
+    "        const endNode = this.nodes.get(end);",
+    "        if (startNode) {",
+    "            startNode.neighbours = startNode.neighbours.filter(id => id !== end);",
+    "        }",
+    "        if (endNode) {",
+    "            endNode.neighbours = endNode.neighbours.filter(id => id !== start);",
+    "        }",
+    "    }",
+    "    return true;",
+    "}"
+  ]
+}

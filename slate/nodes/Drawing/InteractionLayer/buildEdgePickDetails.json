@@ -1,0 +1,56 @@
+{
+  "slate": 3,
+  "name": "buildEdgePickDetails",
+  "language": "typescript",
+  "intent": "Construct EdgePickDetails from graph for edgeId, or null if absent.",
+  "contract": "IMPORTANT: Do NOT put the `export` keyword in front of `function buildEdgePickDetails` — write `function buildEdgePickDetails(...)` with NO `export`. Graph and EdgePickDetails are in scope (do NOT import). Look up edge = graph.edges.get(edgeId); if (!edge) return null; return { edgeId, start: edge.start, end: edge.end, data: edge.data ?? {} }.",
+  "context": [
+    "Core/Graph/Graph",
+    "Drawing/InteractionLayer/EdgePickDetails",
+    "Core/_Node/_Node",
+    "Core/Edge/Edge"
+  ],
+  "cases": [
+    {
+      "name": "edge_pick_details",
+      "code": "{ const g = new Graph(new Map([[1, new _Node()], [2, new _Node()]]), new Map([[9, new Edge(1, 2, {})]])); const d = buildEdgePickDetails(g, 9); if (!d || d.start !== 1 || d.end !== 2 || buildEdgePickDetails(g, 99) !== null) throw new Error('bad edge details'); }"
+    }
+  ],
+  "check": [
+    "test('buildEdgePickDetails', () => {",
+    "    const g = new Graph(new Map([[1, new _Node()], [2, new _Node()]]), new Map([[9, new Edge(1, 2, {})]]));",
+    "    const d = buildEdgePickDetails(g, 9);",
+    "    expect(d).not.toBeNull();",
+    "    expect(d?.start).toBe(1);",
+    "    expect(d?.end).toBe(2);",
+    "    expect(d?.data).toEqual({});",
+    "    expect(buildEdgePickDetails(g, 99)).toBeNull();",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Drawing/InteractionLayer/buildEdgePickDetails",
+    "state": "passed",
+    "timestamp": 1796555028908,
+    "sourceHash": "sha256:48617aa15bd4493ac2f08739e7e24c0816643afa3d6130f3ecd0ffbd6766788d",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Drawing/InteractionLayer.ts",
+  "exported": false,
+  "code": [
+    "function buildEdgePickDetails(graph: Graph, edgeId: number): EdgePickDetails | null {",
+    "    const edge = graph.edges.get(edgeId);",
+    "    if (!edge) return null;",
+    "    return {",
+    "        edgeId,",
+    "        start: edge.start,",
+    "        end: edge.end,",
+    "        data: edge.data ?? {}",
+    "    };",
+    "}"
+  ]
+}

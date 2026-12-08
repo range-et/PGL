@@ -7,8 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.1.0] - 2026-12-06
+
 ### Added
 
+- Clean-room **Slate Two-Tier source architecture** (`slate/nodes/` canonical source compiled deterministically into all 42 `Src/` modules via `slate_compile`, preserving the public TypeScript and bundle APIs), with updated contribution and release documentation in `CONTRIBUTING.md` and `AGENTS.md`.
 - Automated browser walkthrough of all 18 demos and the index, including real mouse
   interactions, live simulations, complete graph growth and screenshot artifacts.
 - Per-file 100% statement, branch, function and line coverage gates for executable
@@ -42,6 +45,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `apply_drawing_maps` types now allow either map to be omitted, matching runtime behavior.
 - Mutation audits reject apparent survivors that ran zero tests, and do not use
   Vitest's related-file filter. Timing tests run without instrumentation.
+
+### Validation and migration notes
+
+Inputs that previously truncated, produced `NaN`, or looped excessively now throw `RangeError` (or are skipped by text loaders) via shared numeric validators:
+
+- `HelperClasses/GeometryHelpers`: `line_from_start_end_divisions` requires positive integer divisions; `line_from_start_end_distance` requires positive finite distance; `centroid` throws `RangeError` on an empty `points` array.
+- `Drawing/Drawing`: `UpdateEdgeLinesDist` requires positive finite distance.
+- `Hierarchy/KDTree`: `pointsWithinRadius` requires a non-negative finite radius.
+- `MatrixHelpers`: `matrixVectorMultiply` validates integer dimensions matching vector length; `normalizeVector` rejects non-finite components.
+- `Models/ErdosRenyiModel`: `GenerateErdosReyni_n_p` validates non-negative integer node counts and finite probabilities in `[0, 1]`.
+- `Simulation/KamadaKawai3D`: `validateKamadaOptions` validates finite and integer simulation options.
+- `Simulation/StressSGD3D`: `validateStressOptions` requires `dimensions` to be `2` or `3` and `initialPositions.length === n * 3` when provided, alongside finite/integer option checks.
+- `SampleData/DataLoader`: edge-list and OBJ parsers reject malformed integer IDs, non-finite Float32 coordinates, and invalid face indices instead of producing truncated IDs or dangling mesh edges. Text loaders validate record syntax and finiteness but intentionally do not impose a fixed input-size cap (matching prior releases so large valid datasets continue to load); host applications accepting untrusted text should enforce size or line-count limits before calling them.
 
 ## [3.0.2] - 2026-10-13
 
@@ -104,4 +120,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Edge ID collisions when removing and re-adding edges (now uses monotonic counter).
 - Potential browser hang during adjacency construction on very large graphs (yield point added).
 
+[3.1.0]: https://github.com/range-et/PGL/compare/v3.0.2...v3.1.0
 [2.2.2]: https://github.com/range-et/PGL/compare/v2.2.1...v2.2.2

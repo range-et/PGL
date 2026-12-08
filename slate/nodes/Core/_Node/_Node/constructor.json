@@ -1,0 +1,43 @@
+{
+  "slate": 3,
+  "name": "constructor",
+  "language": "typescript",
+  "classOwner": "Core/_Node/_Node",
+  "intent": "Construct a _Node by shallow-copying data and initializing neighbours to an empty array.",
+  "contract": "Set this.data = { ...data }; this.neighbours = []; with zero extra branches.",
+  "cases": [
+    {
+      "code": "{ const orig = { pos: 1 }; const a = new _Node(); const b = new _Node(orig); orig.pos = 9; if (Object.keys(a.data).length !== 0 || a.neighbours.length !== 0 || b.data.pos !== 1) throw new Error(\"bad _Node\"); }",
+      "name": "default_and_copy"
+    }
+  ],
+  "check": [
+    "test('constructor', () => {",
+    "    const orig = { pos: 1 };",
+    "    const a = new _Node();",
+    "    const b = new _Node(orig);",
+    "    orig.pos = 9;",
+    "    if (Object.keys(a.data).length !== 0 || a.neighbours.length !== 0 || b.data.pos !== 1) {",
+    "        throw new Error(\"bad _Node\");",
+    "    }",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Core/_Node/_Node/constructor",
+    "state": "passed",
+    "timestamp": 1796552236151,
+    "sourceHash": "sha256:b77bf4476ce88bb0d6940d6d48c668036cf876b75393f1cc6c2070d2bc3d9773",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "code": [
+    "constructor(data: any = {}) {",
+    "    this.data = { ...data };",
+    "    this.neighbours = [];",
+    "}"
+  ]
+}

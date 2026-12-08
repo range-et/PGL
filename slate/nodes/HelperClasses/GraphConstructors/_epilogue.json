@@ -1,0 +1,21 @@
+{
+  "slate": 3,
+  "name": "_epilogue",
+  "language": "typescript",
+  "kind": "epilogue",
+  "intent": "Default export bundle for GraphConstructors.",
+  "contract": "Export default object containing ConstructGraphNodeEdgesList.",
+  "context": [
+    "HelperClasses/GraphConstructors/ConstructGraphNodeEdgesList"
+  ],
+  "locked": true,
+  "imports": [],
+  "uses": [
+    "HelperClasses/GraphConstructors/ConstructGraphNodeEdgesList"
+  ],
+  "modulePath": "HelperClasses/GraphConstructors.ts",
+  "extension": ".ts",
+  "code": [
+    "export default { ConstructGraphNodeEdgesList };"
+  ]
+}

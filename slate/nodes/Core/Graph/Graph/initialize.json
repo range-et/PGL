@@ -1,0 +1,41 @@
+{
+  "slate": 3,
+  "name": "initialize",
+  "language": "typescript",
+  "classOwner": "Core/Graph/Graph",
+  "intent": "Initialize the graph by constructing its node adjacency list.",
+  "contract": "await this.constructAdjacencyList();.",
+  "context": [
+    "Core/Graph/Graph/constructAdjacencyList"
+  ],
+  "cases": [
+    {
+      "code": "{ const g = new Graph(new Map([[0, new _Node()], [1, new _Node()]]), new Map([[0, new Edge(0, 1)]])); await g.initialize(); if (g.nodes.get(0)!.neighbours[0] !== 1) throw new Error(\"init failed\"); }",
+      "name": "init_builds_adj"
+    }
+  ],
+  "check": [
+    "test('initialize', async () => {",
+    "    const g = new Graph(new Map([[0, new _Node()], [1, new _Node()]]), new Map([[0, new Edge(0, 1)]]));",
+    "    await g.initialize();",
+    "    if (g.nodes.get(0)!.neighbours[0] !== 1) throw new Error(\"init failed\");",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Core/Graph/Graph/initialize",
+    "state": "passed",
+    "timestamp": 1796552334762,
+    "sourceHash": "sha256:e6c4aa3b0a99a4f5a4e4f3f7d5203cb981ddb46d21b37f34c7b5d443835485e1",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "code": [
+    "async initialize(): Promise<void> {",
+    "    await this.constructAdjacencyList();",
+    "}"
+  ]
+}

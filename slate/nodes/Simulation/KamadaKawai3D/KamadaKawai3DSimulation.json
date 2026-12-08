@@ -1,0 +1,23 @@
+{
+  "slate": 3,
+  "name": "KamadaKawai3DSimulation",
+  "language": "typescript",
+  "kind": "type",
+  "intent": "Public simulation handle for stepping and reading 3D Kamada-Kawai positions.",
+  "contract": "Exact exported interface matching Simulation/KamadaKawai3D.ts.",
+  "context": [
+    "HelperClasses/Point/Point"
+  ],
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Simulation/KamadaKawai3D.ts",
+  "exported": true,
+  "code": [
+    "export interface KamadaKawai3DSimulation {",
+    "    step(deltaTime: number): void;",
+    "    getPositions(): Float32Array;",
+    "    getPositionMap(): Map<number, Point>;",
+    "}"
+  ]
+}

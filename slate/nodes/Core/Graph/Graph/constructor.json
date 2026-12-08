@@ -1,0 +1,63 @@
+{
+  "slate": 3,
+  "name": "constructor",
+  "language": "typescript",
+  "classOwner": "Core/Graph/Graph",
+  "intent": "Construct a Graph from node and edge maps without building adjacency yet.",
+  "contract": "Assign this.nodes = nodes; this.edges = edges;. Compute let maxEdgeId = -1; loop for (const id of edges.keys()) if (id > maxEdgeId) maxEdgeId = id; (never spread keys so 200k+ edges never overflow stack). Set this._nextEdgeId = maxEdgeId + 1.",
+  "context": [
+    "Core/_Node/_Node",
+    "Core/Edge/Edge"
+  ],
+  "cases": [
+    {
+      "code": "{ const g = new Graph(new Map([[0, new _Node()]]), new Map([[5, new Edge(0, 0)]])); if (g.nodes.size !== 1 || g.edges.size !== 1) throw new Error(\"bad ctor\"); }",
+      "name": "ctor_next_id"
+    },
+    {
+      "code": "{ const g = new Graph(new Map(), new Map()); if (g.nodes.size !== 0) throw new Error(\"bad empty\"); }",
+      "name": "ctor_empty"
+    }
+  ],
+  "check": [
+    "test('constructor', () => {",
+    "    // Case \"ctor_next_id\"",
+    "    const g1 = new Graph(new Map([[0, new _Node()]]), new Map([[5, new Edge(0, 0)]]));",
+    "    expect(g1.nodes.size).toBe(1);",
+    "    expect(g1.edges.size).toBe(1);",
+    "    expect(g1['_nextEdgeId']).toBe(6);",
+    "",
+    "    // Case \"ctor_empty\"",
+    "    const g2 = new Graph(new Map(), new Map());",
+    "    expect(g2.nodes.size).toBe(0);",
+    "    expect(g2.edges.size).toBe(0);",
+    "    expect(g2['_nextEdgeId']).toBe(0);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Core/Graph/Graph/constructor",
+    "state": "passed",
+    "timestamp": 1796552252702,
+    "sourceHash": "sha256:6de56331b20b42f8189d3c87ab0178a05be5e90f4352815ae22ccbcd4578cbc6",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2,
+    "retryCount": 1
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "code": [
+    "constructor(nodes: Map<number, _Node>, edges: Map<number, Edge>) {",
+    "    this.nodes = nodes;",
+    "    this.edges = edges;",
+    "    let maxEdgeId = -1;",
+    "    for (const id of edges.keys()) {",
+    "        if (id > maxEdgeId) {",
+    "            maxEdgeId = id;",
+    "        }",
+    "    }",
+    "    this._nextEdgeId = maxEdgeId + 1;",
+    "}"
+  ]
+}

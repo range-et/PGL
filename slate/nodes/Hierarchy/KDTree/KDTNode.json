@@ -1,0 +1,23 @@
+{
+  "slate": 3,
+  "name": "KDTNode",
+  "language": "typescript",
+  "kind": "type",
+  "intent": "Binary KD-tree node storing a PointWithId and optional left/right subtrees.",
+  "contract": "Exact exported interface for KD-tree node.",
+  "context": [
+    "Hierarchy/KDTree/PointWithId"
+  ],
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Hierarchy/KDTree.ts",
+  "exported": true,
+  "code": [
+    "export interface KDTNode {",
+    "    left?: KDTNode;",
+    "    right?: KDTNode;",
+    "    item: PointWithId;",
+    "}"
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "slate": 3,
+  "name": "onPointerMove",
+  "language": "typescript",
+  "classOwner": "Drawing/InteractionLayer/InteractionLayer",
+  "intent": "Update dragged node position or perform hover picking on pointer move.",
+  "contract": "Call this.getMouseNDC(event); If (this.dragNodeId != null && this.options.onNodeDrag) { const newPos = this.getDragPosition(this.dragNodeId); if (newPos) this.options.onNodeDrag(this.dragNodeId, newPos); return; } If (!this.hoverEnabled) return; const { nodeId, edgeId } = this.pick(); this.fireHoverCallbacks(nodeId, edgeId);",
+  "context": [
+    "Core/Graph/Graph",
+    "Core/_Node/_Node",
+    "HelperClasses/Point/Point",
+    "Drawing/InteractionLayer/InteractionLayer/getMouseNDC",
+    "Drawing/InteractionLayer/InteractionLayer/getDragPosition",
+    "Drawing/InteractionLayer/InteractionLayer/pick",
+    "Drawing/InteractionLayer/InteractionLayer/fireHoverCallbacks",
+    "Drawing/InteractionLayer/InteractionLayer/constructor"
+  ],
+  "cases": [
+    {
+      "name": "pointer_move_drag_and_hover",
+      "code": "{ const dom = Object.assign(new EventTarget(), { offsetWidth: 100, offsetHeight: 100 }) as unknown as HTMLElement; const g = new Graph(new Map([[0, new _Node({ pos: new Point(0, 0, 0) })]]), new Map()); const cam = new THREE.PerspectiveCamera(50, 1, 0.1, 1000); cam.position.z = 100; cam.updateMatrixWorld(); let dragged = false; const l = new InteractionLayer(new THREE.Scene(), cam, dom, g, { graph: g, enableNodeDrag: true, onNodeDrag: () => { dragged = true; } }); (l as unknown as { dragNodeId: number | null }).dragNodeId = 0; dom.dispatchEvent(Object.assign(new Event('pointermove'), { offsetX: 50, offsetY: 50 })); if (!dragged) throw new Error('expected drag callback'); }"
+    }
+  ],
+  "check": [
+    "test('onPointerMove', () => {",
+    "    const dom = Object.assign(new EventTarget(), { offsetWidth: 100, offsetHeight: 100 }) as unknown as HTMLElement;",
+    "    const g = new Graph(new Map([[0, new _Node({ pos: new Point(0, 0, 0) })]]), new Map());",
+    "    const cam = new THREE.PerspectiveCamera(50, 1, 0.1, 1000);",
+    "    cam.position.z = 100;",
+    "    cam.updateMatrixWorld();",
+    "    let dragged = false;",
+    "    const l = new InteractionLayer(new THREE.Scene(), cam, dom, g, { graph: g, enableNodeDrag: true, onNodeDrag: () => { dragged = true; } });",
+    "    (l as unknown as { dragNodeId: number | null }).dragNodeId = 0;",
+    "    (l as unknown as { raycaster: { intersectObject: (obj: THREE.Object3D, recursive: boolean) => THREE.Intersection[] } }).raycaster.intersectObject = () => [];",
+    "    dom.dispatchEvent(Object.assign(new Event('pointermove'), { offsetX: 50, offsetY: 50 } as PointerEvent));",
+    "    expect(dragged).toBe(true);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Drawing/InteractionLayer/InteractionLayer/onPointerMove",
+    "state": "passed",
+    "timestamp": 1796555395562,
+    "sourceHash": "sha256:864139f7cbaa05bb744a1cc47fc56346867ba3511a347ddf738ee798a6311977",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "imports": [
+    "import * as THREE from \"three\";"
+  ],
+  "extension": ".ts",
+  "verifyMocks": {
+    "three/examples/jsm/controls/OrbitControls": "export class OrbitControls { enabled = true; autoRotate = false; maxPolarAngle = 0; maxDistance = 0; minDistance = 0; constructor(_cam?: unknown, _dom?: unknown) {} update(): void {} }"
+  },
+  "code": [
+    "private onPointerMove(event: PointerEvent): void {",
+    "    this.getMouseNDC(event);",
+    "    if (this.dragNodeId != null && this.options.onNodeDrag) {",
+    "        const newPos = this.getDragPosition(this.dragNodeId);",
+    "        if (newPos) this.options.onNodeDrag(this.dragNodeId, newPos);",
+    "        return;",
+    "    }",
+    "    if (!this.hoverEnabled) return;",
+    "    const { nodeId, edgeId } = this.pick();",
+    "    this.fireHoverCallbacks(nodeId, edgeId);",
+    "}"
+  ]
+}

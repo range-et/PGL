@@ -1,0 +1,24 @@
+{
+  "slate": 3,
+  "name": "MeshLineMaterialOptions",
+  "language": "typescript",
+  "kind": "type",
+  "intent": "Options interface for createMeshLineMaterial.",
+  "contract": "Exact exported interface referencing THREE.Vector2.",
+  "context": [],
+  "imports": [
+    "import * as THREE from \"three\";"
+  ],
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Drawing/MeshLineMaterial.ts",
+  "exported": true,
+  "code": [
+    "export interface MeshLineMaterialOptions {",
+    "    color?: number;",
+    "    lineWidth?: number;",
+    "    resolution?: THREE.Vector2;",
+    "}"
+  ]
+}

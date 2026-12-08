@@ -1,0 +1,22 @@
+{
+  "slate": 3,
+  "name": "ClusterStrategy",
+  "language": "typescript",
+  "kind": "type",
+  "intent": "Strategy interface for clustering a Graph into a ClusterResult.",
+  "contract": "Exact exported interface referencing Graph and ClusterResult.",
+  "context": [
+    "Core/Graph/Graph",
+    "Hierarchy/types/ClusterResult"
+  ],
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Hierarchy/types.ts",
+  "exported": true,
+  "code": [
+    "export interface ClusterStrategy {",
+    "    cluster(graph: Graph, options: Record<string, unknown>): ClusterResult;",
+    "}"
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "slate": 3,
+  "name": "createRng",
+  "language": "typescript",
+  "intent": "Create deterministic LCG PRNG in [0, 1) using Math.imul (mod 2^31).",
+  "contract": "Initialize let s = seed & 0x7fffffff; return () => { s = (Math.imul(s, 1103515245) + 12345) & 0x7fffffff; return s / 0x80000000; };.",
+  "cases": [
+    {
+      "name": "rng_deterministic_range",
+      "code": "{ const r1 = createRng(42), r2 = createRng(42); const a = r1(), b = r2(); if (a !== b || a < 0 || a >= 1) throw new Error('bad rng'); }"
+    }
+  ],
+  "check": [
+    "test('createRng', () => {",
+    "    const r1 = createRng(42);",
+    "    const r2 = createRng(42);",
+    "    const a = r1();",
+    "    const b = r2();",
+    "    expect(a).toBe(b);",
+    "    expect(a).toBeGreaterThanOrEqual(0);",
+    "    expect(a).toBeLessThan(1);",
+    "    ",
+    "    // Additional determinism check",
+    "    const r3 = createRng(42);",
+    "    expect(r3()).toBe(a);",
+    "    expect(r3()).toBe(r1());",
+    "    ",
+    "    // Check sequence progression",
+    "    const r4 = createRng(1);",
+    "    const first = r4();",
+    "    const second = r4();",
+    "    expect(first).not.toBe(second);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Simulation/StressSGD3D/createRng",
+    "state": "passed",
+    "timestamp": 1796553245075,
+    "sourceHash": "sha256:870c7f299b92d376b18721773a2207d04993a0c7a50678bc481a8f686b863aac",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Simulation/StressSGD3D.ts",
+  "exported": true,
+  "code": [
+    "export function createRng(seed: number): () => number {",
+    "    let s = seed & 0x7fffffff;",
+    "    return () => {",
+    "        s = (Math.imul(s, 1103515245) + 12345) & 0x7fffffff;",
+    "        return s / 0x80000000;",
+    "    };",
+    "}"
+  ]
+}

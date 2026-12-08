@@ -1,0 +1,45 @@
+{
+  "slate": 3,
+  "name": "calculateSquaredDistance",
+  "language": "typescript",
+  "intent": "Compute squared Euclidean distance between two 3D Points.",
+  "contract": "Point is already in scope (do NOT import it). Return (p1.x - p2.x) ** 2 + (p1.y - p2.y) ** 2 + (p1.z - p2.z) ** 2.",
+  "context": [
+    "HelperClasses/Point/Point"
+  ],
+  "cases": [
+    {
+      "code": "if (calculateSquaredDistance(new Point(0, 0, 0), new Point(3, 4, 0)) !== 25) throw new Error(\"bad sqdist\");",
+      "name": "sqdist_345"
+    }
+  ],
+  "check": [
+    "test('calculateSquaredDistance', () => {",
+    "    expect(calculateSquaredDistance(new Point(0, 0, 0), new Point(3, 4, 0))).toBe(25);",
+    "    expect(calculateSquaredDistance(new Point(1, 2, 3), new Point(1, 2, 3))).toBe(0);",
+    "    expect(calculateSquaredDistance(new Point(-1, -1, -1), new Point(1, 1, 1))).toBe(12);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "HelperClasses/Utilities/calculateSquaredDistance",
+    "state": "passed",
+    "timestamp": 1796551828876,
+    "sourceHash": "sha256:2659eaad6f272ece17a8cc820f5e420ce52f1cae666957a0307f6df86d565850",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "HelperClasses/Utilities.ts",
+  "exported": true,
+  "code": [
+    "export function calculateSquaredDistance(p1: Point, p2: Point): number {",
+    "    const dx = p1.x - p2.x;",
+    "    const dy = p1.y - p2.y;",
+    "    const dz = p1.z - p2.z;",
+    "    return dx * dx + dy * dy + dz * dz;",
+    "}"
+  ]
+}

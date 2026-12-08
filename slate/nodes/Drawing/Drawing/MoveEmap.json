@@ -1,0 +1,49 @@
+{
+  "slate": 3,
+  "name": "MoveEmap",
+  "language": "typescript",
+  "intent": "Return a new Map translating every Point in every Line by displacement.",
+  "contract": "IMPORTANT: Do NOT put the `export` keyword in front of `function MoveEmap` — write `function MoveEmap(...)` with NO `export`. IMPORTANT FOR 100% COVERAGE: Do NOT add `if (line)` — use `lineMap.get(lineNumber)!` directly! Line and Point are in scope (do NOT import). Allocate newEmap = new Map<number, Line>(). For lineNumber of lineMap.keys(), build pts = lineMap.get(lineNumber)!.points.map((pnt) => new Point(pnt.x + displacement.x, pnt.y + displacement.y, pnt.z + displacement.z)) and set newEmap.set(lineNumber, new Line(pts)). Return newEmap.",
+  "context": [
+    "HelperClasses/Line/Line",
+    "HelperClasses/Point/Point"
+  ],
+  "cases": [
+    {
+      "name": "move_emap",
+      "code": "{ const m = MoveEmap(new Map([[0, new Line([new Point(1, 0, 0), new Point(2, 1, 0)])]]), new Point(3, 2, 1)); if (m.get(0)!.points[1].x !== 5 || m.get(0)!.points[1].z !== 1) throw new Error('bad move emap'); }"
+    }
+  ],
+  "check": [
+    "test('MoveEmap', () => {",
+    "    const m = MoveEmap(new Map([[0, new Line([new Point(1, 0, 0), new Point(2, 1, 0)])]]), new Point(3, 2, 1));",
+    "    expect(m.get(0)!.points[1].x).toBe(5);",
+    "    expect(m.get(0)!.points[1].z).toBe(1);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Drawing/Drawing/MoveEmap",
+    "state": "passed",
+    "timestamp": 1796554754113,
+    "sourceHash": "sha256:074b424d115e2e3d26d606b9f292790e6276e89332b2a13e59e53945825854ef",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Drawing/Drawing.ts",
+  "exported": false,
+  "code": [
+    "function MoveEmap(lineMap: Map<number, Line>, displacement: Point): Map<number, Line> {",
+    "    const newEmap = new Map<number, Line>();",
+    "    for (const lineNumber of lineMap.keys()) {",
+    "        const line = lineMap.get(lineNumber)!;",
+    "        const pts = line.points.map((pnt) => new Point(pnt.x + displacement.x, pnt.y + displacement.y, pnt.z + displacement.z));",
+    "        newEmap.set(lineNumber, new Line(pts));",
+    "    }",
+    "    return newEmap;",
+    "}"
+  ]
+}

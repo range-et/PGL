@@ -1,0 +1,45 @@
+{
+  "slate": 3,
+  "name": "calculateAverage",
+  "language": "typescript",
+  "intent": "Compute the arithmetic mean of an array of numbers, returning 0 for an empty array.",
+  "contract": "Initialize runningSum = 0, loop i = 0..arr.length - 1 adding arr[i], compute const avg = runningSum / arr.length, and if (Number.isNaN(avg)) return 0; else return avg. Omit any early arr.length === 0 check so Number.isNaN(avg) handles empty arrays via 0 / 0 = NaN as the sole branch for 100% V8 branch coverage.",
+  "cases": [
+    {
+      "code": "if (calculateAverage([1, 2, 3, 4, 5]) !== 3 || calculateAverage([]) !== 0 || calculateAverage([7]) !== 7) throw new Error(\"bad avg\");",
+      "name": "avg_cases"
+    }
+  ],
+  "check": [
+    "test('calculateAverage', () => {",
+    "    expect(calculateAverage([1, 2, 3, 4, 5])).toBe(3);",
+    "    expect(calculateAverage([])).toBe(0);",
+    "    expect(calculateAverage([7])).toBe(7);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "HelperClasses/Utilities/calculateAverage",
+    "state": "passed",
+    "timestamp": 1796551979634,
+    "sourceHash": "sha256:a17dc1a43d0f07115b100bd0487c01d81f65ece0d1d5a668fd0f33931429894a",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "HelperClasses/Utilities.ts",
+  "exported": true,
+  "code": [
+    "export function calculateAverage(arr: number[]): number {",
+    "    let runningSum = 0;",
+    "    for (let i = 0; i < arr.length; i++) {",
+    "        runningSum += arr[i];",
+    "    }",
+    "    const avg = runningSum / arr.length;",
+    "    if (Number.isNaN(avg)) return 0;",
+    "    return avg;",
+    "}"
+  ]
+}

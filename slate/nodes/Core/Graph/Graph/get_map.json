@@ -1,0 +1,49 @@
+{
+  "slate": 3,
+  "name": "get_map",
+  "language": "typescript",
+  "classOwner": "Core/Graph/Graph",
+  "intent": "Return both the node position map (pmap) and edge line map (emap).",
+  "contract": "Point and Line are already in scope (do NOT import). Return { pmap: this.get_position_map(), emap: this.get_edge_map() };.",
+  "context": [
+    "Core/Graph/Graph/get_position_map",
+    "Core/Graph/Graph/get_edge_map",
+    "HelperClasses/Point/Point",
+    "HelperClasses/Line/Line"
+  ],
+  "cases": [
+    {
+      "code": "{ const g = new Graph(new Map([[0, new _Node({ pos: new Point(1, 2, 3) })]]), new Map([[0, new Edge(0, 0, { ldata: new Line([new Point(0, 0, 0)]) })]])); const m = g.get_map(); if (m.pmap.size !== 1 || m.emap.size !== 1) throw new Error(\"bad get_map\"); }",
+      "name": "gets_both_maps"
+    }
+  ],
+  "check": [
+    "test('get_map', () => {",
+    "    const g = new Graph(new Map([[0, new _Node({ pos: new Point(1, 2, 3) })]]), new Map([[0, new Edge(0, 0, { ldata: new Line([new Point(0, 0, 0)]) })]]));",
+    "    const m = g.get_map();",
+    "    expect(m.pmap.size).toBe(1);",
+    "    expect(m.emap.size).toBe(1);",
+    "    expect(m.pmap.get(0)).toEqual(new Point(1, 2, 3));",
+    "    expect(m.emap.get(0)).toEqual(new Line([new Point(0, 0, 0)]));",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Core/Graph/Graph/get_map",
+    "state": "passed",
+    "timestamp": 1796552339068,
+    "sourceHash": "sha256:246e220819767a0e8937509df8717e70ef9823c2eaff343a0772e7ee202a1a79",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "code": [
+    "get_map(): { pmap: Map<number, Point>; emap: Map<number, Line> } {",
+    "    const pmap = this.get_position_map();",
+    "    const emap = this.get_edge_map();",
+    "    return { pmap, emap };",
+    "}"
+  ]
+}

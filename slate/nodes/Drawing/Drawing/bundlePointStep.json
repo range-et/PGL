@@ -1,0 +1,70 @@
+{
+  "slate": 3,
+  "name": "bundlePointStep",
+  "language": "typescript",
+  "intent": "Compute one bundled point update against interior points of other lines within distSq.",
+  "contract": "IMPORTANT: Do NOT put the `export` keyword in front of `function bundlePointStep` — write `function bundlePointStep(...)` with NO `export`. Point, Line, calculateSquaredDistance, and calculateAverage are in scope (do NOT import). Accumulate x_s: number[] = [], y_s: number[] = [], z_s: number[] = []. Loop otherKey of returnArray.keys(): if (otherKey !== key), let otherLine = returnArray.get(otherKey)!; loop iii = 1..otherLine.points.length-2: otherpoint = otherLine.points[iii]; if (calculateSquaredDistance(pnt, otherpoint) <= distSq) push (otherpoint.x - pnt.x), (otherpoint.y - pnt.y), (otherpoint.z - pnt.z) to x_s, y_s, z_s. Return new Point(pnt.x + 0.8 * calculateAverage(x_s), pnt.y + 0.8 * calculateAverage(y_s), pnt.z + 0.8 * calculateAverage(z_s)) (do NOT add `|| 0` after calculateAverage).",
+  "context": [
+    "HelperClasses/Point/Point",
+    "HelperClasses/Line/Line",
+    "HelperClasses/Utilities/calculateSquaredDistance",
+    "HelperClasses/Utilities/calculateAverage"
+  ],
+  "cases": [
+    {
+      "name": "bundle_step",
+      "code": "{ const m = new Map([[0, new Line([new Point(0, 0, 0), new Point(5, 0, 0), new Point(10, 0, 0)])], [1, new Line([new Point(0, 2, 0), new Point(5, 2, 0), new Point(10, 2, 0)])]]); const p = bundlePointStep(0, m.get(0)!.points[1], m, 25); if (Math.abs(p.y - 1.6) > 1e-6) throw new Error('bad bundle step'); }"
+    }
+  ],
+  "check": [
+    "test('bundlePointStep', () => {",
+    "    const m = new Map([",
+    "        [0, new Line([new Point(0, 0, 0), new Point(5, 0, 0), new Point(10, 0, 0)])],",
+    "        [1, new Line([new Point(0, 2, 0), new Point(5, 2, 0), new Point(10, 2, 0)])]",
+    "    ]);",
+    "    const p = bundlePointStep(0, m.get(0)!.points[1], m, 25);",
+    "    expect(p.y).toBeCloseTo(1.6, 6);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Drawing/Drawing/bundlePointStep",
+    "state": "passed",
+    "timestamp": 1796554062653,
+    "sourceHash": "sha256:d69a17db64adb031011cc61098269a9539e68431ca8f5bedcf135b11cd6ab1a0",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Drawing/Drawing.ts",
+  "exported": false,
+  "code": [
+    "function bundlePointStep(key: number, pnt: Point, returnArray: Map<number, Line>, distSq: number): Point {",
+    "    const x_s: number[] = [];",
+    "    const y_s: number[] = [];",
+    "    const z_s: number[] = [];",
+    "",
+    "    for (const otherKey of returnArray.keys()) {",
+    "        if (otherKey !== key) {",
+    "            const otherLine = returnArray.get(otherKey)!;",
+    "            for (let iii = 1; iii <= otherLine.points.length - 2; iii++) {",
+    "                const otherpoint = otherLine.points[iii];",
+    "                if (calculateSquaredDistance(pnt, otherpoint) <= distSq) {",
+    "                    x_s.push(otherpoint.x - pnt.x);",
+    "                    y_s.push(otherpoint.y - pnt.y);",
+    "                    z_s.push(otherpoint.z - pnt.z);",
+    "                }",
+    "            }",
+    "        }",
+    "    }",
+    "",
+    "    return new Point(",
+    "        pnt.x + 0.8 * calculateAverage(x_s),",
+    "        pnt.y + 0.8 * calculateAverage(y_s),",
+    "        pnt.z + 0.8 * calculateAverage(z_s)",
+    "    );",
+    "}"
+  ]
+}

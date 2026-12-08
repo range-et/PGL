@@ -1,0 +1,82 @@
+{
+  "slate": 3,
+  "name": "finiteNumber",
+  "language": "typescript",
+  "intent": "Validate that a numeric argument is finite and within [min, max], throwing RangeError otherwise.",
+  "contract": "Compute const lo = min === undefined ? -Infinity : min; const hi = max === undefined ? Infinity : max; if (!Number.isFinite(value) || value < lo || value > hi) { throw new RangeError(`${name} must be finite and between ${lo} and ${hi}`); }. Keep minimal branches for 100% branch coverage.",
+  "cases": [
+    {
+      "code": "finiteNumber(0, \"x\"); finiteNumber(5, \"x\", 0, 10);",
+      "name": "valid_default"
+    },
+    {
+      "code": "{ let threw = false; try { finiteNumber(NaN, \"v\"); } catch (e) { threw = e instanceof RangeError; } if (!threw) throw new Error(\"expected RangeError\"); }",
+      "name": "nan_throws"
+    },
+    {
+      "code": "{ let threw = false; try { finiteNumber(-1, \"v\", 0); } catch (e) { threw = e instanceof RangeError; } if (!threw) throw new Error(\"expected RangeError\"); }",
+      "name": "below_min_throws"
+    },
+    {
+      "code": "{ let threw = false; try { finiteNumber(11, \"v\", 0, 10); } catch (e) { threw = e instanceof RangeError; } if (!threw) throw new Error(\"expected RangeError\"); }",
+      "name": "above_max_throws"
+    }
+  ],
+  "check": [
+    "test('finiteNumber', () => {",
+    "    // Case \"valid_default\"",
+    "    finiteNumber(0, \"x\");",
+    "    finiteNumber(5, \"x\", 0, 10);",
+    "",
+    "    // Case \"nan_throws\"",
+    "    let threw = false;",
+    "    try {",
+    "        finiteNumber(NaN, \"v\");",
+    "    } catch (e) {",
+    "        threw = e instanceof RangeError;",
+    "    }",
+    "    expect(threw).toBe(true);",
+    "",
+    "    // Case \"below_min_throws\"",
+    "    threw = false;",
+    "    try {",
+    "        finiteNumber(-1, \"v\", 0);",
+    "    } catch (e) {",
+    "        threw = e instanceof RangeError;",
+    "    }",
+    "    expect(threw).toBe(true);",
+    "",
+    "    // Case \"above_max_throws\"",
+    "    threw = false;",
+    "    try {",
+    "        finiteNumber(11, \"v\", 0, 10);",
+    "    } catch (e) {",
+    "        threw = e instanceof RangeError;",
+    "    }",
+    "    expect(threw).toBe(true);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "HelperClasses/Validation/finiteNumber",
+    "state": "passed",
+    "timestamp": 1796551861910,
+    "sourceHash": "sha256:18fe6350c496263a146596f67d6270f477e399014d2b0f1d3fcde08cdd08fdc8",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "HelperClasses/Validation.ts",
+  "exported": true,
+  "code": [
+    "export function finiteNumber(value: number, name: string, min?: number, max?: number): void {",
+    "    const lo = min === undefined ? -Infinity : min;",
+    "    const hi = max === undefined ? Infinity : max;",
+    "    if (!Number.isFinite(value) || value < lo || value > hi) {",
+    "        throw new RangeError(`${name} must be finite and between ${lo} and ${hi}`);",
+    "    }",
+    "}"
+  ]
+}

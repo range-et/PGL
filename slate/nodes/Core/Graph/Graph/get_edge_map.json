@@ -1,0 +1,52 @@
+{
+  "slate": 3,
+  "name": "get_edge_map",
+  "language": "typescript",
+  "classOwner": "Core/Graph/Graph",
+  "intent": "Collect non-null ldata Line objects keyed by edge ID.",
+  "contract": "Line is already in scope (do NOT import). Create lines = new Map<number, Line>(); for each key of this.edges.keys(), const ldata = this.edges.get(key)!.data.ldata; if (ldata != null) lines.set(key, ldata); return lines.",
+  "context": [
+    "HelperClasses/Line/Line",
+    "Core/Edge/Edge"
+  ],
+  "cases": [
+    {
+      "code": "{ const ln = new Line([new Point(0, 0, 0)]); const g = new Graph(new Map(), new Map([[0, new Edge(0, 1, { ldata: ln })], [1, new Edge(0, 1, {})]])); const m = g.get_edge_map(); if (m.size !== 1 || m.get(0) !== ln) throw new Error(\"bad get_edge_map\"); }",
+      "name": "filters_null_ldata"
+    }
+  ],
+  "check": [
+    "test('get_edge_map', () => {",
+    "    const ln = new Line([new Point(0, 0, 0)]);",
+    "    const g = new Graph(new Map(), new Map([[0, new Edge(0, 1, { ldata: ln })], [1, new Edge(0, 1, {})]]));",
+    "    const m = g.get_edge_map();",
+    "    if (m.size !== 1 || m.get(0) !== ln) {",
+    "        throw new Error(\"bad get_edge_map\");",
+    "    }",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Core/Graph/Graph/get_edge_map",
+    "state": "passed",
+    "timestamp": 1796552278908,
+    "sourceHash": "sha256:9dcdbc919d88a5b5106fa9cea006fac0d879c51143d58642cafad83687048119",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "code": [
+    "get_edge_map(): Map<number, Line> {",
+    "    const lines = new Map<number, Line>();",
+    "    for (const key of this.edges.keys()) {",
+    "        const ldata = this.edges.get(key)!.data.ldata;",
+    "        if (ldata != null) {",
+    "            lines.set(key, ldata);",
+    "        }",
+    "    }",
+    "    return lines;",
+    "}"
+  ]
+}

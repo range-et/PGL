@@ -1,0 +1,62 @@
+{
+  "slate": 3,
+  "name": "buildNodePickDetails",
+  "language": "typescript",
+  "intent": "Construct NodePickDetails snapshot from graph for nodeId.",
+  "contract": "IMPORTANT: Do NOT put the `export` keyword in front of `function buildNodePickDetails` — write `function buildNodePickDetails(...)` with NO `export`. Graph and NodePickDetails are in scope (do NOT import). Look up node = graph.nodes.get(nodeId) and return { nodeId, data: node?.data ?? {}, neighbours: node?.neighbours?.slice() ?? [], position: node?.data?.pos ?? undefined }.",
+  "context": [
+    "Core/Graph/Graph",
+    "Drawing/InteractionLayer/NodePickDetails",
+    "Core/_Node/_Node",
+    "HelperClasses/Point/Point"
+  ],
+  "cases": [
+    {
+      "name": "node_pick_details",
+      "code": "{ const g = new Graph(new Map([[7, new _Node({ pos: new Point(1, 2, 3) })]]), new Map()); const d = buildNodePickDetails(g, 7); const m = buildNodePickDetails(g, 99); if (d.nodeId !== 7 || d.position!.x !== 1 || m.neighbours.length !== 0) throw new Error('bad details'); }"
+    }
+  ],
+  "check": [
+    "test('buildNodePickDetails', () => {",
+    "    const g = new Graph(new Map([[7, new _Node({ pos: new Point(1, 2, 3) })]]), new Map());",
+    "    const d = buildNodePickDetails(g, 7);",
+    "    const m = buildNodePickDetails(g, 99);",
+    "    ",
+    "    expect(d.nodeId).toBe(7);",
+    "    expect(d.position).toBeDefined();",
+    "    expect(d.position!.x).toBe(1);",
+    "    expect(d.position!.y).toBe(2);",
+    "    expect(d.position!.z).toBe(3);",
+    "    expect(d.neighbours.length).toBe(0);",
+    "    expect(m.nodeId).toBe(99);",
+    "    expect(m.neighbours.length).toBe(0);",
+    "    expect(m.data).toEqual({});",
+    "    expect(m.position).toBeUndefined();",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Drawing/InteractionLayer/buildNodePickDetails",
+    "state": "passed",
+    "timestamp": 1796555034647,
+    "sourceHash": "sha256:95359b8ceba2ad058a6b6e97ed6dbca4331db5ba5c4d6a949cafe1d76cf3b169",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Drawing/InteractionLayer.ts",
+  "exported": false,
+  "code": [
+    "function buildNodePickDetails(graph: Graph, nodeId: number): NodePickDetails {",
+    "    const node = graph.nodes.get(nodeId);",
+    "    return {",
+    "        nodeId,",
+    "        data: node?.data ?? {},",
+    "        neighbours: node?.neighbours?.slice() ?? [],",
+    "        position: node?.data?.pos ?? undefined",
+    "    };",
+    "}"
+  ]
+}

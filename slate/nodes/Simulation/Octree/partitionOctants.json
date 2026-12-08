@@ -1,0 +1,64 @@
+{
+  "slate": 3,
+  "name": "partitionOctants",
+  "language": "typescript",
+  "intent": "Partition octree points into 8 child octant buckets relative to cell midpoint.",
+  "contract": "Module-internal helper: do NOT add export keyword (keep `function partitionOctants`). OctreePoint is in scope (do NOT import). Allocate const octants: OctreePoint[][] = [[], [], [], [], [], [], [], []]. For each p of points: let oct = 0; if (p.x >= midX) oct |= 1; if (p.y >= midY) oct |= 2; if (p.z >= midZ) oct |= 4; octants[oct].push(p). Return octants.",
+  "context": [
+    "Simulation/Octree/OctreePoint"
+  ],
+  "cases": [
+    {
+      "name": "partition_two_octants",
+      "code": "{ const res = partitionOctants([{ x: -1, y: -1, z: -1, index: 0 }, { x: 1, y: 2, z: 3, index: 1 }], 0, 0, 0); if (res[0].length !== 1 || res[7].length !== 1) throw new Error('bad octants'); }"
+    }
+  ],
+  "check": [
+    "test('partitionOctants', () => {",
+    "    // Case \"partition_two_octants\"",
+    "    const res = partitionOctants(",
+    "        [{ x: -1, y: -1, z: -1, index: 0 }, { x: 1, y: 2, z: 3, index: 1 }], ",
+    "        0, 0, 0",
+    "    );",
+    "    expect(res[0].length).toBe(1);",
+    "    expect(res[7].length).toBe(1);",
+    "    expect(res[0][0].index).toBe(0);",
+    "    expect(res[7][0].index).toBe(1);",
+    "    ",
+    "    // Additional validation: ensure other octants are empty",
+    "    for (let i = 1; i < 7; i++) {",
+    "        expect(res[i].length).toBe(0);",
+    "    }",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Simulation/Octree/partitionOctants",
+    "state": "passed",
+    "timestamp": 1796553249227,
+    "sourceHash": "sha256:9e6745f5583f95d0ee833e6ebcb5875d0ccd788a93dcc86baa41e163870454da",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2,
+    "retryCount": 1
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Simulation/Octree.ts",
+  "exported": false,
+  "code": [
+    "function partitionOctants(points: OctreePoint[], midX: number, midY: number, midZ: number): OctreePoint[][] {",
+    "    const octants: OctreePoint[][] = [[], [], [], [], [], [], [], []];",
+    "    ",
+    "    for (const p of points) {",
+    "        let oct = 0;",
+    "        if (p.x >= midX) oct |= 1;",
+    "        if (p.y >= midY) oct |= 2;",
+    "        if (p.z >= midZ) oct |= 4;",
+    "        octants[oct].push(p);",
+    "    }",
+    "    ",
+    "    return octants;",
+    "}"
+  ]
+}

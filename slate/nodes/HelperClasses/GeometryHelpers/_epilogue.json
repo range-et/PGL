@@ -1,0 +1,29 @@
+{
+  "slate": 3,
+  "name": "_epilogue",
+  "language": "typescript",
+  "kind": "epilogue",
+  "intent": "Default export bundle of GeometryHelpers functions.",
+  "contract": "Export default object containing line_from_start_end_divisions, line_from_start_end_distance, and centroid.",
+  "context": [
+    "HelperClasses/GeometryHelpers/line_from_start_end_divisions",
+    "HelperClasses/GeometryHelpers/line_from_start_end_distance",
+    "HelperClasses/GeometryHelpers/centroid"
+  ],
+  "locked": true,
+  "imports": [],
+  "uses": [
+    "HelperClasses/GeometryHelpers/line_from_start_end_divisions",
+    "HelperClasses/GeometryHelpers/line_from_start_end_distance",
+    "HelperClasses/GeometryHelpers/centroid"
+  ],
+  "modulePath": "HelperClasses/GeometryHelpers.ts",
+  "extension": ".ts",
+  "code": [
+    "export default {",
+    "  line_from_start_end_divisions,",
+    "  line_from_start_end_distance,",
+    "  centroid,",
+    "};"
+  ]
+}

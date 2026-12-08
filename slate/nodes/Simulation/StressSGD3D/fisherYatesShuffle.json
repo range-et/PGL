@@ -1,0 +1,63 @@
+{
+  "slate": 3,
+  "name": "fisherYatesShuffle",
+  "language": "typescript",
+  "intent": "In-place Fisher-Yates shuffle across aligned i, j, d typed arrays in StressPairs.",
+  "contract": "Module-internal helper: do NOT add export keyword (no export keyword). StressPairs is in scope (do NOT import). Loop a from pairs.d.length - 1 down to 1: const b = Math.floor(rng() * (a + 1)); swap pairs.i[a] <-> pairs.i[b], pairs.j[a] <-> pairs.j[b], pairs.d[a] <-> pairs.d[b].",
+  "context": [
+    "Simulation/StressSGD3D/StressPairs"
+  ],
+  "cases": [
+    {
+      "name": "shuffle_preserves_alignment",
+      "code": "{ const p: StressPairs = { i: new Uint32Array([0, 1, 2]), j: new Uint32Array([10, 11, 12]), d: new Float32Array([1, 2, 3]) }; let k = 0; fisherYatesShuffle(p, () => (k++ % 2 === 0 ? 0.1 : 0.9)); for (let idx = 0; idx < 3; idx++) if (p.j[idx] !== p.i[idx] + 10 || p.d[idx] !== p.i[idx] + 1) throw new Error('misaligned shuffle'); }"
+    }
+  ],
+  "check": [
+    "test('fisherYatesShuffle', () => {",
+    "    // Case \"shuffle_preserves_alignment\"",
+    "    const p: StressPairs = {",
+    "        i: new Uint32Array([0, 1, 2]),",
+    "        j: new Uint32Array([10, 11, 12]),",
+    "        d: new Float32Array([1, 2, 3])",
+    "    };",
+    "    let k = 0;",
+    "    fisherYatesShuffle(p, () => (k++ % 2 === 0 ? 0.1 : 0.9));",
+    "    for (let idx = 0; idx < 3; idx++) {",
+    "        expect(p.j[idx]).toBe(p.i[idx] + 10);",
+    "        expect(p.d[idx]).toBe(p.i[idx] + 1);",
+    "    }",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Simulation/StressSGD3D/fisherYatesShuffle",
+    "state": "passed",
+    "timestamp": 1796553255551,
+    "sourceHash": "sha256:f742481d3f5eaf37219dff4f5792516b4c02313335f82e3df3a90fd6014bdf87",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Simulation/StressSGD3D.ts",
+  "exported": false,
+  "code": [
+    "function fisherYatesShuffle(pairs: StressPairs, rng: () => number): void {",
+    "    const len = pairs.d.length;",
+    "    for (let a = len - 1; a >= 1; a--) {",
+    "        const b = Math.floor(rng() * (a + 1));",
+    "        const tempI = pairs.i[a];",
+    "        pairs.i[a] = pairs.i[b];",
+    "        pairs.i[b] = tempI;",
+    "        const tempJ = pairs.j[a];",
+    "        pairs.j[a] = pairs.j[b];",
+    "        pairs.j[b] = tempJ;",
+    "        const tempD = pairs.d[a];",
+    "        pairs.d[a] = pairs.d[b];",
+    "        pairs.d[b] = tempD;",
+    "    }",
+    "}"
+  ]
+}

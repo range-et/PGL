@@ -1,0 +1,52 @@
+{
+  "slate": 3,
+  "name": "getRandomSubset_map",
+  "language": "typescript",
+  "intent": "Return a new Map keeping each entry independently with strict probability Math.random() < n.",
+  "contract": "Create newMap = new Map(); for each key of map.keys(), if (Math.random() < n) newMap.set(key, map.get(key)); return newMap. Keep minimal branches for 100% coverage.",
+  "cases": [
+    {
+      "code": "const orig = Math.random; Math.random = () => 0.5; try { const m = new Map([[1, \"a\"], [2, \"b\"]]); if (getRandomSubset_map(m, 0).size !== 0 || getRandomSubset_map(m, 1).size !== 2 || getRandomSubset_map(m, 0.5).size !== 0) throw new Error(\"bad map subset\"); } finally { Math.random = orig; }",
+      "name": "map_subset"
+    }
+  ],
+  "check": [
+    "test('getRandomSubset_map', () => {",
+    "    const orig = Math.random;",
+    "    Math.random = () => 0.5;",
+    "    try {",
+    "        const m = new Map([[1, \"a\"], [2, \"b\"]]);",
+    "        expect(getRandomSubset_map(m, 0).size).toBe(0);",
+    "        expect(getRandomSubset_map(m, 1).size).toBe(2);",
+    "        expect(getRandomSubset_map(m, 0.5).size).toBe(0);",
+    "    } finally {",
+    "        Math.random = orig;",
+    "    }",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "HelperClasses/Utilities/getRandomSubset_map",
+    "state": "passed",
+    "timestamp": 1796551798192,
+    "sourceHash": "sha256:886dbd5045d1a8a80d43596e6734f768f3476b61fb25ab437b5aa2d5d448e880",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "HelperClasses/Utilities.ts",
+  "exported": true,
+  "code": [
+    "export function getRandomSubset_map(map: Map<number, any>, n: number): Map<number, any> {",
+    "    const newMap = new Map<number, any>();",
+    "    for (const key of map.keys()) {",
+    "        if (Math.random() < n) {",
+    "            newMap.set(key, map.get(key)!);",
+    "        }",
+    "    }",
+    "    return newMap;",
+    "}"
+  ]
+}

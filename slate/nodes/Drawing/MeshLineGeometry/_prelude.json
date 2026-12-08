@@ -1,0 +1,19 @@
+{
+  "slate": 3,
+  "name": "_prelude",
+  "language": "typescript",
+  "kind": "prelude",
+  "intent": "Import Three.js and define MESHLINE_MAX_UINT16 threshold.",
+  "contract": "Locked Three.js import and 16-bit vertex index cap.",
+  "context": [],
+  "locked": true,
+  "imports": [
+    "import * as THREE from \"three\";"
+  ],
+  "uses": [],
+  "modulePath": "Drawing/MeshLineGeometry.ts",
+  "extension": ".ts",
+  "code": [
+    "const MESHLINE_MAX_UINT16 = 65535;"
+  ]
+}

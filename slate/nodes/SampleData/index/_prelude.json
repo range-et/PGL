@@ -1,0 +1,18 @@
+{
+  "slate": 3,
+  "name": "_prelude",
+  "language": "typescript",
+  "kind": "prelude",
+  "intent": "Barrel re-exports for SampleData module.",
+  "contract": "Verbatim re-exports matching Src/SampleData/index.ts.",
+  "context": [],
+  "locked": true,
+  "imports": [],
+  "uses": [],
+  "modulePath": "SampleData/index.ts",
+  "extension": ".ts",
+  "code": [
+    "export { default as SampleData } from \"./DataLoader\";",
+    "export type { LoadGraphFromObjResult } from \"./DataLoader\";"
+  ]
+}
