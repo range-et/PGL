@@ -5,11 +5,10 @@
 
 /* The WebGL canvas is transparent and the examples draw white/pastel geometry,
    so the canvas keeps a dark ground in both themes. */
-:root { --pgl-canvas-bg: #0F1113; }
+:root { --pgl-canvas-bg: #0D0D0C; }
 
 /* ---------- Gallery (examples.html) ---------- */
 a.monad-header__name { color: inherit; text-decoration: none; }
-.pgl-nav a.active { color: var(--strata-interactive); border-bottom-color: var(--strata-interactive); }
 
 .land {
   max-width: 1200px;
@@ -85,12 +84,13 @@ a.monad-header__name { color: inherit; text-decoration: none; }
   border-bottom: 1px solid var(--strata-border);
   border-left: 2px solid transparent;
   color: var(--strata-text-primary);
+  text-decoration: none;
   transition: background var(--threshold-fast), border-color var(--threshold-fast);
 }
 .example-row:hover {
   text-decoration: none;
   background: var(--strata-layer-01);
-  border-left-color: var(--strata-interactive);
+  border-left-color: var(--strata-text-primary);
 }
 .example-row__num {
   padding-left: var(--space-1);
@@ -100,7 +100,6 @@ a.monad-header__name { color: inherit; text-decoration: none; }
   font-variant-numeric: tabular-nums;
 }
 .example-row__title { display: block; font-size: var(--type-md); font-weight: 500; }
-.example-row:hover .example-row__title { color: var(--strata-interactive); }
 .example-row__desc {
   display: block;
   margin-top: 4px;
@@ -155,15 +154,19 @@ a.monad-header__name { color: inherit; text-decoration: none; }
   display: block;
   width: max-content;
   margin: 0 auto var(--space-2);
-  padding: 10px 16px;
-  background: var(--strata-interactive);
-  color: var(--strata-on-interactive);
+  padding: 9px 16px;
+  background: var(--strata-text-primary);
+  color: var(--strata-bg);
+  border: 1px solid var(--strata-text-primary);
   font-size: var(--type-sm);
   font-weight: 500;
   cursor: pointer;
-  transition: background var(--threshold-fast);
+  transition: background var(--threshold-fast), border-color var(--threshold-fast), color var(--threshold-fast);
 }
-#toggle:hover { background: var(--strata-interactive-hover); }
+#toggle:hover {
+  background: color-mix(in srgb, var(--strata-text-primary) 84%, var(--strata-bg));
+  border-color: color-mix(in srgb, var(--strata-text-primary) 84%, var(--strata-bg));
+}
 
 /* In-page controls row */
 .example-controls {
@@ -192,8 +195,8 @@ a.monad-header__name { color: inherit; text-decoration: none; }
   transition: border-color var(--threshold-fast);
 }
 .example-controls select:hover,
-.example-controls button:hover { border-color: var(--strata-interactive); }
-.example-controls .ctrl-status { font-family: var(--font-mono); font-size: var(--type-xs); color: var(--strata-interactive); }
+.example-controls button:hover { border-color: var(--strata-text-primary); }
+.example-controls .ctrl-status { font-family: var(--font-mono); font-size: var(--type-xs); color: var(--strata-info-text); }
 
 /* In-page info/output box */
 .example-info {
@@ -202,7 +205,7 @@ a.monad-header__name { color: inherit; text-decoration: none; }
   padding: var(--space-1) var(--space-2);
   background: var(--strata-layer-01);
   border: 1px solid var(--strata-border-subtle);
-  border-left: 2px solid var(--strata-interactive);
+  border-left: 2px solid var(--strata-text-primary);
   font-family: var(--font-mono);
   font-size: var(--type-sm);
   color: var(--strata-text-secondary);

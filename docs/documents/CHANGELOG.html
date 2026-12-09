@@ -1,5 +1,5 @@
-<!DOCTYPE html><html class="default" lang="en" data-base="../"><head><meta charset="utf-8"/><meta http-equiv="x-ua-compatible" content="IE=edge"/><title>CHANGELOG | Plebeian Graph Library - v3.0.2</title><link rel="icon" href="../assets/favicon.ico"/><meta name="description" content="Documentation for Plebeian Graph Library"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="../assets/style.css"/><link rel="stylesheet" href="../assets/highlight.css"/><link rel="stylesheet" href="../assets/custom.css"/><script defer src="../assets/main.js"></script><script async src="../assets/icons.js" id="tsd-icons-script"></script><script async src="../assets/search.js" id="tsd-search-script"></script><script async src="../assets/navigation.js" id="tsd-nav-script"></script></head><body><script>document.documentElement.dataset.theme = localStorage.getItem("tsd-theme") || "os";document.body.style.display="none";setTimeout(() => window.app?app.showPage():document.body.style.removeProperty("display"),500)</script><header class="tsd-page-toolbar">
-<div class="tsd-toolbar-contents container"><a href="../index.html" class="title">Plebeian Graph Library - v3.0.2</a>
+<!DOCTYPE html><html class="default" lang="en" data-base="../"><head><meta charset="utf-8"/><meta http-equiv="x-ua-compatible" content="IE=edge"/><title>CHANGELOG | Plebeian Graph Library - v3.1.0</title><link rel="icon" href="../assets/favicon.ico"/><meta name="description" content="Documentation for Plebeian Graph Library"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="../assets/style.css"/><link rel="stylesheet" href="../assets/highlight.css"/><link rel="stylesheet" href="../assets/custom.css"/><script defer src="../assets/main.js"></script><script async src="../assets/icons.js" id="tsd-icons-script"></script><script async src="../assets/search.js" id="tsd-search-script"></script><script async src="../assets/navigation.js" id="tsd-nav-script"></script></head><body><script>document.documentElement.dataset.theme = localStorage.getItem("tsd-theme") || "os";document.body.style.display="none";setTimeout(() => window.app?app.showPage():document.body.style.removeProperty("display"),500)</script><header class="tsd-page-toolbar">
+<div class="tsd-toolbar-contents container"><a href="../index.html" class="title">Plebeian Graph Library - v3.1.0</a>
 <div id="tsd-toolbar-links"><a href="/examples.html">Examples</a><a href="https://github.com/range-et/PGL">GitHub</a><a href="https://www.npmjs.com/package/plebeiangraphlibrary">npm</a></div><button id="tsd-search-trigger" class="tsd-widget" aria-label="Search"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-search"></use></svg></button><dialog id="tsd-search" aria-label="Search"><input role="combobox" id="tsd-search-input" aria-controls="tsd-search-results" aria-autocomplete="list" aria-expanded="true" autocapitalize="off" autocomplete="off" placeholder="Search the docs" maxLength="100"/>
 <ul role="listbox" id="tsd-search-results"></ul>
 <div id="tsd-search-status" aria-live="polite" aria-atomic="true">
@@ -13,18 +13,69 @@
 <p>All notable changes to the Plebeian Graph Library (PGL) will be documented in this file.</p>
 <p>The format is based on <a href="https://keepachangelog.com/en/1.0.0/">Keep a Changelog</a>,
 and this project adheres to <a href="https://semver.org/spec/v2.0.0.html">Semantic Versioning</a>.</p>
-<h2 id="302-2026-10-13" class="tsd-anchor-link">[3.0.2] - 2026-10-13<a href="#302-2026-10-13" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<h2 id="unreleased" class="tsd-anchor-link">[Unreleased]<a href="#unreleased" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<h2 id="310-2026-12-06" class="tsd-anchor-link"><a href="https://github.com/range-et/PGL/compare/v3.0.2...v3.1.0">3.1.0</a> - 2026-12-06<a href="#310-2026-12-06" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<h3 id="added" class="tsd-anchor-link">Added<a href="#added" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul>
+<li>Clean-room <strong>Slate Two-Tier source architecture</strong> (<code>slate/nodes/</code> canonical source compiled deterministically into all 42 <code>Src/</code> modules via <code>slate_compile</code>, preserving the public TypeScript and bundle APIs), with updated contribution and release documentation in <code>CONTRIBUTING.md</code> and <code>AGENTS.md</code>.</li>
+<li>Automated browser walkthrough of all 18 demos and the index, including real mouse
+interactions, live simulations, complete graph growth and screenshot artifacts.</li>
+<li>Per-file 100% statement, branch, function and line coverage gates for executable
+library source, reproducible property tests, numerical/graph snapshots and a
+whole-library mutation audit. Performance and browser regressions remain in CI.</li>
+<li>Numeric input validation at graph-generation, spatial-query, geometry,
+matrix/vector and simulation boundaries. Invalid ranges, non-finite values,
+non-integer work counts and malformed initial-position buffers now throw
+<code>RangeError</code> instead of silently corrupting output or performing unbounded work.</li>
+</ul>
+<h3 id="fixed" class="tsd-anchor-link">Fixed<a href="#fixed" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul>
+<li>Example hover details no longer disappear when switching from an edge to a node.</li>
+<li>The custom matrix layout uses independent coordinate directions at visible scale.</li>
+<li>The growing-graph example permits its intended close camera and uses instance
+colors so newly added boxes actually flash green, then expands the view to fit
+the completed graph.</li>
+<li>Graph adjacency now remains unique and self-loop-free after edge additions;
+deleting one parallel edge preserves connectivity, and rebuilds clear stale links.</li>
+<li>Shortest-hop distances now support node ID <code>-1</code> without confusing it with a root marker.</li>
+<li>Graph movement accepts structural <code>{ x, y, z }</code> coordinates; singleton line
+displacement no longer produces <code>NaN</code>.</li>
+<li>Edge-list parsing no longer truncates malformed IDs. OBJ parsing accepts tabs,
+rejects non-finite Float32 coordinates and invalid faces, and preserves source
+vertex numbering when malformed vertices are skipped.</li>
+<li>Octree queries at an internal cell's center of mass descend into children instead
+of incorrectly discarding their forces.</li>
+</ul>
 <h3 id="changed" class="tsd-anchor-link">Changed<a href="#changed" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul>
+<li><code>apply_drawing_maps</code> types now allow either map to be omitted, matching runtime behavior.</li>
+<li>Mutation audits reject apparent survivors that ran zero tests, and do not use
+Vitest's related-file filter. Timing tests run without instrumentation.</li>
+</ul>
+<h3 id="validation-and-migration-notes" class="tsd-anchor-link">Validation and migration notes<a href="#validation-and-migration-notes" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<p>Inputs that previously truncated, produced <code>NaN</code>, or looped excessively now throw <code>RangeError</code> (or are skipped by text loaders) via shared numeric validators:</p>
+<ul>
+<li><code>HelperClasses/GeometryHelpers</code>: <code>line_from_start_end_divisions</code> requires positive integer divisions; <code>line_from_start_end_distance</code> requires positive finite distance; <code>centroid</code> throws <code>RangeError</code> on an empty <code>points</code> array.</li>
+<li><code>Drawing/Drawing</code>: <code>UpdateEdgeLinesDist</code> requires positive finite distance.</li>
+<li><code>Hierarchy/KDTree</code>: <code>pointsWithinRadius</code> requires a non-negative finite radius.</li>
+<li><code>MatrixHelpers</code>: <code>matrixVectorMultiply</code> validates integer dimensions matching vector length; <code>normalizeVector</code> rejects non-finite components.</li>
+<li><code>Models/ErdosRenyiModel</code>: <code>GenerateErdosReyni_n_p</code> validates non-negative integer node counts and finite probabilities in <code>[0, 1]</code>.</li>
+<li><code>Simulation/KamadaKawai3D</code>: <code>validateKamadaOptions</code> validates finite and integer simulation options.</li>
+<li><code>Simulation/StressSGD3D</code>: <code>validateStressOptions</code> requires <code>dimensions</code> to be <code>2</code> or <code>3</code> and <code>initialPositions.length === n * 3</code> when provided, alongside finite/integer option checks.</li>
+<li><code>SampleData/DataLoader</code>: edge-list and OBJ parsers reject malformed integer IDs, non-finite Float32 coordinates, and invalid face indices instead of producing truncated IDs or dangling mesh edges. Text loaders validate record syntax and finiteness but intentionally do not impose a fixed input-size cap (matching prior releases so large valid datasets continue to load); host applications accepting untrusted text should enforce size or line-count limits before calling them.</li>
+</ul>
+<h2 id="302-2026-10-13" class="tsd-anchor-link">[3.0.2] - 2026-10-13<a href="#302-2026-10-13" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<h3 id="changed-1" class="tsd-anchor-link">Changed<a href="#changed-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul>
 <li>README: removed the note-taking metadata block (tags, status, domain) from the top. It showed as text on npm and on the docs site.</li>
 </ul>
 <h2 id="301-2026-10-13" class="tsd-anchor-link">[3.0.1] - 2026-10-13<a href="#301-2026-10-13" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
-<h3 id="changed-1" class="tsd-anchor-link">Changed<a href="#changed-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<h3 id="changed-2" class="tsd-anchor-link">Changed<a href="#changed-2" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul>
 <li>README: the jeftwork entry under &quot;Used in production by&quot; is now N-D-3, a general-purpose graph toolkit.</li>
 </ul>
 <h2 id="300-2026-10-13" class="tsd-anchor-link">[3.0.0] - 2026-10-13<a href="#300-2026-10-13" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
-<h3 id="changed-2" class="tsd-anchor-link">Changed<a href="#changed-2" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<h3 id="changed-3" class="tsd-anchor-link">Changed<a href="#changed-3" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul>
 <li><strong>three.js is now a peer dependency (<code>&gt;=0.170.0</code>).</strong> Install it alongside PGL: <code>npm i plebeiangraphlibrary three</code>.</li>
 <li><strong>npm build no longer bundles three.js or gl-matrix</strong> — <code>pgl_module.js</code> / <code>pgl.js</code> import them (757 KB → ~90 KB), so apps share one three.js instance. The new <strong><code>Build/pgl_standalone.js</code></strong> bundles three.js for use without a bundler; the Examples use it.</li>
@@ -34,7 +85,7 @@ and this project adheres to <a href="https://semver.org/spec/v2.0.0.html">Semant
 <li><strong>createStressSGD3D</strong> — Much faster, lower-memory setup. The random generator was fixed, so layouts for a given <code>seed</code> differ from earlier versions. Positions no longer change once the schedule has finished.</li>
 <li><strong>GraphDrawer3d</strong> — Constructor accepts the documented <code>{ graph, canvas, width, height }</code> in TypeScript.</li>
 </ul>
-<h3 id="fixed" class="tsd-anchor-link">Fixed<a href="#fixed" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<h3 id="fixed-1" class="tsd-anchor-link">Fixed<a href="#fixed-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul>
 <li><code>new Graph()</code> with more than ~100k edges threw <code>RangeError</code>.</li>
 <li><code>SelectSubgraph</code> modified the parent graph's neighbour lists and leaked outside neighbours into the subgraph.</li>
@@ -50,14 +101,14 @@ and this project adheres to <a href="https://semver.org/spec/v2.0.0.html">Semant
 <li>Thick edges could not be picked by clicks or hover.</li>
 </ul>
 <h2 id="222-2025-02-28" class="tsd-anchor-link"><a href="https://github.com/range-et/PGL/compare/v2.2.1...v2.2.2">2.2.2</a> - 2025-02-28<a href="#222-2025-02-28" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2>
-<h3 id="added" class="tsd-anchor-link">Added<a href="#added" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<h3 id="added-1" class="tsd-anchor-link">Added<a href="#added-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul>
 <li><strong>remove_node(nodeId)</strong> — Remove a node and all incident edges. Updates adjacency lists for remaining nodes. Returns <code>true</code> if the node existed and was removed.</li>
 <li><strong>remove_edge(edgeId)</strong> — Remove an edge by ID. Updates adjacency lists. Returns <code>true</code> if the edge existed and was removed.</li>
 <li><strong>NodeData</strong> and <strong>EdgeData</strong> types — Exported for typed node/edge data when using add_node and add_edge.</li>
 <li><strong>exports</strong> field in package.json — Cleaner ESM/CJS resolution for bundlers.</li>
 </ul>
-<h3 id="changed-3" class="tsd-anchor-link">Changed<a href="#changed-3" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<h3 id="changed-4" class="tsd-anchor-link">Changed<a href="#changed-4" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul>
 <li><strong>add_edge</strong> — Uses internal edge ID counter to avoid collisions when edges are removed.</li>
 <li><strong>LoadDwt1005</strong> — Now lazy-loaded via dynamic import; DWT 1005 dataset is in a separate chunk and only loaded when called (reduces main bundle size).</li>
@@ -65,7 +116,7 @@ and this project adheres to <a href="https://semver.org/spec/v2.0.0.html">Semant
 <li><strong>constructAdjacencyList</strong> — Added <code>await Promise.resolve()</code> between passes to yield to the event loop on large graphs.</li>
 <li><strong>4_ToggleActivation.html</strong> — Fixed missing <code>await</code> on <code>G.initialize()</code>.</li>
 </ul>
-<h3 id="fixed-1" class="tsd-anchor-link">Fixed<a href="#fixed-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<h3 id="fixed-2" class="tsd-anchor-link">Fixed<a href="#fixed-2" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul>
 <li>Edge ID collisions when removing and re-adding edges (now uses monotonic counter).</li>
 <li>Potential browser hang during adjacency construction on very large graphs (yield point added).</li>
@@ -86,28 +137,36 @@ and this project adheres to <a href="https://semver.org/spec/v2.0.0.html">Semant
 <h3>On This Page</h3></summary>
 <div class="tsd-accordion-details"><a href="#changelog"><span>Changelog</span></a>
 <ul>
-<li><a href="#302-2026-10-13"><span>[3.0.2] -<wbr/> 2026-<wbr/>10-<wbr/>13</span></a></li>
-<li>
-<ul>
-<li><a href="#changed"><span>Changed</span></a></li></ul></li>
-<li><a href="#301-2026-10-13"><span>[3.0.1] -<wbr/> 2026-<wbr/>10-<wbr/>13</span></a></li>
-<li>
-<ul>
-<li><a href="#changed-1"><span>Changed</span></a></li></ul></li>
-<li><a href="#300-2026-10-13"><span>[3.0.0] -<wbr/> 2026-<wbr/>10-<wbr/>13</span></a></li>
-<li>
-<ul>
-<li><a href="#changed-2"><span>Changed</span></a></li>
-<li><a href="#fixed"><span>Fixed</span></a></li></ul></li>
-<li><a href="#222-2025-02-28"><span>2.2.2 -<wbr/> 2025-<wbr/>02-<wbr/>28</span></a></li>
+<li><a href="#unreleased"><span>[<wbr/>Unreleased]</span></a></li>
+<li><a href="#310-2026-12-06"><span>3.1.0 -<wbr/> 2026-<wbr/>12-<wbr/>06</span></a></li>
 <li>
 <ul>
 <li><a href="#added"><span>Added</span></a></li>
+<li><a href="#fixed"><span>Fixed</span></a></li>
+<li><a href="#changed"><span>Changed</span></a></li>
+<li><a href="#validation-and-migration-notes"><span>Validation and migration notes</span></a></li></ul></li>
+<li><a href="#302-2026-10-13"><span>[3.0.2] -<wbr/> 2026-<wbr/>10-<wbr/>13</span></a></li>
+<li>
+<ul>
+<li><a href="#changed-1"><span>Changed</span></a></li></ul></li>
+<li><a href="#301-2026-10-13"><span>[3.0.1] -<wbr/> 2026-<wbr/>10-<wbr/>13</span></a></li>
+<li>
+<ul>
+<li><a href="#changed-2"><span>Changed</span></a></li></ul></li>
+<li><a href="#300-2026-10-13"><span>[3.0.0] -<wbr/> 2026-<wbr/>10-<wbr/>13</span></a></li>
+<li>
+<ul>
 <li><a href="#changed-3"><span>Changed</span></a></li>
-<li><a href="#fixed-1"><span>Fixed</span></a></li></ul></li></ul></div></details></div>
+<li><a href="#fixed-1"><span>Fixed</span></a></li></ul></li>
+<li><a href="#222-2025-02-28"><span>2.2.2 -<wbr/> 2025-<wbr/>02-<wbr/>28</span></a></li>
+<li>
+<ul>
+<li><a href="#added-1"><span>Added</span></a></li>
+<li><a href="#changed-4"><span>Changed</span></a></li>
+<li><a href="#fixed-2"><span>Fixed</span></a></li></ul></li></ul></div></details></div>
 <div class="site-menu">
 <nav id="tsd-sidebar-links" class="tsd-navigation"><a href="/examples.html" class="tsd-nav-link">Examples</a><a href="https://github.com/range-et/PGL" class="tsd-nav-link">GitHub</a><a href="https://www.npmjs.com/package/plebeiangraphlibrary" class="tsd-nav-link">npm</a></nav>
-<nav class="tsd-navigation"><a href="../modules.html">Plebeian Graph Library - v3.0.2</a>
+<nav class="tsd-navigation"><a href="../modules.html">Plebeian Graph Library - v3.1.0</a>
 <ul class="tsd-small-nested-navigation" id="tsd-nav-container">
 <li>Loading...</li></ul></nav></div></div></div><footer>
 <p class="tsd-generator">Generated using <a href="https://typedoc.org/" target="_blank">TypeDoc</a></p>

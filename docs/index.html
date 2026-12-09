@@ -1,5 +1,5 @@
-<!DOCTYPE html><html class="default" lang="en" data-base="./"><head><meta charset="utf-8"/><meta http-equiv="x-ua-compatible" content="IE=edge"/><title>Plebeian Graph Library - v3.0.2</title><link rel="icon" href="assets/favicon.ico"/><meta name="description" content="Documentation for Plebeian Graph Library"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="assets/style.css"/><link rel="stylesheet" href="assets/highlight.css"/><link rel="stylesheet" href="assets/custom.css"/><script defer src="assets/main.js"></script><script async src="assets/icons.js" id="tsd-icons-script"></script><script async src="assets/search.js" id="tsd-search-script"></script><script async src="assets/navigation.js" id="tsd-nav-script"></script></head><body><script>document.documentElement.dataset.theme = localStorage.getItem("tsd-theme") || "os";document.body.style.display="none";setTimeout(() => window.app?app.showPage():document.body.style.removeProperty("display"),500)</script><header class="tsd-page-toolbar">
-<div class="tsd-toolbar-contents container"><a href="index.html" class="title">Plebeian Graph Library - v3.0.2</a>
+<!DOCTYPE html><html class="default" lang="en" data-base="./"><head><meta charset="utf-8"/><meta http-equiv="x-ua-compatible" content="IE=edge"/><title>Plebeian Graph Library - v3.1.0</title><link rel="icon" href="assets/favicon.ico"/><meta name="description" content="Documentation for Plebeian Graph Library"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="assets/style.css"/><link rel="stylesheet" href="assets/highlight.css"/><link rel="stylesheet" href="assets/custom.css"/><script defer src="assets/main.js"></script><script async src="assets/icons.js" id="tsd-icons-script"></script><script async src="assets/search.js" id="tsd-search-script"></script><script async src="assets/navigation.js" id="tsd-nav-script"></script></head><body><script>document.documentElement.dataset.theme = localStorage.getItem("tsd-theme") || "os";document.body.style.display="none";setTimeout(() => window.app?app.showPage():document.body.style.removeProperty("display"),500)</script><header class="tsd-page-toolbar">
+<div class="tsd-toolbar-contents container"><a href="index.html" class="title">Plebeian Graph Library - v3.1.0</a>
 <div id="tsd-toolbar-links"><a href="/examples.html">Examples</a><a href="https://github.com/range-et/PGL">GitHub</a><a href="https://www.npmjs.com/package/plebeiangraphlibrary">npm</a></div><button id="tsd-search-trigger" class="tsd-widget" aria-label="Search"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><use href="assets/icons.svg#icon-search"></use></svg></button><dialog id="tsd-search" aria-label="Search"><input role="combobox" id="tsd-search-input" aria-controls="tsd-search-results" aria-autocomplete="list" aria-expanded="true" autocapitalize="off" autocomplete="off" placeholder="Search the docs" maxLength="100"/>
 <ul role="listbox" id="tsd-search-results"></ul>
 <div id="tsd-search-status" aria-live="polite" aria-atomic="true">
@@ -7,7 +7,7 @@
 <div class="container container-main">
 <div class="col-content">
 <div class="tsd-page-title">
-<h1>Plebeian Graph Library - v3.0.2</h1></div>
+<h1>Plebeian Graph Library - v3.1.0</h1></div>
 <div class="tsd-panel tsd-typography"><h2 id="introduction" class="tsd-anchor-link">Introduction<a href="#introduction" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
 <p>The Plebeian Graph Library (PGL) is a library designed to facilitate the visualization of large-scale network data (NetworkX-style graph plotting in JavaScript/TypeScript).</p>
 <blockquote>
@@ -19,6 +19,12 @@
 </blockquote>
 <p>Leveraging the power of WebGL, PGL offers an efficient and interactive solution for visualizing network data in web browsers (Tested on Firefox, Edge and Chrome). Whether dealing with local datasets or data retrieved from APIs, PGL provides a versatile platform for conducting extensive network simulations, physical modeling, and immersive visualizations. With a rich set of features including graph condensation based on selected criteria, randomized edge pruning in highly connected graphs, and support for diverse visualization techniques like network diffusions and Kamada Kawai layouts, and edge bundling, PGL empowers users to gain valuable insights from complex network structures.</p>
 <p><img src="media/graph_animation.gif" alt="PGL graph animation"></p>
+<h2 id="whats-new-in-31" class="tsd-anchor-link">What's new in 3.1<a href="#whats-new-in-31" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<ul>
+<li><strong>Stricter numeric &amp; parser validation (<code>RangeError</code>):</strong> Graph generation, geometry subdivision/centroid, KD-tree queries, matrix helpers, simulation options (<code>KamadaKawai3D</code> / <code>StressSGD3D</code>), and OBJ/edge-list loaders now validate bounds cleanly instead of silently corrupting output. See <a href="documents/CHANGELOG.html#validation-and-migration-notes">CHANGELOG.md</a> for the full caller list.</li>
+<li><strong>Correctness &amp; demo fixes:</strong> Fixed node <code>-1</code> shortest-path root collisions, parallel-edge removal and adjacency rebuilds, structural <code>{ x, y, z }</code> movement, OBJ tab/non-finite handling, Octree center-of-mass descent, and example hover/growth/custom-layout bugs.</li>
+<li><strong>Full verification &amp; Slate Two-Tier architecture:</strong> Enforces 100% per-file code coverage, &gt;=80% Stryker mutation score, and an automated 19-page Chrome WebGL walkthrough (<code>npm run test:examples</code>), with all 42 <code>Src/</code> modules compiled from <code>slate/nodes/</code>.</li>
+</ul>
 <h2 id="whats-new-in-30" class="tsd-anchor-link">What's new in 3.0<a href="#whats-new-in-30" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
 <ul>
 <li><strong>three.js is a peer dependency.</strong> Install it next to PGL (<code>npm i plebeiangraphlibrary three</code>); the npm build no longer bundles it, so your app and PGL share one instance. <code>Build/pgl_standalone.js</code> still bundles three.js for use without a bundler.</li>
@@ -289,20 +295,37 @@ Here is an illustrated walkthrough of a simple set-up given a predefined set of 
 </table>
 <hr>
 <h2 id="testing" class="tsd-anchor-link">Testing<a href="#testing" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<p>Use current Node 22 LTS (22.18+) or Node 24.11+ for development, then <code>npm ci</code>.</p>
 <ul>
-<li><strong>Unit tests:</strong> <code>npm run test:unit</code> (Vitest): graph model and algorithms, simulations, drawing and picking, loaders, hierarchy, and the build output (three.js stays external in the npm build).</li>
-<li><strong>Type check:</strong> <code>npx tsc --noEmit</code>.</li>
-<li><strong>Visual regression:</strong> <code>npm run build &amp;&amp; npm test</code> renders <code>test/test_1.html</code> and compares the canvas with <code>test/test_1.png</code> (fails if more than 200 pixels differ). <code>UPDATE_REFERENCE=1 npm test</code> re-baselines. Set <code>PUPPETEER_EXECUTABLE_PATH</code> to use an installed Chrome.</li>
-<li>CI (GitHub Actions, Node 22) runs all of the above.</li>
+<li><strong>Full verification:</strong> <code>npm run verify</code> runs type checks, coverage, performance regressions, builds, the browser image comparison and all examples.</li>
+<li><strong>Coverage:</strong> <code>npm run test:coverage</code> enforces <strong>100% statements, branches, functions and lines per executable source file</strong>, including new files. Shader text and static datasets are excluded from JavaScript coverage.</li>
+<li><strong>Mutation audit:</strong> <code>npm run test:mutation</code> mutates the whole library and fails below 80%. It also rejects apparent survivors that ran no tests.</li>
+<li><strong>Property tests:</strong> <code>npm run test:property</code>; use <code>FC_SEED=42 FC_NUM_RUNS=1000</code> to explore additional reproducible inputs.</li>
+<li><strong>Examples:</strong> <code>npm run test:examples</code> checks every demo in Chrome, including rendering, input callbacks, live simulation and graph growth. Screenshots and results are saved to <code>reports/examples/</code>.</li>
+<li><strong>Visual regression:</strong> <code>npm run build &amp;&amp; npm run test:visual</code> compares the rendered canvas with <code>test/test_1.png</code>. Baseline updates require explicit <code>UPDATE_REFERENCE=1</code> and visual review.</li>
 </ul>
+<p>CI runs these checks and uploads coverage/mutation reports. See <a href="media/CONTRIBUTING.md#automated-verification">CONTRIBUTING.md</a> for replay commands, baseline policy and scope. Coverage is an execution measure, not proof that every possible input is correct.</p>
+<p>Graph-generation parameters, spatial radii, vector normalization and simulation
+options now validate their numeric contracts and report invalid values with <code>RangeError</code>.
+Subdivision counts and simulation work counts must be positive integers; graph sizes
+must be nonnegative integers; initial simulation positions must contain exactly
+<code>3 * nodeCount</code> finite coordinates. Malformed edge-list/OBJ records are skipped rather
+than converted into truncated IDs or dangling mesh edges.</p>
 <h2 id="usage-installation" class="tsd-anchor-link">Usage / Installation<a href="#usage-installation" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
-<p>Install it from the npm repository. Note that this method needs a npm folder to be set up with a build tool like parcel to package the visualizations</p>
+<h3 id="consumer-runtime-requirements" class="tsd-anchor-link">Consumer runtime requirements<a href="#consumer-runtime-requirements" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul>
+<li>Browser or environment with WebGL (tested in Chrome, Firefox, and Edge)</li>
+<li><code>three &gt;= 0.170.0</code> (peer dependency) and <code>gl-matrix ^3.4.3</code> when consuming the npm ESM/CJS builds with a bundler:</li>
+</ul>
 <pre><code><span class="hl-0">npm i plebeiangraphlibrary three</span>
 </code><button>Copy</button></pre>
 
-<p>There is a boiler plate example of this in <a href="https://github.com/range-et/pgl_example">repository</a></p>
-<p><code>three</code> (&gt;= 0.170) is a peer dependency: the npm build imports it from your project instead of bundling it, so your app and PGL share one copy of three.js.</p>
-<p>Or head over to the GitHub, download the pgl_standalone.js <a href="https://github.com/range-et/PGL/tree/main/Build">Builds</a> file (three.js included) and then start using it as a standalone module without a bundler.</p>
+<p>There is a boilerplate example of this in <a href="https://github.com/range-et/pgl_example">repository</a>.</p>
+<p>The npm builds (<code>Build/pgl_module.js</code>, <code>Build/pgl.js</code>) import <code>three</code> and <code>gl-matrix</code> from your project rather than bundling them, so your app and PGL share one copy of three.js. Without a bundler, download <code>Build/pgl_standalone.js</code> (and the lazy <code>dwt_1005</code> chunk if calling <code>LoadDwt1005</code>) from <a href="https://github.com/range-et/PGL/tree/main/Build">Builds</a>.</p>
+<h3 id="development-toolchain-requirements" class="tsd-anchor-link">Development toolchain requirements<a href="#development-toolchain-requirements" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul>
+<li>Node 22 LTS (<code>&gt;=22.18</code>) or <code>24.11+</code> (<code>.nvmrc</code> selects Node 22) and <code>npm ci</code> to run TypeScript checks, Vitest, Stryker mutation testing, and headless Chrome verification. See <a href="media/CONTRIBUTING.md#automated-verification">CONTRIBUTING.md</a>.</li>
+</ul>
 <h2 id="more-examples" class="tsd-anchor-link">More examples<a href="#more-examples" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
 <p>More examples are available at <a href="https://www.plebeiangraphlibrary.com/examples.html">Examples</a>. They cover layout (Kamada–Kawai, Stress SGD), edge bundling, flow maps, <strong>interaction</strong> (Examples 14–17: click, hover, neighbour highlight, drag-to-reposition), and <strong>dynamic graph growth</strong> (Example 18: add nodes iteratively while the live simulation adapts).</p>
 <h2 id="integrations" class="tsd-anchor-link">Integrations<a href="#integrations" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
@@ -333,7 +356,7 @@ Here is an illustrated walkthrough of a simple set-up given a predefined set of 
 <p>Improving Documentation: Good documentation is crucial for any project. If you see an area that needs improvement or have ideas for new content, don't hesitate to reach out and open an issue.</p>
 </li>
 </ul>
-<p>Also remember to check out the contributions file where there are more details on how to contribute to the project.</p>
+<p>Also remember to check out <a href="media/CONTRIBUTING.md">CONTRIBUTING.md</a> for the Slate-first workflow (<code>slate/nodes/</code> -&gt; <code>slate_compile</code> -&gt; <code>Src/</code>), verification requirements, and release checklist.</p>
 <p>Remember to follow our Code of Conduct to ensure a welcoming and inclusive environment for everyone</p>
 <h2 id="references-and-acknowledgements" class="tsd-anchor-link">References and acknowledgements<a href="#references-and-acknowledgements" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
 <p><strong>PGL:</strong> If you use this library in your research, please cite:</p>
@@ -359,7 +382,7 @@ Here is an illustrated walkthrough of a simple set-up given a predefined set of 
 <div class="tsd-theme-toggle"><label class="settings-label" for="tsd-theme">Theme</label><select id="tsd-theme"><option value="os">OS</option><option value="light">Light</option><option value="dark">Dark</option></select></div></div></details></div>
 <details open class="tsd-accordion tsd-page-navigation"><summary class="tsd-accordion-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="assets/icons.svg#icon-chevronDown"></use></svg>
 <h3>On This Page</h3></summary>
-<div class="tsd-accordion-details"><a href="#introduction"><span>Introduction</span></a><a href="#whats-new-in-30"><span>What&#39;s new in 3.0</span></a><a href="#notes-on-terminology"><span>Notes on terminology</span></a><a href="#quick-start-the-5-step-pipeline"><span>Quick <wbr/>Start: <wbr/>The 5-<wbr/>Step <wbr/>Pipeline</span></a><a href="#documentation"><span>Documentation</span></a>
+<div class="tsd-accordion-details"><a href="#introduction"><span>Introduction</span></a><a href="#whats-new-in-31"><span>What&#39;s new in 3.1</span></a><a href="#whats-new-in-30"><span>What&#39;s new in 3.0</span></a><a href="#notes-on-terminology"><span>Notes on terminology</span></a><a href="#quick-start-the-5-step-pipeline"><span>Quick <wbr/>Start: <wbr/>The 5-<wbr/>Step <wbr/>Pipeline</span></a><a href="#documentation"><span>Documentation</span></a>
 <ul>
 <li><a href="#graph-simulations"><span>Graph simulations</span></a></li>
 <li><a href="#types-point-pointlike-nodedata-edgedata"><span>Types (<wbr/>Point, <wbr/>Point<wbr/>Like, <wbr/>Node<wbr/>Data, <wbr/>Edge<wbr/>Data)</span></a></li>
@@ -373,10 +396,13 @@ Here is an illustrated walkthrough of a simple set-up given a predefined set of 
 <li><a href="#recipe-3-color-nodes-by-a-data-property"><span>Recipe 3 — <wbr/>Color nodes by a data property</span></a></li>
 <li><a href="#recipe-4-tooltip-on-hover-html-overlay"><span>Recipe 4 — <wbr/>Tooltip on hover (<wbr/>HTML overlay)</span></a></li>
 <li><a href="#recipe-5-highlight-a-nodes-neighbours-on-click"><span>Recipe 5 — <wbr/>Highlight a node&#39;s neighbours on click</span></a></li>
-<li><a href="#recipe-6-live-layout-simulation-kamadakawai"><span>Recipe 6 — <wbr/>Live layout simulation (<wbr/>Kamada–<wbr/>Kawai)</span></a></li></ul><a href="#common-mistakes"><span>Common <wbr/>Mistakes</span></a><a href="#testing"><span>Testing</span></a><a href="#usage-installation"><span>Usage / <wbr/>Installation</span></a><a href="#more-examples"><span>More examples</span></a><a href="#integrations"><span>Integrations</span></a><a href="#benchmarking"><span>Benchmarking</span></a><a href="#contributing"><span>Contributing</span></a><a href="#references-and-acknowledgements"><span>References and acknowledgements</span></a></div></details></div>
+<li><a href="#recipe-6-live-layout-simulation-kamadakawai"><span>Recipe 6 — <wbr/>Live layout simulation (<wbr/>Kamada–<wbr/>Kawai)</span></a></li></ul><a href="#common-mistakes"><span>Common <wbr/>Mistakes</span></a><a href="#testing"><span>Testing</span></a><a href="#usage-installation"><span>Usage / <wbr/>Installation</span></a>
+<ul>
+<li><a href="#consumer-runtime-requirements"><span>Consumer runtime requirements</span></a></li>
+<li><a href="#development-toolchain-requirements"><span>Development toolchain requirements</span></a></li></ul><a href="#more-examples"><span>More examples</span></a><a href="#integrations"><span>Integrations</span></a><a href="#benchmarking"><span>Benchmarking</span></a><a href="#contributing"><span>Contributing</span></a><a href="#references-and-acknowledgements"><span>References and acknowledgements</span></a></div></details></div>
 <div class="site-menu">
 <nav id="tsd-sidebar-links" class="tsd-navigation"><a href="/examples.html" class="tsd-nav-link">Examples</a><a href="https://github.com/range-et/PGL" class="tsd-nav-link">GitHub</a><a href="https://www.npmjs.com/package/plebeiangraphlibrary" class="tsd-nav-link">npm</a></nav>
-<nav class="tsd-navigation"><a href="modules.html">Plebeian Graph Library - v3.0.2</a>
+<nav class="tsd-navigation"><a href="modules.html">Plebeian Graph Library - v3.1.0</a>
 <ul class="tsd-small-nested-navigation" id="tsd-nav-container">
 <li>Loading...</li></ul></nav></div></div></div><footer>
 <p class="tsd-generator">Generated using <a href="https://typedoc.org/" target="_blank">TypeDoc</a></p>

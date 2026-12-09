@@ -1,4 +1,4 @@
-declare const zkc_simulated: {
+export declare const zkc_simulated: {
     nodes: {
         id: number;
         px: number;
@@ -7,4 +7,3 @@ declare const zkc_simulated: {
     }[];
     edges: number[][];
 };
-export { zkc_simulated };

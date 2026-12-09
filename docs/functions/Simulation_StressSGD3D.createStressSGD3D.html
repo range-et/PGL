@@ -1,5 +1,5 @@
-<!DOCTYPE html><html class="default" lang="en" data-base="../"><head><meta charset="utf-8"/><meta http-equiv="x-ua-compatible" content="IE=edge"/><title>createStressSGD3D | Plebeian Graph Library - v3.0.2</title><link rel="icon" href="../assets/favicon.ico"/><meta name="description" content="Documentation for Plebeian Graph Library"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="../assets/style.css"/><link rel="stylesheet" href="../assets/highlight.css"/><link rel="stylesheet" href="../assets/custom.css"/><script defer src="../assets/main.js"></script><script async src="../assets/icons.js" id="tsd-icons-script"></script><script async src="../assets/search.js" id="tsd-search-script"></script><script async src="../assets/navigation.js" id="tsd-nav-script"></script></head><body><script>document.documentElement.dataset.theme = localStorage.getItem("tsd-theme") || "os";document.body.style.display="none";setTimeout(() => window.app?app.showPage():document.body.style.removeProperty("display"),500)</script><header class="tsd-page-toolbar">
-<div class="tsd-toolbar-contents container"><a href="../index.html" class="title">Plebeian Graph Library - v3.0.2</a>
+<!DOCTYPE html><html class="default" lang="en" data-base="../"><head><meta charset="utf-8"/><meta http-equiv="x-ua-compatible" content="IE=edge"/><title>createStressSGD3D | Plebeian Graph Library - v3.1.0</title><link rel="icon" href="../assets/favicon.ico"/><meta name="description" content="Documentation for Plebeian Graph Library"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="../assets/style.css"/><link rel="stylesheet" href="../assets/highlight.css"/><link rel="stylesheet" href="../assets/custom.css"/><script defer src="../assets/main.js"></script><script async src="../assets/icons.js" id="tsd-icons-script"></script><script async src="../assets/search.js" id="tsd-search-script"></script><script async src="../assets/navigation.js" id="tsd-nav-script"></script></head><body><script>document.documentElement.dataset.theme = localStorage.getItem("tsd-theme") || "os";document.body.style.display="none";setTimeout(() => window.app?app.showPage():document.body.style.removeProperty("display"),500)</script><header class="tsd-page-toolbar">
+<div class="tsd-toolbar-contents container"><a href="../index.html" class="title">Plebeian Graph Library - v3.1.0</a>
 <div id="tsd-toolbar-links"><a href="/examples.html">Examples</a><a href="https://github.com/range-et/PGL">GitHub</a><a href="https://www.npmjs.com/package/plebeiangraphlibrary">npm</a></div><button id="tsd-search-trigger" class="tsd-widget" aria-label="Search"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-search"></use></svg></button><dialog id="tsd-search" aria-label="Search"><input role="combobox" id="tsd-search-input" aria-controls="tsd-search-results" aria-autocomplete="list" aria-expanded="true" autocapitalize="off" autocomplete="off" placeholder="Search the docs" maxLength="100"/>
 <ul role="listbox" id="tsd-search-results"></ul>
 <div id="tsd-search-status" aria-live="polite" aria-atomic="true">
@@ -14,32 +14,16 @@
 <section class="tsd-panel">
 <ul class="tsd-signatures">
 <li class="">
-<div class="tsd-signature tsd-anchor-link" id="createstresssgd3d"><span class="tsd-kind-call-signature">createStressSGD3D</span><span class="tsd-signature-symbol">(</span><br/>    <span class="tsd-kind-parameter">graph</span><span class="tsd-signature-symbol">:</span> <a href="../classes/Core.Graph.html" class="tsd-signature-type tsd-kind-class">Graph</a><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">options</span><span class="tsd-signature-symbol">?:</span> <a href="../interfaces/Simulation_StressSGD3D.StressSGD3DOptions.html" class="tsd-signature-type tsd-kind-interface">StressSGD3DOptions</a><span class="tsd-signature-symbol">,</span><br/><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><a href="../interfaces/Simulation_StressSGD3D.StressSGD3DSimulation.html" class="tsd-signature-type tsd-kind-interface">StressSGD3DSimulation</a><span class="tsd-signature-symbol">&gt;</span><a href="#createstresssgd3d" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-signature tsd-anchor-link" id="createstresssgd3d"><span class="tsd-kind-call-signature">createStressSGD3D</span><span class="tsd-signature-symbol">(</span><br/>    <span class="tsd-kind-parameter">graph</span><span class="tsd-signature-symbol">:</span> <a href="../classes/Core_Graph.Graph.html" class="tsd-signature-type tsd-kind-class">Graph</a><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">options</span><span class="tsd-signature-symbol">?:</span> <a href="../interfaces/Simulation_StressSGD3D.StressSGD3DOptions.html" class="tsd-signature-type tsd-kind-interface">StressSGD3DOptions</a><span class="tsd-signature-symbol">,</span><br/><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><a href="../interfaces/Simulation_StressSGD3D.StressSGD3DSimulation.html" class="tsd-signature-type tsd-kind-interface">StressSGD3DSimulation</a><span class="tsd-signature-symbol">&gt;</span><a href="#createstresssgd3d" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
 <div class="tsd-description">
-<div class="tsd-comment tsd-typography"><p>Creates a stress-minimization simulation via stochastic gradient descent.
-Faithful port of s_gd2 reference (<a href="https://github.com/jxz12/s_gd2">https://github.com/jxz12/s_gd2</a>):</p>
-<ul>
-<li>Epoch-based: each step does full epoch(s) with Fisher-Yates shuffle</li>
-<li>Step formula: r = mu*(mag-d)/(2<em>mag), i -= r</em>diff, j += r*diff (diff = X_i - X_j)</li>
-<li>Schedule: eta(t) = eta_max * exp(-lambda*t)</li>
-</ul>
-</div>
 <div class="tsd-parameters">
 <h4 class="tsd-parameters-title">Parameters</h4>
 <ul class="tsd-parameter-list">
-<li><span><span class="tsd-kind-parameter">graph</span>: <a href="../classes/Core.Graph.html" class="tsd-signature-type tsd-kind-class">Graph</a></span></li>
+<li><span><span class="tsd-kind-parameter">graph</span>: <a href="../classes/Core_Graph.Graph.html" class="tsd-signature-type tsd-kind-class">Graph</a></span></li>
 <li><span><span class="tsd-kind-parameter">options</span>: <a href="../interfaces/Simulation_StressSGD3D.StressSGD3DOptions.html" class="tsd-signature-type tsd-kind-interface">StressSGD3DOptions</a><span class="tsd-signature-symbol"> = {}</span></span></li></ul></div>
-<h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><a href="../interfaces/Simulation_StressSGD3D.StressSGD3DSimulation.html" class="tsd-signature-type tsd-kind-interface">StressSGD3DSimulation</a><span class="tsd-signature-symbol">&gt;</span></h4>
-<div class="tsd-comment tsd-typography">
-<div class="tsd-tag-see">
-<h4 class="tsd-anchor-link" id="see">See<a href="#see" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><ul>
-<li>Paper: Zheng, J. X., Pawar, S., Goodman, D. F. M. &quot;Graph Drawing by Stochastic Gradient
-Descent.&quot; IEEE Trans. Visualization and Computer Graphics. arXiv:1710.04626</li>
-<li>Reference: reference/s_gd2/cpp/s_gd2/layout.cpp</li>
-</ul>
-</div></div><aside class="tsd-sources">
+<h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><a href="../interfaces/Simulation_StressSGD3D.StressSGD3DSimulation.html" class="tsd-signature-type tsd-kind-interface">StressSGD3DSimulation</a><span class="tsd-signature-symbol">&gt;</span></h4><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/range-et/PGL/blob/c10cd5c7d3705f1d952ace1d9f40cb331fa4cb4b/Src/Simulation/StressSGD3D.ts#L167">Simulation/StressSGD3D.ts:167</a></li></ul></aside></div></li></ul></section></div>
+<li>Defined in <a href="https://github.com/range-et/PGL/blob/3e51279c166d71810353dad0f45e3c6644879485/Src/Simulation/StressSGD3D.ts#L120">Simulation/StressSGD3D.ts:120</a></li></ul></aside></div></li></ul></section></div>
 <div class="col-sidebar">
 <div class="page-menu">
 <div class="tsd-navigation settings">
@@ -53,7 +37,7 @@ Descent.&quot; IEEE Trans. Visualization and Computer Graphics. arXiv:1710.04626
 <div class="tsd-theme-toggle"><label class="settings-label" for="tsd-theme">Theme</label><select id="tsd-theme"><option value="os">OS</option><option value="light">Light</option><option value="dark">Dark</option></select></div></div></details></div></div>
 <div class="site-menu">
 <nav id="tsd-sidebar-links" class="tsd-navigation"><a href="/examples.html" class="tsd-nav-link">Examples</a><a href="https://github.com/range-et/PGL" class="tsd-nav-link">GitHub</a><a href="https://www.npmjs.com/package/plebeiangraphlibrary" class="tsd-nav-link">npm</a></nav>
-<nav class="tsd-navigation"><a href="../modules.html">Plebeian Graph Library - v3.0.2</a>
+<nav class="tsd-navigation"><a href="../modules.html">Plebeian Graph Library - v3.1.0</a>
 <ul class="tsd-small-nested-navigation" id="tsd-nav-container">
 <li>Loading...</li></ul></nav></div></div></div><footer>
 <p class="tsd-generator">Generated using <a href="https://typedoc.org/" target="_blank">TypeDoc</a></p>

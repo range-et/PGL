@@ -1,4 +1,4 @@
-/* Vendored from https://github.com/range-et/monad_system (build/monad.js @ 358d055).
+/* Vendored from https://github.com/range-et/monad_system (build/monad.js @ 062c705).
  * MIT License, Copyright (c) 2025 Indrajeet Haldar. Do not edit; re-copy to update. */
 /**
  * Monad System — Runtime
@@ -47,6 +47,14 @@
     });
   }
 
+  function syncDrawerAria(el, isOpen) {
+    if (window.innerWidth <= 1056) {
+      el.setAttribute('aria-hidden', String(!isOpen));
+    } else {
+      el.removeAttribute('aria-hidden');
+    }
+  }
+
   // -----------------------------------------------------------------------
   // Threshold — nav toggle
   // Trigger: [data-mn-threshold-toggle]
@@ -65,17 +73,17 @@
 
       btn.setAttribute('aria-controls', nav.id);
       btn.setAttribute('aria-expanded', 'false');
-      nav.setAttribute('aria-hidden', 'true');
+      syncDrawerAria(nav, false);
 
       function closeNav() {
         nav.classList.remove('is-open');
-        nav.setAttribute('aria-hidden', 'true');
+        syncDrawerAria(nav, false);
         btn.setAttribute('aria-expanded', 'false');
       }
 
       btn.addEventListener('click', function () {
         var isOpen = nav.classList.toggle('is-open');
-        nav.setAttribute('aria-hidden', String(!isOpen));
+        syncDrawerAria(nav, isOpen);
         btn.setAttribute('aria-expanded', String(isOpen));
       });
 
@@ -96,6 +104,16 @@
       if (e.key !== 'Escape') return;
       controls.forEach(function (control) {
         control.closeNav();
+      });
+    });
+
+    window.addEventListener('resize', function () {
+      controls.forEach(function (control) {
+        if (window.innerWidth > 1056) {
+          control.closeNav();
+        } else {
+          syncDrawerAria(control.nav, control.nav.classList.contains('is-open'));
+        }
       });
     });
   }
@@ -125,7 +143,7 @@
       overlay.classList.add('is-visible');
       overlay.setAttribute('aria-hidden', 'false');
       document.body.style.overflow = 'hidden';
-      rail.setAttribute('aria-hidden', 'false');
+      syncDrawerAria(rail, true);
       railToggles.forEach(function (btn) {
         btn.setAttribute('aria-expanded', 'true');
       });
@@ -136,7 +154,7 @@
       overlay.classList.remove('is-visible');
       overlay.setAttribute('aria-hidden', 'true');
       document.body.style.overflow = '';
-      rail.setAttribute('aria-hidden', 'true');
+      syncDrawerAria(rail, false);
       railToggles.forEach(function (btn) {
         btn.setAttribute('aria-expanded', 'false');
       });
@@ -145,6 +163,8 @@
     if (!rail.id) {
       rail.id = 'mn-rail';
     }
+
+    syncDrawerAria(rail, false);
 
     railToggles.forEach(function (btn) {
       btn.setAttribute('aria-controls', rail.id);
@@ -161,7 +181,11 @@
     });
 
     window.addEventListener('resize', function () {
-      if (window.innerWidth > 1056) closeRail();
+      if (window.innerWidth > 1056) {
+        closeRail();
+      } else {
+        syncDrawerAria(rail, rail.classList.contains('is-open'));
+      }
     });
   }
 
