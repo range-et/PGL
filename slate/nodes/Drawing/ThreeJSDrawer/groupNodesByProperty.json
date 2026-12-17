@@ -1,0 +1,72 @@
+{
+  "slate": 3,
+  "name": "groupNodesByProperty",
+  "language": "typescript",
+  "intent": "Group graph node IDs by a numeric or numeric-string node data property, skipping nodes where the property is null/undefined.",
+  "contract": "IMPORTANT: Do NOT put `export` before `function groupNodesByProperty`. `Graph` is already in scope (do NOT import). Build `groups = new Map<number, number[]>()`. For `node` of `graph.nodes.keys()`: `const ndata = graph.nodes.get(node)!; const val = (ndata.data as Record<string, unknown>)[propertyName]; const modularity = typeof val === \"number\" ? val : (val != null ? Number(val) : undefined); if (modularity === undefined) continue; if (groups.has(modularity)) groups.get(modularity)!.push(node); else groups.set(modularity, [node]);`. Convert `groups` into `Array<{ modularity: number; nodeIds: number[] }>` preserving insertion order and return it.",
+  "context": [
+    "Core/Graph/Graph",
+    "Core/_Node/_Node"
+  ],
+  "cases": [
+    {
+      "name": "groups_by_property",
+      "code": "{ const g = await Graph.create(new Map([[1, new _Node({ group: '2' })], [2, new _Node({ group: 2 })], [3, new _Node({})]]), new Map()); const out = groupNodesByProperty(g, 'group'); if (out.length !== 1 || out[0].modularity !== 2 || out[0].nodeIds.join(',') !== '1,2') throw new Error('bad groupNodesByProperty'); }"
+    }
+  ],
+  "check": [
+    "test('groupNodesByProperty', async () => {",
+    "    const g = await Graph.create(new Map([",
+    "        [1, new _Node({ group: '2' })],",
+    "        [2, new _Node({ group: 2 })],",
+    "        [3, new _Node({})]",
+    "    ]), new Map());",
+    "    ",
+    "    const out = groupNodesByProperty(g, 'group');",
+    "    ",
+    "    expect(out.length).toBe(1);",
+    "    expect(out[0].modularity).toBe(2);",
+    "    expect(out[0].nodeIds.join(',')).toBe('1,2');",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Drawing/ThreeJSDrawer/groupNodesByProperty",
+    "state": "passed",
+    "timestamp": 1797556207404,
+    "sourceHash": "sha256:9bc4171e3075c12dbdc801247b52b0e608decd33e66cba3925812acb2555fd60",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Drawing/ThreeJSDrawer.ts",
+  "exported": false,
+  "code": [
+    "function groupNodesByProperty(graph: Graph, propertyName: string): Array<{ modularity: number; nodeIds: number[] }> {",
+    "    const groups = new Map<number, number[]>();",
+    "    ",
+    "    for (const node of graph.nodes.keys()) {",
+    "        const ndata = graph.nodes.get(node)!;",
+    "        const val = (ndata.data as Record<string, unknown>)[propertyName];",
+    "        const modularity = typeof val === \"number\" ? val : (val != null ? Number(val) : undefined);",
+    "        ",
+    "        if (modularity === undefined) continue;",
+    "        ",
+    "        if (groups.has(modularity)) {",
+    "            groups.get(modularity)!.push(node);",
+    "        } else {",
+    "            groups.set(modularity, [node]);",
+    "        }",
+    "    }",
+    "    ",
+    "    const result: Array<{ modularity: number; nodeIds: number[] }> = [];",
+    "    for (const [modularity, nodeIds] of groups.entries()) {",
+    "        result.push({ modularity, nodeIds });",
+    "    }",
+    "    ",
+    "    return result;",
+    "}"
+  ]
+}

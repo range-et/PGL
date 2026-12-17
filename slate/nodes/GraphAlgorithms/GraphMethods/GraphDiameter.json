@@ -8,6 +8,9 @@
     "Core/Graph/Graph",
     "GraphAlgorithms/GraphMethods/Dijkstra"
   ],
+  "uses": [
+    "GraphAlgorithms/GraphMethods/Dijkstra"
+  ],
   "cases": [
     {
       "code": "{ const e = await Graph.create(new Map(), new Map()); if ((await GraphDiameter(e)).distance !== 0) throw new Error(\"bad empty\"); const s = await Graph.create(new Map([[7, new _Node()]]), new Map()); if ((await GraphDiameter(s)).start !== 7) throw new Error(\"bad singleton\"); const edgeless = await Graph.create(new Map([[1, new _Node()], [2, new _Node()]]), new Map()); if ((await GraphDiameter(edgeless)).distance !== 0) throw new Error(\"bad edgeless\"); const line = await Graph.create(new Map([[10, new _Node()], [20, new _Node()], [30, new _Node()]]), new Map([[0, new Edge(10, 20)], [1, new Edge(20, 30)]])); const res = await GraphDiameter(line); if (res.distance !== 2) throw new Error(\"bad line diam\"); }",

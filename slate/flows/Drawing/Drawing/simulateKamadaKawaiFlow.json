@@ -1,0 +1,109 @@
+{
+  "slate": 3,
+  "name": "simulateKamadaKawaiFlow",
+  "inputs": [
+    {
+      "name": "graph",
+      "annotation": "Graph"
+    },
+    {
+      "name": "iterations",
+      "annotation": "number"
+    },
+    {
+      "name": "simulationBound",
+      "annotation": "number"
+    },
+    {
+      "name": "cohesionValue",
+      "annotation": "number"
+    },
+    {
+      "name": "repulsionValue",
+      "annotation": "number"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "result",
+      "annotation": "Map<number, Point>"
+    }
+  ],
+  "instances": [
+    {
+      "id": "adj",
+      "node": "Drawing/Drawing/getGraphAdjacency"
+    },
+    {
+      "id": "initState",
+      "node": "Drawing/Drawing/initKamada2DPositions"
+    },
+    {
+      "id": "posMap",
+      "node": "Drawing/Drawing/runKamada2DIterations"
+    },
+    {
+      "id": "negCentroid",
+      "node": "Drawing/Drawing/computeNegativeCentroid"
+    },
+    {
+      "id": "centered",
+      "node": "Drawing/Drawing/MovePmap"
+    }
+  ],
+  "wires": [
+    {
+      "from": "input:graph",
+      "to": "adj.in:graph"
+    },
+    {
+      "from": "adj.out",
+      "to": "initState.in:adjList"
+    },
+    {
+      "from": "input:simulationBound",
+      "to": "initState.in:simulationBound"
+    },
+    {
+      "from": "input:graph",
+      "to": "posMap.in:graph"
+    },
+    {
+      "from": "adj.out",
+      "to": "posMap.in:adjList"
+    },
+    {
+      "from": "initState.out",
+      "to": "posMap.in:state"
+    },
+    {
+      "from": "input:iterations",
+      "to": "posMap.in:iterations"
+    },
+    {
+      "from": "input:cohesionValue",
+      "to": "posMap.in:cohesionValue"
+    },
+    {
+      "from": "input:repulsionValue",
+      "to": "posMap.in:repulsionValue"
+    },
+    {
+      "from": "posMap.out",
+      "to": "negCentroid.in:posMap"
+    },
+    {
+      "from": "posMap.out",
+      "to": "centered.in:nodeMap"
+    },
+    {
+      "from": "negCentroid.out",
+      "to": "centered.in:displacement"
+    },
+    {
+      "from": "centered.out",
+      "to": "output:result"
+    }
+  ],
+  "async": true
+}

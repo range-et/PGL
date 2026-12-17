@@ -11,6 +11,10 @@
     "Hierarchy/KDTree/selectAxis",
     "Hierarchy/KDTree/buildKDT"
   ],
+  "uses": [
+    "Hierarchy/KDTree/selectAxis",
+    "Hierarchy/KDTree/sqDist"
+  ],
   "cases": [
     {
       "name": "range_query",

@@ -11,6 +11,7 @@
     "Drawing/MeshLineMaterial/createMeshLineMaterial",
     "Drawing/ThickLine/toPixelWidth"
   ],
+  "uses": [],
   "cases": [
     {
       "name": "thick_group_and_empty",
@@ -29,15 +30,6 @@
     "    expect(g.children[0].userData.segmentEdgeIds[0]).toBe(7);",
     "});"
   ],
-  "verification": {
-    "nodeId": "Drawing/ThickLine/createThickEdgesGroup",
-    "state": "passed",
-    "timestamp": 1796554278377,
-    "sourceHash": "sha256:06b7140de7ceab21a10e06da430fe066b166e0c6889e75786543e40055ae4df0",
-    "pydanticValid": true,
-    "testsPassed": 2,
-    "testsTotal": 2
-  },
   "describedBy": "human",
   "locked": false,
   "imports": [
@@ -46,49 +38,14 @@
   "extension": ".ts",
   "modulePath": "Drawing/ThickLine.ts",
   "exported": true,
+  "provenance": {
+    "author": "scratchpad-override",
+    "reason": "Thin public default-parameter wrapper delegating to Slate Flow buildThickEdgesGroupFlow",
+    "timestampMs": 1797556683132
+  },
   "code": [
     "export function createThickEdgesGroup(edgeMap: Map<number, Line>, bounds: number, color: number, thickness: number = 2): THREE.Group {",
-    "    const polylines: THREE.Vector3[][] = [];",
-    "    const segmentPositions: number[] = [];",
-    "    const segmentEdgeIds: number[] = [];",
-    "",
-    "    for (const [edgeId, line] of edgeMap.entries()) {",
-    "        if (line.points.length < 2) continue;",
-    "        const pts = line.points.map((p) => new THREE.Vector3(p.x * bounds, p.y * bounds, p.z * bounds));",
-    "        polylines.push(pts);",
-    "        for (let i = 0; i < pts.length - 1; i++) {",
-    "            const a = pts[i];",
-    "            const b = pts[i + 1];",
-    "            segmentPositions.push(a.x, a.y, a.z);",
-    "            segmentPositions.push(b.x, b.y, b.z);",
-    "            segmentEdgeIds.push(edgeId);",
-    "        }",
-    "    }",
-    "",
-    "    const group = new THREE.Group();",
-    "    if (polylines.length === 0) return group;",
-    "",
-    "    const material = createMeshLineMaterial({ color, lineWidth: toPixelWidth(thickness) });",
-    "    const mesh = new THREE.Mesh(buildMeshLineGeometry(polylines), material);",
-    "    mesh.userData = { segmentEdgeIds };",
-    "",
-    "    const pickLines = new THREE.LineSegments(",
-    "        new THREE.BufferGeometry().setAttribute(\"position\", new THREE.Float32BufferAttribute(segmentPositions, 3))",
-    "    );",
-    "",
-    "    mesh.raycast = (raycaster, intersects) => {",
-    "        pickLines.matrixWorld.copy(mesh.matrixWorld);",
-    "        const hits: THREE.Intersection[] = [];",
-    "        pickLines.raycast(raycaster, hits);",
-    "        for (const hit of hits) intersects.push({ ...hit, object: mesh });",
-    "    };",
-    "",
-    "    mesh.onBeforeRender = (renderer) => {",
-    "        renderer.getSize(material.uniforms.resolution.value);",
-    "    };",
-    "",
-    "    group.add(mesh);",
-    "    return group;",
+    "    return buildThickEdgesGroupFlow(edgeMap, bounds, color, thickness);",
     "}"
   ]
 }

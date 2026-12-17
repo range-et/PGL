@@ -1,0 +1,45 @@
+{
+  "slate": 3,
+  "name": "packRenderedModularityGroup",
+  "language": "typescript",
+  "intent": "Package a modularity group key with its rendered Three.js vertices and edges groups.",
+  "contract": "IMPORTANT: Do NOT put `export` before `function packRenderedModularityGroup`. `THREE` is already in scope (do NOT import). Write ONLY `return { modularity: entry.modularity, vertices, edges };`. Zero extra branches.",
+  "cases": [
+    {
+      "name": "packs_rendered_group",
+      "code": "{ const v = new THREE.Group(); const e = new THREE.Group(); const r = packRenderedModularityGroup({ modularity: 4, nodeIds: [1] }, v, e); if (r.modularity !== 4 || r.vertices !== v || r.edges !== e) throw new Error('bad packRenderedModularityGroup'); }"
+    }
+  ],
+  "check": [
+    "test('packRenderedModularityGroup', () => {",
+    "    const v = new THREE.Group();",
+    "    const e = new THREE.Group();",
+    "    const r = packRenderedModularityGroup({ modularity: 4, nodeIds: [1] }, v, e);",
+    "    expect(r.modularity).toBe(4);",
+    "    expect(r.vertices).toBe(v);",
+    "    expect(r.edges).toBe(e);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Drawing/ThreeJSDrawer/packRenderedModularityGroup",
+    "state": "passed",
+    "timestamp": 1797556208763,
+    "sourceHash": "sha256:334bf25d95c77cc642916db1d7a74ba986935ddb6189a1c1e605ca1635f2408f",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "imports": [
+    "import * as THREE from \"three\";"
+  ],
+  "extension": ".ts",
+  "modulePath": "Drawing/ThreeJSDrawer.ts",
+  "exported": false,
+  "code": [
+    "function packRenderedModularityGroup(entry: { modularity: number; nodeIds: number[] }, vertices: THREE.Group, edges: THREE.Group): { modularity: number; vertices: THREE.Group; edges: THREE.Group } {",
+    "    return { modularity: entry.modularity, vertices, edges };",
+    "}"
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "slate": 3,
+  "name": "hasPolylines",
+  "language": "typescript",
+  "intent": "Return true when collected thick-edge data contains at least one polyline.",
+  "contract": "IMPORTANT: Do NOT put `export` before `function hasPolylines`. `THREE` is already in scope (do NOT import). Write ONLY `return data.polylines.length > 0;`. Zero extra branches.",
+  "cases": [
+    {
+      "name": "checks_non_empty",
+      "code": "{ if (hasPolylines({ polylines: [], segmentPositions: [], segmentEdgeIds: [] }) !== false || hasPolylines({ polylines: [[new THREE.Vector3()]], segmentPositions: [], segmentEdgeIds: [] }) !== true) throw new Error('bad hasPolylines'); }"
+    }
+  ],
+  "check": [
+    "test('hasPolylines', () => {",
+    "    // Case \"checks_non_empty\"",
+    "    if (hasPolylines({ polylines: [], segmentPositions: [], segmentEdgeIds: [] }) !== false || ",
+    "        hasPolylines({ polylines: [[new THREE.Vector3()]], segmentPositions: [], segmentEdgeIds: [] }) !== true) {",
+    "        throw new Error('bad hasPolylines');",
+    "    }",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Drawing/ThickLine/hasPolylines",
+    "state": "passed",
+    "timestamp": 1797556642595,
+    "sourceHash": "sha256:96b4b740e3be8e233a187cfbc878b70216d8cec08e9054e68956f52c59ebdc7d",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "imports": [
+    "import * as THREE from \"three\";"
+  ],
+  "extension": ".ts",
+  "modulePath": "Drawing/ThickLine.ts",
+  "exported": false,
+  "code": [
+    "function hasPolylines(data: { polylines: THREE.Vector3[][]; segmentPositions: number[]; segmentEdgeIds: number[] }): boolean {",
+    "    return data.polylines.length > 0;",
+    "}"
+  ]
+}

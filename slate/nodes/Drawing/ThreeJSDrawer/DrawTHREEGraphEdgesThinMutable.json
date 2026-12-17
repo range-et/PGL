@@ -13,6 +13,9 @@
     "HelperClasses/Line/Line",
     "HelperClasses/Point/Point"
   ],
+  "uses": [
+    "Drawing/ThreeJSDrawer/buildEdgeSegments"
+  ],
   "cases": [
     {
       "name": "mutable_thin_edges",

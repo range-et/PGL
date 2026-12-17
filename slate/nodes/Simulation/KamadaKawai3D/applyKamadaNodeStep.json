@@ -10,6 +10,9 @@
     "Simulation/Octree/OctreeCell",
     "Simulation/Octree/computeRepulsionForce"
   ],
+  "uses": [
+    "Simulation/Octree/computeRepulsionForce"
+  ],
   "cases": [
     {
       "name": "node_step_exact",

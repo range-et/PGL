@@ -1,0 +1,73 @@
+{
+  "slate": 3,
+  "name": "pointsWithinRadius",
+  "inputs": [
+    {
+      "name": "items",
+      "annotation": "PointWithId[]"
+    },
+    {
+      "name": "radius",
+      "annotation": "number"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "result",
+      "annotation": "Map<number, number[]>"
+    }
+  ],
+  "instances": [
+    {
+      "id": "validated",
+      "node": "Hierarchy/KDTree/validateRadiusQueryInputs"
+    },
+    {
+      "id": "depth0",
+      "kind": "value",
+      "value": "0"
+    },
+    {
+      "id": "tree",
+      "node": "Hierarchy/KDTree/buildKDT"
+    },
+    {
+      "id": "neighbors",
+      "node": "Hierarchy/KDTree/collectWithinRadius"
+    }
+  ],
+  "wires": [
+    {
+      "from": "input:items",
+      "to": "validated.in:items"
+    },
+    {
+      "from": "input:radius",
+      "to": "validated.in:radius"
+    },
+    {
+      "from": "validated.out",
+      "to": "tree.in:items"
+    },
+    {
+      "from": "depth0.out",
+      "to": "tree.in:depth"
+    },
+    {
+      "from": "validated.out",
+      "to": "neighbors.in:items"
+    },
+    {
+      "from": "tree.out",
+      "to": "neighbors.in:tree"
+    },
+    {
+      "from": "input:radius",
+      "to": "neighbors.in:radius"
+    },
+    {
+      "from": "neighbors.out",
+      "to": "output:result"
+    }
+  ]
+}

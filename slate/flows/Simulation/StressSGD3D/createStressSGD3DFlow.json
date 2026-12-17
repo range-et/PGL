@@ -1,0 +1,141 @@
+{
+  "slate": 3,
+  "name": "createStressSGD3DFlow",
+  "inputs": [
+    {
+      "name": "graph",
+      "annotation": "Graph"
+    },
+    {
+      "name": "options",
+      "annotation": "StressSGD3DOptions"
+    },
+    {
+      "name": "stepEpoch",
+      "annotation": "(positions: Float32Array, pairs: StressPairs, rng: () => number, eta: number, dims: 2 | 3) => void"
+    },
+    {
+      "name": "postprocess",
+      "annotation": "(positions: Float32Array, n: number, opts: ResolvedStressOptions, initialPositionsBackup: Float32Array | null) => void"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "result",
+      "annotation": "StressSGD3DSimulation"
+    }
+  ],
+  "instances": [
+    {
+      "id": "idx",
+      "node": "Simulation/StressSGD3D/prepareStressGraphIndex"
+    },
+    {
+      "id": "opts",
+      "node": "Simulation/StressSGD3D/validateStressOptionsForIndex"
+    },
+    {
+      "id": "pairs",
+      "node": "Simulation/StressSGD3D/computeStressPairsForIndex"
+    },
+    {
+      "id": "getEta",
+      "node": "Simulation/StressSGD3D/buildStressScheduleForOpts"
+    },
+    {
+      "id": "rng",
+      "node": "Simulation/StressSGD3D/createRngForOpts"
+    },
+    {
+      "id": "init",
+      "node": "Simulation/StressSGD3D/initStressPositionsForIndex"
+    },
+    {
+      "id": "handle",
+      "node": "Simulation/StressSGD3D/assembleStressSimulationHandle"
+    }
+  ],
+  "wires": [
+    {
+      "from": "input:graph",
+      "to": "idx.in:graph"
+    },
+    {
+      "from": "input:options",
+      "to": "opts.in:options"
+    },
+    {
+      "from": "idx.out",
+      "to": "opts.in:idx"
+    },
+    {
+      "from": "input:graph",
+      "to": "pairs.in:graph"
+    },
+    {
+      "from": "idx.out",
+      "to": "pairs.in:idx"
+    },
+    {
+      "from": "pairs.out",
+      "to": "getEta.in:pairs"
+    },
+    {
+      "from": "opts.out",
+      "to": "getEta.in:opts"
+    },
+    {
+      "from": "opts.out",
+      "to": "rng.in:opts"
+    },
+    {
+      "from": "idx.out",
+      "to": "init.in:idx"
+    },
+    {
+      "from": "opts.out",
+      "to": "init.in:opts"
+    },
+    {
+      "from": "rng.out",
+      "to": "init.in:rng"
+    },
+    {
+      "from": "idx.out",
+      "to": "handle.in:idx"
+    },
+    {
+      "from": "opts.out",
+      "to": "handle.in:opts"
+    },
+    {
+      "from": "pairs.out",
+      "to": "handle.in:pairs"
+    },
+    {
+      "from": "getEta.out",
+      "to": "handle.in:getEta"
+    },
+    {
+      "from": "rng.out",
+      "to": "handle.in:rng"
+    },
+    {
+      "from": "init.out",
+      "to": "handle.in:init"
+    },
+    {
+      "from": "input:stepEpoch",
+      "to": "handle.in:stepEpoch"
+    },
+    {
+      "from": "input:postprocess",
+      "to": "handle.in:postprocess"
+    },
+    {
+      "from": "handle.out",
+      "to": "output:result"
+    }
+  ],
+  "async": true
+}

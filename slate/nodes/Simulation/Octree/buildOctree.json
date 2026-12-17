@@ -9,6 +9,9 @@
     "Simulation/Octree/OctreeCell",
     "Simulation/Octree/partitionOctants"
   ],
+  "uses": [
+    "Simulation/Octree/partitionOctants"
+  ],
   "cases": [
     {
       "name": "octree_empty_and_pair",

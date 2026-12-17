@@ -1,0 +1,31 @@
+{
+  "slate": 3,
+  "name": "Kamada3DState",
+  "language": "typescript",
+  "kind": "type",
+  "intent": "Internal simulation state bundle for 3D Kamada-Kawai force layout.",
+  "contract": "Internal interface referencing KamadaKawai3DOptions, KamadaScratch, and OctreePoint.",
+  "context": [
+    "Simulation/KamadaKawai3D/KamadaKawai3DOptions",
+    "Simulation/KamadaKawai3D/KamadaScratch",
+    "Simulation/Octree/OctreePoint"
+  ],
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Simulation/KamadaKawai3D.ts",
+  "exported": false,
+  "code": [
+    "interface Kamada3DState {",
+    "    opts: Required<KamadaKawai3DOptions>;",
+    "    nodeIds: number[];",
+    "    n: number;",
+    "    adj: Map<number, number[]>;",
+    "    idToIndex: Map<number, number>;",
+    "    positions: Float32Array;",
+    "    scratch: KamadaScratch;",
+    "    useOctree: boolean;",
+    "    octreePoints: OctreePoint[];",
+    "}"
+  ]
+}

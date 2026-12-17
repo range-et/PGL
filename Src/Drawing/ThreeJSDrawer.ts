@@ -2,9 +2,9 @@
 // Source: slate/nodes/Drawing/ThreeJSDrawer/
 
 import * as THREE from "three";
-import { Point } from "../HelperClasses/Point";
 import { Graph } from "../Core/Graph";
 import { SelectSubgraph } from "../GraphAlgorithms/GraphMethods";
+import { Point } from "../HelperClasses/Point";
 import { Line } from "../HelperClasses/Line";
 import { vertexShader } from "../Shaders/vertexShader.glsl";
 import { fragmentShader } from "../Shaders/fragmentShader.glsl";
@@ -17,6 +17,30 @@ const _boxInstanceMatrix = new THREE.Matrix4();
 const _boxInstancePosition = new THREE.Vector3();
 const _boxInstanceQuaternion = new THREE.Quaternion();
 const _boxInstanceScale = new THREE.Vector3();
+
+// slate: flows/Drawing/ThreeJSDrawer/AddInModularityBasedPointGroups
+export async function AddInModularityBasedPointGroups(graph: Graph, propertyName: string): Promise<{ nodeGroups: Map<number, THREE.Group>; EdgeGroups: Map<number, THREE.Group> }> {
+    const v_groups = groupNodesByProperty(graph, propertyName);
+    const v_renderEach: any[] = [];
+    for (const [idx, item] of Array.from(v_groups).entries()) {
+        const _item_renderEach = await renderModularityGroup(graph, item);
+        v_renderEach.push(_item_renderEach);
+    }
+    const v_collected = collectModularityGroups(v_renderEach);
+    return v_collected;
+}
+
+// slate: flows/Drawing/ThreeJSDrawer/renderModularityGroup
+export async function renderModularityGroup(graph: Graph, entry: { modularity: number; nodeIds: number[] }): Promise<{ modularity: number; vertices: THREE.Group; edges: THREE.Group }> {
+    const v_nodeIds = extractModularityNodeIds(entry);
+    const v_subgraph = await SelectSubgraph(graph, v_nodeIds);
+    const v_vBounds1 = 1;
+    const v_vertices = DrawTHREEGraphVertices(v_subgraph, v_vBounds1);
+    const v_edgeAmt = 0.03;
+    const v_edges = DrawSimplifiedEdges(v_subgraph, v_edgeAmt);
+    const v_packed = packRenderedModularityGroup(entry, v_vertices, v_edges);
+    return v_packed;
+}
 
 // slate: nodes/Drawing/ThreeJSDrawer/AddBoxBasedImaging
 // intent: Create THREE.Group holding an InstancedMesh of boxes for nodeMap.
@@ -50,36 +74,6 @@ export function AddCylinderBasedImaging(nodeMap: Map<number, Point>, divisonLeng
         i += 1;
     }
     return group;
-}
-
-// slate: nodes/Drawing/ThreeJSDrawer/AddInModularityBasedPointGroups
-// intent: Split graph into subgraphs by node propertyName and return nodeGroups and EdgeGroups maps.
-// contract: THREE, Graph, SelectSubgraph, DrawTHREEGraphVertices, DrawSimplifiedEdges are already in scope (do NOT import). Build groups = new Map<number, number[]>(): for node of graph.nodes.keys(): ndata = graph.nodes.get(node)!; val = (ndata.data as Record<string, unknown>)[propertyName]; modularity = typeof val === "number" ? val : (val != null ? Number(val) : undefined); if (modularity === undefined) continue; if (groups.has(modularity)) groups.get(modularity)!.push(node); else groups.set(modularity, [node]); Create meshGraphVertices = new Map<number, THREE.Group>() and meshGraphEdges = new Map<number, THREE.Group>(). For modularityGroup of groups.keys(): subgraphGroup = groups.get(modularityGroup)!; subgraph = await SelectSubgraph(graph, subgraphGroup); meshGraphVertices.set(modularityGroup, DrawTHREEGraphVertices(subgraph, 1)); meshGraphEdges.set(modularityGroup, DrawSimplifiedEdges(subgraph, 0.03)); Return { nodeGroups: meshGraphVertices, EdgeGroups: meshGraphEdges }. NOTE: Graph.create(...) is async (await it) and stub `(globalThis as unknown as { document?: unknown }).document = { createElementNS: () => new EventTarget() };` in check tests.
-export async function AddInModularityBasedPointGroups(graph: Graph, propertyName: string): Promise<{ nodeGroups: Map<number, THREE.Group>; EdgeGroups: Map<number, THREE.Group> }> {
-    const groups = new Map<number, number[]>();
-    for (const node of graph.nodes.keys()) {
-        const ndata = graph.nodes.get(node)!;
-        const val = (ndata.data as Record<string, unknown>)[propertyName];
-        const modularity = typeof val === "number" ? val : (val != null ? Number(val) : undefined);
-        if (modularity === undefined) continue;
-        if (groups.has(modularity)) {
-            groups.get(modularity)!.push(node);
-        } else {
-            groups.set(modularity, [node]);
-        }
-    }
-
-    const meshGraphVertices = new Map<number, THREE.Group>();
-    const meshGraphEdges = new Map<number, THREE.Group>();
-
-    for (const modularityGroup of groups.keys()) {
-        const subgraphGroup = groups.get(modularityGroup)!;
-        const subgraph = await SelectSubgraph(graph, subgraphGroup);
-        meshGraphVertices.set(modularityGroup, DrawTHREEGraphVertices(subgraph, 1));
-        meshGraphEdges.set(modularityGroup, DrawSimplifiedEdges(subgraph, 0.03));
-    }
-
-    return { nodeGroups: meshGraphVertices, EdgeGroups: meshGraphEdges };
 }
 
 // slate: nodes/Drawing/ThreeJSDrawer/buildBoxInstancedMesh
@@ -207,6 +201,21 @@ export function ChangeTheVertexColours(vertices: THREE.Points | THREE.Group, ind
         }
         customColor!.needsUpdate = true;
     } catch {}
+}
+
+// slate: nodes/Drawing/ThreeJSDrawer/collectModularityGroups
+// intent: Collect rendered modularity group entries into nodeGroups and EdgeGroups maps keyed by modularity ID.
+// contract: IMPORTANT: Do NOT put `export` before `function collectModularityGroups`. `THREE` is already in scope (do NOT import). Allocate `meshGraphVertices = new Map<number, THREE.Group>()` and `meshGraphEdges = new Map<number, THREE.Group>()`. For each `item` of `entries`, set `meshGraphVertices.set(item.modularity, item.vertices)` and `meshGraphEdges.set(item.modularity, item.edges)`. Return `{ nodeGroups: meshGraphVertices, EdgeGroups: meshGraphEdges }`. Zero extra branches.
+export function collectModularityGroups(entries: Array<{ modularity: number; vertices: THREE.Group; edges: THREE.Group }>): { nodeGroups: Map<number, THREE.Group>; EdgeGroups: Map<number, THREE.Group> } {
+    const meshGraphVertices = new Map<number, THREE.Group>();
+    const meshGraphEdges = new Map<number, THREE.Group>();
+    
+    for (const item of entries) {
+        meshGraphVertices.set(item.modularity, item.vertices);
+        meshGraphEdges.set(item.modularity, item.edges);
+    }
+    
+    return { nodeGroups: meshGraphVertices, EdgeGroups: meshGraphEdges };
 }
 
 // slate: nodes/Drawing/ThreeJSDrawer/createPointMaterial
@@ -429,6 +438,41 @@ export function DrawTHREEGraphVerticesMutable(graph: Graph, bounds: number = 1, 
     return { group, updatePositions };
 }
 
+// slate: nodes/Drawing/ThreeJSDrawer/extractModularityNodeIds
+// intent: Extract the nodeIds array from a modularity group entry.
+// contract: IMPORTANT: Do NOT put `export` before `function extractModularityNodeIds`. Write ONLY `return entry.nodeIds;`. Zero extra branches.
+export function extractModularityNodeIds(entry: { modularity: number; nodeIds: number[] }): number[] {
+    return entry.nodeIds;
+}
+
+// slate: nodes/Drawing/ThreeJSDrawer/groupNodesByProperty
+// intent: Group graph node IDs by a numeric or numeric-string node data property, skipping nodes where the property is null/undefined.
+// contract: IMPORTANT: Do NOT put `export` before `function groupNodesByProperty`. `Graph` is already in scope (do NOT import). Build `groups = new Map<number, number[]>()`. For `node` of `graph.nodes.keys()`: `const ndata = graph.nodes.get(node)!; const val = (ndata.data as Record<string, unknown>)[propertyName]; const modularity = typeof val === "number" ? val : (val != null ? Number(val) : undefined); if (modularity === undefined) continue; if (groups.has(modularity)) groups.get(modularity)!.push(node); else groups.set(modularity, [node]);`. Convert `groups` into `Array<{ modularity: number; nodeIds: number[] }>` preserving insertion order and return it.
+export function groupNodesByProperty(graph: Graph, propertyName: string): Array<{ modularity: number; nodeIds: number[] }> {
+    const groups = new Map<number, number[]>();
+    
+    for (const node of graph.nodes.keys()) {
+        const ndata = graph.nodes.get(node)!;
+        const val = (ndata.data as Record<string, unknown>)[propertyName];
+        const modularity = typeof val === "number" ? val : (val != null ? Number(val) : undefined);
+        
+        if (modularity === undefined) continue;
+        
+        if (groups.has(modularity)) {
+            groups.get(modularity)!.push(node);
+        } else {
+            groups.set(modularity, [node]);
+        }
+    }
+    
+    const result: Array<{ modularity: number; nodeIds: number[] }> = [];
+    for (const [modularity, nodeIds] of groups.entries()) {
+        result.push({ modularity, nodeIds });
+    }
+    
+    return result;
+}
+
 // slate: nodes/Drawing/ThreeJSDrawer/MutableBoxVerticesResult
 // intent: Result object for mutable instanced box vertices with updatePositions callback.
 // contract: Exact exported interface referencing THREE.Group and Point.
@@ -451,6 +495,13 @@ export interface MutableEdgesResult {
 export interface MutableVerticesResult {
     group: THREE.Group;
     updatePositions(positions: Float32Array | Map<number, Point>): void;
+}
+
+// slate: nodes/Drawing/ThreeJSDrawer/packRenderedModularityGroup
+// intent: Package a modularity group key with its rendered Three.js vertices and edges groups.
+// contract: IMPORTANT: Do NOT put `export` before `function packRenderedModularityGroup`. `THREE` is already in scope (do NOT import). Write ONLY `return { modularity: entry.modularity, vertices, edges };`. Zero extra branches.
+export function packRenderedModularityGroup(entry: { modularity: number; nodeIds: number[] }, vertices: THREE.Group, edges: THREE.Group): { modularity: number; vertices: THREE.Group; edges: THREE.Group } {
+    return { modularity: entry.modularity, vertices, edges };
 }
 
 // slate: nodes/Drawing/ThreeJSDrawer/ResetVertexColors

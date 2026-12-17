@@ -1,0 +1,48 @@
+{
+  "slate": 3,
+  "name": "runKDDistanceCluster",
+  "language": "typescript",
+  "intent": "Invoke a KD-distance clustering strategy on a Graph and return its ClusterResult.",
+  "contract": "Graph, ClusterByDistanceOptions, and ClusterResult are already in scope (do NOT import them). Write ONLY `return strategy.cluster(graph, options);`. Zero extra branches.",
+  "context": [
+    "Core/Graph/Graph",
+    "Core/_Node/_Node",
+    "HelperClasses/Point/Point",
+    "Hierarchy/types/ClusterByDistanceOptions",
+    "Hierarchy/types/ClusterResult",
+    "Hierarchy/KDDistanceStrategy/createKDDistanceStrategy"
+  ],
+  "cases": [
+    {
+      "name": "runs_kd_strategy",
+      "code": "{ const g = await Graph.create(new Map([[0, new _Node({ pos: new Point(0, 0, 0) })], [1, new _Node({ pos: new Point(1, 0, 0) })]]), new Map()); const res = runKDDistanceCluster(g, createKDDistanceStrategy(), { distanceThreshold: 2 }); if (res.clusterIds.length !== 1) throw new Error(\"expected 1 cluster\"); }"
+    }
+  ],
+  "check": [
+    "test('runKDDistanceCluster', async () => {",
+    "    const g = await Graph.create(new Map([[0, new _Node({ pos: new Point(0, 0, 0) })], [1, new _Node({ pos: new Point(1, 0, 0) })]]), new Map());",
+    "    const res = runKDDistanceCluster(g, createKDDistanceStrategy(), { distanceThreshold: 2 });",
+    "    expect(res.clusterIds.length).toBe(1);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Hierarchy/KDDistanceStrategy/runKDDistanceCluster",
+    "state": "passed",
+    "timestamp": 1797555798185,
+    "sourceHash": "sha256:d90eacccb8e3b9d0ed285f2e08b06b1d54491963bd5fb60c9c1083ec2ec32c15",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2,
+    "retryCount": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Hierarchy/KDDistanceStrategy.ts",
+  "exported": true,
+  "code": [
+    "export function runKDDistanceCluster(graph: Graph, strategy: { cluster: (graph: Graph, options: ClusterByDistanceOptions) => ClusterResult }, options: ClusterByDistanceOptions): ClusterResult {",
+    "    return strategy.cluster(graph, options);",
+    "}"
+  ]
+}

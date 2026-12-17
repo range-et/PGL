@@ -1,0 +1,82 @@
+{
+  "slate": 3,
+  "name": "computeHivePlotPositions",
+  "language": "typescript",
+  "intent": "Compute stepped radial Hive Plot 3D positions for all graph nodes from Dijkstra hop depths.",
+  "contract": "IMPORTANT: Do NOT put `export` before `function computeHivePlotPositions`. `Graph` and `Point` are already in scope (do NOT import). Read `const adj = graph.get_adjacency();`. Find max `steps` across `dijkstraDepth.values()`. Check `const hasUnreachable = [...adj.keys()].some((n) => !dijkstraDepth.has(n));`; if `hasUnreachable`, increment `steps += 1` and for each `n` of `adj.keys()` missing from `dijkstraDepth`, call `dijkstraDepth.set(n, steps)`. Build `stepMap = new Map<number, number[]>()` for `i = 0..steps`, pushing each `node` of `adj.keys()` into `stepMap.get(dijkstraDepth.get(node)!)!`. Build `Pmap = new Map<any, any>()` using `const { x: xoff, y: yoff, z: zoff } = startPosition;` (no `|| 0` fallbacks). For each `node` of `adj.keys()`: `const depth = dijkstraDepth.get(node)!; const yval = depth * step; const depthArr = stepMap.get(depth)!; const angle = 2 * Math.PI * (depthArr.indexOf(node) / depthArr.length); Pmap.set(node, new Point(Math.sin(angle) * yval + xoff, -yval + yoff, Math.cos(angle) * yval + zoff));`. Return `Pmap`.",
+  "context": [
+    "Core/Graph/Graph",
+    "Core/_Node/_Node",
+    "Core/Edge/Edge",
+    "HelperClasses/Point/Point"
+  ],
+  "cases": [
+    {
+      "name": "hive_positions_reachable_and_unreachable",
+      "code": "{ const g = await Graph.create(new Map([[0, new _Node()], [1, new _Node()], [2, new _Node()]]), new Map([[0, new Edge(0, 1)]])); const pm = computeHivePlotPositions(g, new Map([[0, 0], [1, 1]]), 10, new Point(1, 2, 3)); if (pm.get(1)!.y !== -8 || pm.get(2)!.y !== -18) throw new Error('bad hive positions'); }"
+    }
+  ],
+  "check": [
+    "test('computeHivePlotPositions', async () => {",
+    "    const g = await Graph.create(new Map([[0, new _Node()], [1, new _Node()], [2, new _Node()]]), new Map([[0, new Edge(0, 1)]]));",
+    "    const pm = computeHivePlotPositions(g, new Map([[0, 0], [1, 1]]), 10, new Point(1, 2, 3));",
+    "    if (pm.get(1)!.y !== -8 || pm.get(2)!.y !== -18) throw new Error('bad hive positions');",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Drawing/Drawing/computeHivePlotPositions",
+    "state": "passed",
+    "timestamp": 1797556207339,
+    "sourceHash": "sha256:399e453f52e354b7a4d56e16d1718cc79c814630eb458bae7c88d2df48e52c69",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2,
+    "retryCount": 1
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Drawing/Drawing.ts",
+  "exported": false,
+  "code": [
+    "function computeHivePlotPositions(graph: Graph, dijkstraDepth: Map<number, number>, step: number, startPosition: Point): Map<any, any> {",
+    "    const adj = graph.get_adjacency();",
+    "    let steps = 0;",
+    "    for (const d of dijkstraDepth.values()) {",
+    "        if (d > steps) steps = d;",
+    "    }",
+    "",
+    "    const hasUnreachable = [...adj.keys()].some((n) => !dijkstraDepth.has(n));",
+    "    if (hasUnreachable) {",
+    "        steps += 1;",
+    "        for (const n of adj.keys()) {",
+    "            if (!dijkstraDepth.has(n)) {",
+    "                dijkstraDepth.set(n, steps);",
+    "            }",
+    "        }",
+    "    }",
+    "",
+    "    const stepMap = new Map<number, number[]>();",
+    "    for (let i = 0; i <= steps; i++) {",
+    "        stepMap.set(i, []);",
+    "    }",
+    "    for (const node of adj.keys()) {",
+    "        const depth = dijkstraDepth.get(node)!;",
+    "        stepMap.get(depth)!.push(node);",
+    "    }",
+    "",
+    "    const { x: xoff, y: yoff, z: zoff } = startPosition;",
+    "    const Pmap = new Map<any, any>();",
+    "",
+    "    for (const node of adj.keys()) {",
+    "        const depth = dijkstraDepth.get(node)!;",
+    "        const yval = depth * step;",
+    "        const depthArr = stepMap.get(depth)!;",
+    "        const angle = 2 * Math.PI * (depthArr.indexOf(node) / depthArr.length);",
+    "        Pmap.set(node, new Point(Math.sin(angle) * yval + xoff, -yval + yoff, Math.cos(angle) * yval + zoff));",
+    "    }",
+    "",
+    "    return Pmap;",
+    "}"
+  ]
+}

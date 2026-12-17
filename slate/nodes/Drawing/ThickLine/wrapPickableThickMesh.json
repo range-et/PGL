@@ -1,0 +1,57 @@
+{
+  "slate": 3,
+  "name": "wrapPickableThickMesh",
+  "language": "typescript",
+  "intent": "Assemble a pickable Three.js Mesh from thick-edge geometry, shader material, and picking segments inside a Group.",
+  "contract": "IMPORTANT: Do NOT put `export` before `function wrapPickableThickMesh`. `THREE` is already in scope (do NOT import). Create `const group = new THREE.Group(); const mesh = new THREE.Mesh(geometry, material); mesh.userData = { segmentEdgeIds: data.segmentEdgeIds }; const pickLines = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute(\"position\", new THREE.Float32BufferAttribute(data.segmentPositions, 3))); mesh.raycast = (raycaster, intersects) => { pickLines.matrixWorld.copy(mesh.matrixWorld); const hits: THREE.Intersection[] = []; pickLines.raycast(raycaster, hits); for (const hit of hits) intersects.push({ ...hit, object: mesh }); }; mesh.onBeforeRender = (renderer) => { renderer.getSize(material.uniforms.resolution.value); }; group.add(mesh); return group;`. Zero extra branches.",
+  "cases": [
+    {
+      "name": "wraps_mesh",
+      "code": "{ const mat = new THREE.ShaderMaterial({ uniforms: { resolution: { value: new THREE.Vector2() } } }); const g = wrapPickableThickMesh(new THREE.BufferGeometry(), mat, { polylines: [[new THREE.Vector3(0, 0, 0), new THREE.Vector3(1, 0, 0)]], segmentPositions: [0, 0, 0, 1, 0, 0], segmentEdgeIds: [9] }); if (g.children.length !== 1 || g.children[0].userData.segmentEdgeIds[0] !== 9) throw new Error('bad wrapPickableThickMesh'); }"
+    }
+  ],
+  "check": [
+    "test('wrapPickableThickMesh', () => {",
+    "    const mat = new THREE.ShaderMaterial({ uniforms: { resolution: { value: new THREE.Vector2() } } });",
+    "    const g = wrapPickableThickMesh(new THREE.BufferGeometry(), mat, { polylines: [[new THREE.Vector3(0, 0, 0), new THREE.Vector3(1, 0, 0)]], segmentPositions: [0, 0, 0, 1, 0, 0], segmentEdgeIds: [9] });",
+    "    expect(g.children.length).toBe(1);",
+    "    expect(g.children[0].userData.segmentEdgeIds[0]).toBe(9);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Drawing/ThickLine/wrapPickableThickMesh",
+    "state": "passed",
+    "timestamp": 1797556649586,
+    "sourceHash": "sha256:a20e8a99f2176c5e9620a63806c7dd7c230d3cde6a1a791481dd22ad2f00f5ef",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "imports": [
+    "import * as THREE from \"three\";"
+  ],
+  "extension": ".ts",
+  "modulePath": "Drawing/ThickLine.ts",
+  "exported": false,
+  "code": [
+    "function wrapPickableThickMesh(geometry: THREE.BufferGeometry, material: THREE.ShaderMaterial, data: { polylines: THREE.Vector3[][]; segmentPositions: number[]; segmentEdgeIds: number[] }): THREE.Group {",
+    "    const group = new THREE.Group();",
+    "    const mesh = new THREE.Mesh(geometry, material);",
+    "    mesh.userData = { segmentEdgeIds: data.segmentEdgeIds };",
+    "    const pickLines = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute(\"position\", new THREE.Float32BufferAttribute(data.segmentPositions, 3)));",
+    "    mesh.raycast = (raycaster, intersects) => {",
+    "        pickLines.matrixWorld.copy(mesh.matrixWorld);",
+    "        const hits: THREE.Intersection[] = [];",
+    "        pickLines.raycast(raycaster, hits);",
+    "        for (const hit of hits) intersects.push({ ...hit, object: mesh });",
+    "    };",
+    "    mesh.onBeforeRender = (renderer) => {",
+    "        renderer.getSize(material.uniforms.resolution.value);",
+    "    };",
+    "    group.add(mesh);",
+    "    return group;",
+    "}"
+  ]
+}

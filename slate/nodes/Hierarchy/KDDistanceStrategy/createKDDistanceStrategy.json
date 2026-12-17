@@ -18,6 +18,10 @@
     "HelperClasses/Point/Point",
     "Core/_Node/_Node"
   ],
+  "uses": [
+    "HelperClasses/GeometryHelpers/centroid",
+    "Hierarchy/KDTree/pointsWithinRadius"
+  ],
   "cases": [
     {
       "name": "cluster_transitive",

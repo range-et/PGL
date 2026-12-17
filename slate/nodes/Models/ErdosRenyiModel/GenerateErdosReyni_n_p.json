@@ -11,6 +11,10 @@
     "Core/_Node/_Node",
     "Core/Edge/Edge"
   ],
+  "uses": [
+    "HelperClasses/Validation/finiteNumber",
+    "HelperClasses/Validation/integer"
+  ],
   "cases": [
     {
       "code": "{ const orig = Math.random; Math.random = () => 0.5; try { const g0 = await GenerateErdosReyni_n_p(4, 0.5); const g1 = await GenerateErdosReyni_n_p(4, 1); const ge = await GenerateErdosReyni_n_p(0, 1); if (g0.edges.size !== 0 || g1.edges.size !== 6 || ge.nodes.size !== 0) throw new Error(\"bad ER\"); } finally { Math.random = orig; } }",

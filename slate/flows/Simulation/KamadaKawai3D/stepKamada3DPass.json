@@ -1,0 +1,35 @@
+{
+  "slate": 3,
+  "name": "stepKamada3DPass",
+  "inputs": [
+    {
+      "name": "state",
+      "annotation": "Kamada3DState"
+    }
+  ],
+  "outputs": [],
+  "instances": [
+    {
+      "id": "octree",
+      "node": "Simulation/KamadaKawai3D/buildOptionalKamadaOctree"
+    },
+    {
+      "id": "stepAll",
+      "node": "Simulation/KamadaKawai3D/stepAllKamada3DNodes"
+    }
+  ],
+  "wires": [
+    {
+      "from": "input:state",
+      "to": "octree.in:state"
+    },
+    {
+      "from": "input:state",
+      "to": "stepAll.in:state"
+    },
+    {
+      "from": "octree.out",
+      "to": "stepAll.in:octree"
+    }
+  ]
+}

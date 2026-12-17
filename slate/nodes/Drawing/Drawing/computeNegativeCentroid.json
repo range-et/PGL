@@ -1,0 +1,61 @@
+{
+  "slate": 3,
+  "name": "computeNegativeCentroid",
+  "language": "typescript",
+  "intent": "Compute the negated centroid Point of all positions in posMap to center the layout at the origin.",
+  "contract": "IMPORTANT: Do NOT put `export` before `function computeNegativeCentroid`. `Point` and `calculateAverage` are already in scope (do NOT import). Collect `xs: number[] = []`, `ys: number[] = []`, `zs: number[] = []` across `posMap.values()`, compute `x_disp = calculateAverage(xs)`, `y_disp = calculateAverage(ys)`, `z_disp = calculateAverage(zs)`, and return `new Point(-x_disp, -y_disp, -z_disp)`. Zero extra branches.",
+  "context": [
+    "HelperClasses/Point/Point",
+    "HelperClasses/Utilities/calculateAverage"
+  ],
+  "uses": [
+    "HelperClasses/Utilities/calculateAverage"
+  ],
+  "cases": [
+    {
+      "name": "neg_centroid",
+      "code": "{ const c = computeNegativeCentroid(new Map([[0, new Point(2, 4, 6)], [1, new Point(4, 8, 10)]])); if (c.x !== -3 || c.y !== -6 || c.z !== -8) throw new Error('bad computeNegativeCentroid'); }"
+    }
+  ],
+  "check": [
+    "test('computeNegativeCentroid', () => {",
+    "    const c = computeNegativeCentroid(new Map([[0, new Point(2, 4, 6)], [1, new Point(4, 8, 10)]]));",
+    "    expect(c.x).toBe(-3);",
+    "    expect(c.y).toBe(-6);",
+    "    expect(c.z).toBe(-8);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Drawing/Drawing/computeNegativeCentroid",
+    "state": "passed",
+    "timestamp": 1797556629110,
+    "sourceHash": "sha256:a730ada9159b7dc9f380fb27cbd4c290de19f1ede99a80f90cebf229ec8b2953",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Drawing/Drawing.ts",
+  "exported": false,
+  "code": [
+    "function computeNegativeCentroid(posMap: Map<number, Point>): Point {",
+    "    const xs: number[] = [];",
+    "    const ys: number[] = [];",
+    "    const zs: number[] = [];",
+    "    ",
+    "    for (const point of posMap.values()) {",
+    "        xs.push(point.x);",
+    "        ys.push(point.y);",
+    "        zs.push(point.z);",
+    "    }",
+    "    ",
+    "    const x_disp = calculateAverage(xs);",
+    "    const y_disp = calculateAverage(ys);",
+    "    const z_disp = calculateAverage(zs);",
+    "    ",
+    "    return new Point(-x_disp, -y_disp, -z_disp);",
+    "}"
+  ]
+}

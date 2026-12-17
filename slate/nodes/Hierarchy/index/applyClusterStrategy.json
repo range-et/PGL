@@ -1,0 +1,52 @@
+{
+  "slate": 3,
+  "name": "applyClusterStrategy",
+  "language": "typescript",
+  "intent": "Execute a custom ClusterStrategy on a Graph and return its ClusterResult.",
+  "contract": "IMPORTANT: Do NOT put `export` before `function applyClusterStrategy`. Graph, ClusterStrategy, and ClusterResult are already in scope (do NOT import them). Write ONLY `return strategy.cluster(graph, options);`. Zero extra branches.",
+  "context": [
+    "Core/Graph/Graph",
+    "Core/_Node/_Node",
+    "HelperClasses/Point/Point",
+    "Hierarchy/types/ClusterStrategy",
+    "Hierarchy/types/ClusterResult"
+  ],
+  "cases": [
+    {
+      "name": "runs_custom_strategy",
+      "code": "{ const g = await Graph.create(new Map([[0, new _Node({ pos: new Point(0, 0, 0) })]]), new Map()); const res = applyClusterStrategy(g, { cluster: () => ({ nodeToCluster: new Map([[0, 5]]), clusterCentroids: new Map([[5, new Point(1, 2, 3)]]), clusterIds: [5] }) }, {}); if (res.clusterIds[0] !== 5) throw new Error(\"expected cluster 5\"); }"
+    }
+  ],
+  "check": [
+    "test('applyClusterStrategy', async () => {",
+    "    const g = await Graph.create(new Map([[0, new _Node({ pos: new Point(0, 0, 0) })]]), new Map());",
+    "    const res = applyClusterStrategy(g, { ",
+    "        cluster: () => ({ ",
+    "            nodeToCluster: new Map([[0, 5]]), ",
+    "            clusterCentroids: new Map([[5, new Point(1, 2, 3)]]), ",
+    "            clusterIds: [5] ",
+    "        }) ",
+    "    }, {});",
+    "    if (res.clusterIds[0] !== 5) throw new Error(\"expected cluster 5\");",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Hierarchy/index/applyClusterStrategy",
+    "state": "passed",
+    "timestamp": 1797555784778,
+    "sourceHash": "sha256:a3052f7aab9d83b0510c25df0cf2a6703a89a441e61f4f37d4fe00fa9c5ea742",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Hierarchy/index.ts",
+  "exported": false,
+  "code": [
+    "function applyClusterStrategy(graph: Graph, strategy: ClusterStrategy, options: Record<string, unknown>): ClusterResult {",
+    "    return strategy.cluster(graph, options);",
+    "}"
+  ]
+}

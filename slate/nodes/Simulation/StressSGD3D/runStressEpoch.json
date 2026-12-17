@@ -8,6 +8,9 @@
     "Simulation/StressSGD3D/StressPairs",
     "Simulation/StressSGD3D/fisherYatesShuffle"
   ],
+  "uses": [
+    "Simulation/StressSGD3D/fisherYatesShuffle"
+  ],
   "cases": [
     {
       "name": "stress_epoch_step",

@@ -10,6 +10,9 @@
     "Hierarchy/KDTree/selectAxis",
     "HelperClasses/Point/Point"
   ],
+  "uses": [
+    "Hierarchy/KDTree/selectAxis"
+  ],
   "cases": [
     {
       "name": "build_empty",

@@ -1,0 +1,51 @@
+{
+  "slate": 3,
+  "name": "initStressPositionsForIndex",
+  "language": "typescript",
+  "intent": "Initialize StressSGD3D position buffers for an indexed graph.",
+  "contract": "IMPORTANT: Do NOT put `export` before `function initStressPositionsForIndex`. `StressGraphIndex`, `ResolvedStressOptions`, `initStressPositions` are in scope (do NOT import). Write ONLY `return initStressPositions(idx.n, opts, rng);`. Zero extra branches.",
+  "context": [
+    "Simulation/StressSGD3D/StressGraphIndex",
+    "Simulation/StressSGD3D/ResolvedStressOptions",
+    "Simulation/StressSGD3D/StressSGD3DOptions",
+    "Simulation/StressSGD3D/initStressPositions"
+  ],
+  "uses": [
+    "Simulation/StressSGD3D/initStressPositions"
+  ],
+  "cases": [
+    {
+      "name": "inits_positions",
+      "code": "{ const out = initStressPositionsForIndex({ nodeIds: [0, 1], n: 2, idToIndex: new Map([[0, 0], [1, 1]]) }, { dimensions: 3, simulationBound: 10, epochsPerStep: 1, centerPull: 0, scaleBound: 0, useSchedule: true, learningRate: 0.1, tMax: 10, eps: 0.01, initialPreservation: 0, seed: 1 }, () => 0.5); if (out.positions.length !== 6) throw new Error('bad initStressPositionsForIndex'); }"
+    }
+  ],
+  "check": [
+    "test('initStressPositionsForIndex', () => {",
+    "    const out = initStressPositionsForIndex(",
+    "        { nodeIds: [0, 1], n: 2, idToIndex: new Map([[0, 0], [1, 1]]) },",
+    "        { dimensions: 3, simulationBound: 10, epochsPerStep: 1, centerPull: 0, scaleBound: 0, useSchedule: true, learningRate: 0.1, tMax: 10, eps: 0.01, initialPreservation: 0, seed: 1 },",
+    "        () => 0.5",
+    "    );",
+    "    expect(out.positions.length).toBe(6);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Simulation/StressSGD3D/initStressPositionsForIndex",
+    "state": "passed",
+    "timestamp": 1797556819418,
+    "sourceHash": "sha256:3348b07d24a1d68d141d6f708e476bfa3e07fe1c4ba34f8ccdd2cfa301327f96",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Simulation/StressSGD3D.ts",
+  "exported": false,
+  "code": [
+    "function initStressPositionsForIndex(idx: StressGraphIndex, opts: ResolvedStressOptions, rng: () => number): { positions: Float32Array; initialPositionsBackup: Float32Array | null } {",
+    "    return initStressPositions(idx.n, opts, rng);",
+    "}"
+  ]
+}

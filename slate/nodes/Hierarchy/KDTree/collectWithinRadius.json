@@ -1,0 +1,57 @@
+{
+  "slate": 3,
+  "name": "collectWithinRadius",
+  "language": "typescript",
+  "intent": "Query a built KD-tree for every PointWithId item within radius and return a map from nodeId to neighbor nodeIds.",
+  "contract": "IMPORTANT: Do NOT put `export` before `function collectWithinRadius`. `PointWithId`, `KDTNode`, and `rangeQuery` are already in scope (do NOT import). Compute `const dSq = radius * radius;` and `const result = new Map<number, number[]>();`. For each `item` of `items`, create `const out: number[] = [];`, call `rangeQuery(tree!, item.point, dSq, 0, out);`, and call `result.set(item.nodeId, out);`. Return `result`. Do NOT add an `if (!tree)` guard (zero extra branches for 100% V8 branch coverage).",
+  "context": [
+    "Hierarchy/KDTree/PointWithId",
+    "Hierarchy/KDTree/KDTNode",
+    "Hierarchy/KDTree/buildKDT",
+    "Hierarchy/KDTree/rangeQuery",
+    "HelperClasses/Point/Point"
+  ],
+  "uses": [
+    "Hierarchy/KDTree/rangeQuery"
+  ],
+  "cases": [
+    {
+      "name": "collects_neighbors",
+      "code": "{ const items = [{ point: new Point(0, 0, 0), nodeId: 0 }, { point: new Point(3, 4, 0), nodeId: 1 }, { point: new Point(9, 0, 0), nodeId: 2 }]; const res = collectWithinRadius(items, buildKDT(items, 0), 5); if (res.get(0)!.sort().join(',') !== '0,1' || collectWithinRadius([], null, 5).size !== 0) throw new Error('bad collectWithinRadius'); }"
+    }
+  ],
+  "check": [
+    "test('collectWithinRadius', () => {",
+    "    const items = [{ point: new Point(0, 0, 0), nodeId: 0 }, { point: new Point(3, 4, 0), nodeId: 1 }, { point: new Point(9, 0, 0), nodeId: 2 }];",
+    "    const res = collectWithinRadius(items, buildKDT(items, 0), 5);",
+    "    expect(res.get(0)!.sort().join(',')).toBe('0,1');",
+    "    expect(collectWithinRadius([], null, 5).size).toBe(0);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Hierarchy/KDTree/collectWithinRadius",
+    "state": "passed",
+    "timestamp": 1797556213625,
+    "sourceHash": "sha256:6f2d5009dc8828253b294e02995b5a67645efa6d0e373399d2a6e2ccbac3bf52",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Hierarchy/KDTree.ts",
+  "exported": false,
+  "code": [
+    "function collectWithinRadius(items: PointWithId[], tree: KDTNode | null, radius: number): Map<number, number[]> {",
+    "    const dSq = radius * radius;",
+    "    const result = new Map<number, number[]>();",
+    "    for (const item of items) {",
+    "        const out: number[] = [];",
+    "        rangeQuery(tree!, item.point, dSq, 0, out);",
+    "        result.set(item.nodeId, out);",
+    "    }",
+    "    return result;",
+    "}"
+  ]
+}

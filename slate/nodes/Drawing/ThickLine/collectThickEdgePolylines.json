@@ -1,0 +1,65 @@
+{
+  "slate": 3,
+  "name": "collectThickEdgePolylines",
+  "language": "typescript",
+  "intent": "Scale edge polylines by bounds and collect flat picking segment coordinates and edge IDs.",
+  "contract": "IMPORTANT: Do NOT put `export` before `function collectThickEdgePolylines`. `THREE` and `Line` are already in scope (do NOT import). Allocate `polylines: THREE.Vector3[][] = []`, `segmentPositions: number[] = []`, `segmentEdgeIds: number[] = []`. For `[edgeId, line]` of `edgeMap.entries()`: check `if (line.points.length < 2) continue;` directly (NO optional chaining). Map `const pts = line.points.map((p) => new THREE.Vector3(p.x * bounds, p.y * bounds, p.z * bounds));`, push `pts` to `polylines`, and for `i = 0..pts.length - 2`, push `a.x, a.y, a.z, b.x, b.y, b.z` to `segmentPositions` and `edgeId` to `segmentEdgeIds`. Return `{ polylines, segmentPositions, segmentEdgeIds }`.",
+  "context": [
+    "HelperClasses/Line/Line",
+    "HelperClasses/Point/Point"
+  ],
+  "cases": [
+    {
+      "name": "collects_and_skips_short",
+      "code": "{ const res = collectThickEdgePolylines(new Map([[1, new Line([new Point(0, 0, 0)])], [7, new Line([new Point(0, 0, 0), new Point(2, 0, 0)])]]), 2); if (res.polylines.length !== 1 || res.segmentEdgeIds[0] !== 7 || res.segmentPositions[3] !== 4) throw new Error('bad collectThickEdgePolylines'); }"
+    }
+  ],
+  "check": [
+    "test('collectThickEdgePolylines', () => {",
+    "    const res = collectThickEdgePolylines(new Map([[1, new Line([new Point(0, 0, 0)])], [7, new Line([new Point(0, 0, 0), new Point(2, 0, 0)])]]), 2);",
+    "    expect(res.polylines.length).toBe(1);",
+    "    expect(res.segmentEdgeIds[0]).toBe(7);",
+    "    expect(res.segmentPositions[3]).toBe(4);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Drawing/ThickLine/collectThickEdgePolylines",
+    "state": "passed",
+    "timestamp": 1797556638106,
+    "sourceHash": "sha256:99938a61d4d9b54fa0e790ca92a8df462413d32bc56aa1c05a0bf63002bd60ca",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "imports": [
+    "import * as THREE from \"three\";"
+  ],
+  "extension": ".ts",
+  "modulePath": "Drawing/ThickLine.ts",
+  "exported": false,
+  "code": [
+    "function collectThickEdgePolylines(edgeMap: Map<number, Line>, bounds: number): { polylines: THREE.Vector3[][]; segmentPositions: number[]; segmentEdgeIds: number[] } {",
+    "    const polylines: THREE.Vector3[][] = [];",
+    "    const segmentPositions: number[] = [];",
+    "    const segmentEdgeIds: number[] = [];",
+    "",
+    "    for (const [edgeId, line] of edgeMap.entries()) {",
+    "        if (line.points.length < 2) continue;",
+    "",
+    "        const pts = line.points.map((p) => new THREE.Vector3(p.x * bounds, p.y * bounds, p.z * bounds));",
+    "        polylines.push(pts);",
+    "",
+    "        for (let i = 0; i < pts.length - 1; i++) {",
+    "            const a = pts[i];",
+    "            const b = pts[i + 1];",
+    "            segmentPositions.push(a.x, a.y, a.z, b.x, b.y, b.z);",
+    "            segmentEdgeIds.push(edgeId);",
+    "        }",
+    "    }",
+    "",
+    "    return { polylines, segmentPositions, segmentEdgeIds };",
+    "}"
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "slate": 3,
+  "name": "line_from_start_end_distance",
+  "inputs": [
+    {
+      "name": "start",
+      "annotation": "Point"
+    },
+    {
+      "name": "end",
+      "annotation": "Point"
+    },
+    {
+      "name": "distance",
+      "annotation": "number"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "result",
+      "annotation": "Line"
+    }
+  ],
+  "instances": [
+    {
+      "id": "dist",
+      "node": "HelperClasses/Utilities/calculateDistance"
+    },
+    {
+      "id": "divs",
+      "node": "HelperClasses/GeometryHelpers/computeDistanceDivisions"
+    },
+    {
+      "id": "line",
+      "node": "HelperClasses/GeometryHelpers/line_from_start_end_divisions"
+    }
+  ],
+  "wires": [
+    {
+      "from": "input:start",
+      "to": "dist.in:p1"
+    },
+    {
+      "from": "input:end",
+      "to": "dist.in:p2"
+    },
+    {
+      "from": "dist.out",
+      "to": "divs.in:dist"
+    },
+    {
+      "from": "input:distance",
+      "to": "divs.in:distance"
+    },
+    {
+      "from": "input:start",
+      "to": "line.in:start"
+    },
+    {
+      "from": "input:end",
+      "to": "line.in:end"
+    },
+    {
+      "from": "divs.out",
+      "to": "line.in:divisions"
+    },
+    {
+      "from": "line.out",
+      "to": "output:result"
+    }
+  ]
+}

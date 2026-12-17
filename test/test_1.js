@@ -40,7 +40,7 @@ async function takeScreenshot() {
 }
 
 function compareScreenshots(current) {
-    const img1 = PNG.sync.read(current);
+    const img1 = PNG.sync.read(Buffer.from(current));
     const img2 = PNG.sync.read(fs.readFileSync(referencePath));
     if (img1.width !== img2.width || img1.height !== img2.height) {
         console.log(`Size differs: ${img1.width}x${img1.height} vs reference ${img2.width}x${img2.height}`);

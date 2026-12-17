@@ -12,6 +12,9 @@
     "HelperClasses/Line/Line",
     "HelperClasses/Point/Point"
   ],
+  "uses": [
+    "Drawing/ThreeJSDrawer/DrawThickEdgesFromEdgeMap"
+  ],
   "cases": [
     {
       "name": "graph_edges_thick",

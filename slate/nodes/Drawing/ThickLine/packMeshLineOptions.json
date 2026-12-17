@@ -1,0 +1,39 @@
+{
+  "slate": 3,
+  "name": "packMeshLineOptions",
+  "language": "typescript",
+  "intent": "Package color and pixel lineWidth into the options object for createMeshLineMaterial.",
+  "contract": "IMPORTANT: Do NOT put `export` before `function packMeshLineOptions`. Write ONLY `return { color, lineWidth };`. Zero extra branches.",
+  "cases": [
+    {
+      "name": "packs_options",
+      "code": "{ const o = packMeshLineOptions(0xff0000, 4); if (o.color !== 0xff0000 || o.lineWidth !== 4) throw new Error('bad packMeshLineOptions'); }"
+    }
+  ],
+  "check": [
+    "test('packMeshLineOptions', () => {",
+    "    const o = packMeshLineOptions(0xff0000, 4);",
+    "    expect(o.color).toBe(0xff0000);",
+    "    expect(o.lineWidth).toBe(4);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Drawing/ThickLine/packMeshLineOptions",
+    "state": "passed",
+    "timestamp": 1797556644258,
+    "sourceHash": "sha256:e4aeeaac74a9ac851c6178e43da8904d5715cb90a6dfc1d953369ad1f091cacc",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Drawing/ThickLine.ts",
+  "exported": false,
+  "code": [
+    "function packMeshLineOptions(color: number, lineWidth: number): { color: number; lineWidth: number } {",
+    "    return { color, lineWidth };",
+    "}"
+  ]
+}

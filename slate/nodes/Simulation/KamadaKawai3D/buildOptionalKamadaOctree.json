@@ -1,0 +1,76 @@
+{
+  "slate": 3,
+  "name": "buildOptionalKamadaOctree",
+  "language": "typescript",
+  "intent": "Build Barnes-Hut octree when state.useOctree is enabled, otherwise return null.",
+  "contract": "IMPORTANT: Do NOT put `export` before `function buildOptionalKamadaOctree`. `Kamada3DState`, `OctreeCell`, `buildKamadaOctree` are in scope (do NOT import). Write ONLY `return state.useOctree ? buildKamadaOctree(state.positions, state.octreePoints, state.n) : null;`.",
+  "context": [
+    "Simulation/KamadaKawai3D/Kamada3DState",
+    "Simulation/KamadaKawai3D/buildKamadaOctree",
+    "Simulation/Octree/OctreeCell",
+    "Simulation/Octree/OctreePoint",
+    "Simulation/KamadaKawai3D/KamadaScratch",
+    "Simulation/KamadaKawai3D/KamadaKawai3DOptions"
+  ],
+  "uses": [
+    "Simulation/KamadaKawai3D/buildKamadaOctree"
+  ],
+  "cases": [
+    {
+      "name": "optional_octree",
+      "code": "{ const base = { opts: { simulationBound: 10, cohesionValue: 1, repulsionValue: 1, centerPull: 0.1, iterationsPerStep: 1, useOctree: false, octreeThreshold: 64, octreeTheta: 0.8 }, nodeIds: [0], n: 1, adj: new Map([[0, []]]), idToIndex: new Map([[0, 0]]), positions: new Float32Array([1, 2, 3]), scratch: { force: vec3.create(), diff: vec3.create(), neighborAvg: vec3.create(), posI: vec3.create(), posJ: vec3.create() }, useOctree: false, octreePoints: [{ x: 0, y: 0, z: 0, index: 0 }] }; if (buildOptionalKamadaOctree(base) !== null || buildOptionalKamadaOctree({ ...base, useOctree: true }) === null) throw new Error('bad buildOptionalKamadaOctree'); }"
+    }
+  ],
+  "check": [
+    "test('buildOptionalKamadaOctree', () => {",
+    "    const base = {",
+    "        opts: {",
+    "            simulationBound: 10,",
+    "            cohesionValue: 1,",
+    "            repulsionValue: 1,",
+    "            centerPull: 0.1,",
+    "            iterationsPerStep: 1,",
+    "            useOctree: false,",
+    "            octreeThreshold: 64,",
+    "            octreeTheta: 0.8",
+    "        },",
+    "        nodeIds: [0],",
+    "        n: 1,",
+    "        adj: new Map([[0, []]]),",
+    "        idToIndex: new Map([[0, 0]]),",
+    "        positions: new Float32Array([1, 2, 3]),",
+    "        scratch: {",
+    "            force: vec3.create(),",
+    "            diff: vec3.create(),",
+    "            neighborAvg: vec3.create(),",
+    "            posI: vec3.create(),",
+    "            posJ: vec3.create()",
+    "        },",
+    "        useOctree: false,",
+    "        octreePoints: [{ x: 0, y: 0, z: 0, index: 0 }]",
+    "    };",
+    "",
+    "    expect(buildOptionalKamadaOctree(base)).toBeNull();",
+    "    expect(buildOptionalKamadaOctree({ ...base, useOctree: true })).not.toBeNull();",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Simulation/KamadaKawai3D/buildOptionalKamadaOctree",
+    "state": "passed",
+    "timestamp": 1797556788405,
+    "sourceHash": "sha256:09c429f7c1edea6a7ab3889fb6967a98c17e4592e0e7287da8c3a8c27593bcf5",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Simulation/KamadaKawai3D.ts",
+  "exported": false,
+  "code": [
+    "function buildOptionalKamadaOctree(state: Kamada3DState): OctreeCell | null {",
+    "    return state.useOctree ? buildKamadaOctree(state.positions, state.octreePoints, state.n) : null;",
+    "}"
+  ]
+}

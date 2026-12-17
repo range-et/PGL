@@ -10,6 +10,7 @@
     "HelperClasses/GraphConstructors/ConstructGraphNodeEdgesList"
   ],
   "uses": [
+    "HelperClasses/GraphConstructors/ConstructGraphNodeEdgesList",
     "SampleData/ZKC/_prelude"
   ],
   "cases": [

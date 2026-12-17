@@ -12,6 +12,10 @@
     "Core/_Node/_Node",
     "Core/Edge/Edge"
   ],
+  "uses": [
+    "Drawing/Drawing/MoveEmap",
+    "Drawing/Drawing/MovePmap"
+  ],
   "cases": [
     {
       "name": "move_graph",

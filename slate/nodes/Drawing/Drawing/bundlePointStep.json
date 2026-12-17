@@ -10,6 +10,10 @@
     "HelperClasses/Utilities/calculateSquaredDistance",
     "HelperClasses/Utilities/calculateAverage"
   ],
+  "uses": [
+    "HelperClasses/Utilities/calculateAverage",
+    "HelperClasses/Utilities/calculateSquaredDistance"
+  ],
   "cases": [
     {
       "name": "bundle_step",

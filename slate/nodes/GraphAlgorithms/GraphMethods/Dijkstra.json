@@ -8,6 +8,9 @@
     "Core/Graph/Graph",
     "GraphAlgorithms/GraphMethods/BFSSearch"
   ],
+  "uses": [
+    "GraphAlgorithms/GraphMethods/BFSSearch"
+  ],
   "cases": [
     {
       "code": "{ const g = await Graph.create(new Map([[-1, new _Node()], [5, new _Node()], [8, new _Node()], [9, new _Node()]]), new Map([[0, new Edge(5, -1)], [1, new Edge(-1, 8)]])); const d = await Dijkstra(g, -1); if (d.get(-1) !== 0 || d.get(5) !== 1 || d.get(8) !== 1 || d.has(9)) throw new Error(\"bad Dijkstra\"); }",

@@ -1,0 +1,46 @@
+{
+  "slate": 3,
+  "name": "applyPositionMapToGraph",
+  "language": "typescript",
+  "intent": "Apply a position map onto graph in-place and return graph for dataflow chaining.",
+  "contract": "IMPORTANT: Do NOT put `export` before `function applyPositionMapToGraph`. `Graph` is already in scope (do NOT import). Call `graph.apply_position_map(pmap); return graph;`. Zero extra branches.",
+  "context": [
+    "Core/Graph/Graph",
+    "Core/_Node/_Node",
+    "HelperClasses/Point/Point"
+  ],
+  "cases": [
+    {
+      "name": "applies_pmap",
+      "code": "{ const g = await Graph.create(new Map([[0, new _Node()]]), new Map()); const out = applyPositionMapToGraph(g, new Map([[0, new Point(4, 5, 6)]])); if (out !== g || g.nodes.get(0)!.data.pos.x !== 4) throw new Error('bad applyPositionMapToGraph'); }"
+    }
+  ],
+  "check": [
+    "test('applyPositionMapToGraph', async () => {",
+    "    const g = await Graph.create(new Map([[0, new _Node()]]), new Map());",
+    "    const out = applyPositionMapToGraph(g, new Map([[0, new Point(4, 5, 6)]]));",
+    "    expect(out).toBe(g);",
+    "    expect(g.nodes.get(0)!.data.pos.x).toBe(4);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Drawing/Drawing/applyPositionMapToGraph",
+    "state": "passed",
+    "timestamp": 1797556187746,
+    "sourceHash": "sha256:f24147c51bd7e3584ebf9e24d1cacb6388397cb2e99f4568641d6b004d463de7",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Drawing/Drawing.ts",
+  "exported": false,
+  "code": [
+    "function applyPositionMapToGraph(graph: Graph, pmap: Map<any, any>): Graph {",
+    "    graph.apply_position_map(pmap);",
+    "    return graph;",
+    "}"
+  ]
+}

@@ -11,6 +11,10 @@
     "Core/_Node/_Node",
     "HelperClasses/Point/Point"
   ],
+  "uses": [
+    "Drawing/ThreeJSDrawer/buildPointCloudGeometry",
+    "Drawing/ThreeJSDrawer/createPointMaterial"
+  ],
   "cases": [
     {
       "name": "static_vertices",

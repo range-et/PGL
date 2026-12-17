@@ -1,0 +1,76 @@
+{
+  "slate": 3,
+  "name": "validateRadiusQueryInputs",
+  "language": "typescript",
+  "intent": "Validate non-negative finite radius and finite 3D coordinates for every PointWithId item, returning items.",
+  "contract": "IMPORTANT: Do NOT put `export` before `function validateRadiusQueryInputs`. `PointWithId` and `finiteNumber` are already in scope (do NOT import). Call `finiteNumber(radius, \"radius\", 0);`. For each `item` of `items`, call `finiteNumber(item.point.x, \"point coordinate\");`, `finiteNumber(item.point.y, \"point coordinate\");`, `finiteNumber(item.point.z, \"point coordinate\");`. Return `items`. Zero extra branches for 100% V8 branch coverage.",
+  "context": [
+    "Hierarchy/KDTree/PointWithId",
+    "HelperClasses/Validation/finiteNumber",
+    "HelperClasses/Point/Point"
+  ],
+  "uses": [
+    "HelperClasses/Validation/finiteNumber"
+  ],
+  "cases": [
+    {
+      "name": "valid_items",
+      "code": "{ const items = [{ point: new Point(1, 2, 3), nodeId: 0 }]; if (validateRadiusQueryInputs(items, 5) !== items) throw new Error('expected same items'); }"
+    },
+    {
+      "name": "invalid_radius_or_coord",
+      "code": "{ let e1 = false; try { validateRadiusQueryInputs([], -1); } catch (e) { e1 = e instanceof RangeError; } let e2 = false; try { validateRadiusQueryInputs([{ point: new Point(NaN, 0, 0), nodeId: 1 }], 1); } catch (e) { e2 = e instanceof RangeError; } if (!e1 || !e2) throw new Error('expected RangeError'); }"
+    }
+  ],
+  "check": [
+    "test('validateRadiusQueryInputs', () => {",
+    "    // Case \"valid_items\"",
+    "    const items = [{ point: new Point(1, 2, 3), nodeId: 0 }];",
+    "    expect(validateRadiusQueryInputs(items, 5)).toBe(items);",
+    "",
+    "    // Case \"invalid_radius_or_coord\"",
+    "    let e1 = false;",
+    "    try {",
+    "        validateRadiusQueryInputs([], -1);",
+    "    } catch (e) {",
+    "        e1 = e instanceof RangeError;",
+    "    }",
+    "",
+    "    let e2 = false;",
+    "    try {",
+    "        validateRadiusQueryInputs([{ point: new Point(NaN, 0, 0), nodeId: 1 }], 1);",
+    "    } catch (e) {",
+    "        e2 = e instanceof RangeError;",
+    "    }",
+    "",
+    "    expect(e1).toBe(true);",
+    "    expect(e2).toBe(true);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Hierarchy/KDTree/validateRadiusQueryInputs",
+    "state": "passed",
+    "timestamp": 1797556222269,
+    "sourceHash": "sha256:0a724354f6b1a22796518eb25bb89c94269b8421b3e6599b3463a7465b94493c",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2,
+    "retryCount": 1
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Hierarchy/KDTree.ts",
+  "exported": false,
+  "code": [
+    "function validateRadiusQueryInputs(items: PointWithId[], radius: number): PointWithId[] {",
+    "    finiteNumber(radius, \"radius\", 0);",
+    "    for (const item of items) {",
+    "        finiteNumber(item.point.x, \"point coordinate\");",
+    "        finiteNumber(item.point.y, \"point coordinate\");",
+    "        finiteNumber(item.point.z, \"point coordinate\");",
+    "    }",
+    "    return items;",
+    "}"
+  ]
+}

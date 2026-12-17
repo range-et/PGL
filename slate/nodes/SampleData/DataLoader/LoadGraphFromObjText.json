@@ -12,6 +12,9 @@
     "SampleData/DataLoader/LoadGraphFromObjResult",
     "SampleData/DataLoader/parseObjText"
   ],
+  "uses": [
+    "SampleData/DataLoader/parseObjText"
+  ],
   "cases": [
     {
       "name": "load_obj",

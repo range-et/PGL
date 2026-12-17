@@ -51,7 +51,7 @@ Please follow Code of Conduct in all your interactions with the project.
 
 ## Pull Request Process
 
-1. Edit runtime library behavior in `slate/nodes/` (never hand-edit generated files in `Src/`), compile with `slate_compile`, and verify with `slate_verify_ci --require-tests`.
+1. Edit runtime library behavior in `slate/nodes/` and `slate/flows/` (never hand-edit generated files in `Src/`), compile with `slate compile` (`slate_compile`), and verify with `slate verify --require-tests` (`slate_verify_ci`).
 2. Update `README.md`, `CHANGELOG.md`, and `Examples/examples.html` when public interfaces, validation contracts, or versions change (following SemVer).
 3. Run `npm run verify` and `npm run test:mutation` locally, and add a completed entry to `features.md` linking the GitHub issue and exact verification results.
 4. The Pull Request will be merged once it is approved and passes CI checks.
@@ -59,15 +59,15 @@ Please follow Code of Conduct in all your interactions with the project.
 
 ## Slate-first source architecture
 
-PGL uses Slate (`slate/`) as the canonical source of truth for all library TypeScript modules under `Src/` (`slate/slate.json` keeps `"library": []` and `"allowLibraryInOutDir": false`):
+PGL uses Slate (`slate/`, pinned to `slateToolVersion: "0.2.0"` in `slate/slate.json`) as the canonical source of truth for all library TypeScript modules under `Src/` (`slate/slate.json` keeps `"library": []` and `"allowLibraryInOutDir": false`):
 
-- **Two-Tier workflow:** Define typed atomic stubs (`intent`, `contract`, `cases`), `kind: "class"` frames, `kind: "type"` definitions, and locked preludes/epilogues under `slate/nodes/`. Forge atomic function and method bodies via Slate (`slate_forge_batch`), compile deterministically into `Src/` via `slate_compile`, and rebuild `Build/`.
-- **Local parity gate:** Run `slate_verify_ci --require-tests` to verify all 4 pillars (`Schema`, `Stub` JPL-60 `<= 60` lines & strict typing, `Code` parity/drift across all 42 `Src/` modules, and `Test` coverage).
+- **Grasshopper Two-Tier workflow:** Define typed atomic stubs (`intent`, `contract`, `cases`), `kind: "class"` frames, `kind: "type"` definitions, and locked preludes/epilogues under `slate/nodes/`, and wire multi-step compositions (including `async` flows and `branch`/`foreach`/`repeat` regions) as First-Class Flows under `slate/flows/`. Forge atomic function and method bodies via Slate (`slate forge` with Best-of-2 + Jev `typesafe/jev-1.14` reviewer), compile deterministically into `Src/` via `slate compile`, and rebuild `Build/`.
+- **Local parity gate:** Run `slate verify --require-tests` to verify all 4 pillars (`Schema`, `Stub` JPL-60 `<= 60` lines & strict typing, `Code` parity/drift across all 42 `Src/` modules, and `Test` coverage).
 - **CI vs. local scope:** GitHub Actions (`.github/workflows/ci.yml`) runs `build-and-test` and `mutation`; Slate 4-pillar verification runs locally until the Slate CLI is installable in CI runners.
 
 ### Installing and running Slate
 
-`npm ci` installs PGL's test and build toolchain; Slate itself lives separately in [range-et/slate](https://github.com/range-et/slate) (`slate-code` `0.1.0`, commit `ee16a94` or later). Clone and compile its extension/CLI once:
+`npm ci` installs PGL's test and build toolchain; Slate itself lives separately in [range-et/slate](https://github.com/range-et/slate) (`slateToolVersion` `0.2.0`, commit `fc460af` or later). Clone and compile its extension/CLI once:
 
 ```sh
 git clone https://github.com/range-et/slate.git "$SLATE_DIR"
@@ -75,17 +75,26 @@ cd "$SLATE_DIR/vscode-extension"
 npm ci && npm run compile
 ```
 
-You can register `"$SLATE_DIR/vscode-extension/out/mcp/slate_mcp_server.js"` as an MCP server for your workspace or invoke the CLI tools directly from the PGL repository root (`OPENROUTER_API_KEY` must be set when forging stubs via OpenRouter):
+You can register `"$SLATE_DIR/vscode-extension/out/mcp/slate_mcp_server.js"` as an MCP server for your workspace or invoke the unified Slate CLI (`"$SLATE_DIR/scripts/slate-cli.mjs"`) directly from the PGL repository root (`OPENROUTER_API_KEY` must be set when forging stubs via OpenRouter):
 
 ```sh
-# 1. Forge pending/modified stubs
-node "$SLATE_DIR/vscode-extension/out/mcp/slate_mcp_server.js" --workspace . --trust-workspace --approve-llm-pairing "https://openrouter.ai/api/v1|env:OPENROUTER_API_KEY" --call slate_forge_batch --args '{"all": true}'
+# 0. Check local Slate version against slate/slate.json and the master manifest
+node "$SLATE_DIR/scripts/slate-cli.mjs" check-updates --workspace . --trust-workspace
 
-# 2. Compile slate/nodes/ deterministically into Src/ (then run npm run build if updating Build/)
-node "$SLATE_DIR/vscode-extension/out/mcp/slate_mcp_server.js" --workspace . --trust-workspace --call slate_compile --args '{}'
+# 1. Forge pending/modified stubs (Best-of-2 + Jev reviewer)
+node "$SLATE_DIR/scripts/slate-cli.mjs" forge --workspace . --trust-workspace \
+  --approve-llm-pairing "https://openrouter.ai/api/v1|env:OPENROUTER_API_KEY" \
+  --approve-llm-pairing "https://openrouter.ai/api/alpha/decisions|env:OPENROUTER_API_KEY" \
+  --args '{"all": true}'
+
+# 2. Compile slate/nodes/ and slate/flows/ deterministically into Src/ (then run npm run build if updating Build/)
+node "$SLATE_DIR/scripts/slate-cli.mjs" compile --workspace . --trust-workspace
 
 # 3. Verify Schema, Stub, Code parity/drift, and Test coverage
-node "$SLATE_DIR/vscode-extension/out/cli/slate_verify_ci.js" --workspace . --require-tests
+node "$SLATE_DIR/scripts/slate-cli.mjs" verify --workspace . --require-tests
+
+# 4. Audit composition health for glue atoms to lift into Flows
+node "$SLATE_DIR/scripts/slate-cli.mjs" audit-composition --workspace . --trust-workspace
 ```
 
 ## Automated verification

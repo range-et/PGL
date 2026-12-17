@@ -7,6 +7,9 @@
   "context": [
     "HelperClasses/Validation/finiteNumber"
   ],
+  "uses": [
+    "HelperClasses/Validation/finiteNumber"
+  ],
   "cases": [
     {
       "code": "const v = new Float32Array([3, 4]); normalizeVector(v); if (Math.abs(v[0] - 0.6) > 1e-6 || Math.abs(v[1] - 0.8) > 1e-6) throw new Error(\"bad norm\");",

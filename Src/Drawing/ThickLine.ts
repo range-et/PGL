@@ -2,60 +2,97 @@
 // Source: slate/nodes/Drawing/ThickLine/
 
 import * as THREE from "three";
-import { Line } from "../HelperClasses/Line";
-import { createMeshLineMaterial } from "./MeshLineMaterial";
 import { buildMeshLineGeometry } from "./MeshLineGeometry";
+import { createMeshLineMaterial } from "./MeshLineMaterial";
+import { Line } from "../HelperClasses/Line";
 
 // slate: nodes/Drawing/ThickLine/_prelude
 // intent: Import Three.js and define DEFAULT_LINE_WIDTH_PX for ThickLine.
 // contract: Locked Three.js import and default line pixel width constant.
 const DEFAULT_LINE_WIDTH_PX = 2;
 
-// slate: nodes/Drawing/ThickLine/createThickEdgesGroup
-// intent: Create pickable billboarded thick-edge THREE.Group from an edge map.
-// contract: THREE, Line, buildMeshLineGeometry, createMeshLineMaterial, and toPixelWidth are already in scope (do NOT import). Collect polylines: THREE.Vector3[][], segmentPositions: number[], segmentEdgeIds: number[] over [edgeId, line] of edgeMap.entries(); IMPORTANT FOR 100% COVERAGE: check `if (line.points.length < 2) continue;` directly (NO optional chaining `!line?.points`). Map pts = line.points.map((p) => new THREE.Vector3(p.x * bounds, p.y * bounds, p.z * bounds)), push pts to polylines, and push segment pairs a/b into segmentPositions and edgeId into segmentEdgeIds. Create group = new THREE.Group(); if (polylines.length === 0) return group; Create material = createMeshLineMaterial({ color, lineWidth: toPixelWidth(thickness) }); mesh = new THREE.Mesh(buildMeshLineGeometry(polylines), material); mesh.userData = { segmentEdgeIds }; Create pickLines = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(segmentPositions, 3))); Set mesh.raycast = (raycaster, intersects) => { pickLines.matrixWorld.copy(mesh.matrixWorld); const hits: THREE.Intersection[] = []; pickLines.raycast(raycaster, hits); for (const hit of hits) intersects.push({ ...hit, object: mesh }); }; Set mesh.onBeforeRender = (renderer) => { renderer.getSize(material.uniforms.resolution.value); }; group.add(mesh); return group.
-export function createThickEdgesGroup(edgeMap: Map<number, Line>, bounds: number, color: number, thickness: number = 2): THREE.Group {
+// slate: flows/Drawing/ThickLine/buildNonEmptyThickEdgesGroup
+export function buildNonEmptyThickEdgesGroup(data: { polylines: THREE.Vector3[][]; segmentPositions: number[]; segmentEdgeIds: number[] }, color: number, thickness: number): THREE.Group {
+    const v_pxWidth = toPixelWidth(thickness);
+    const v_matOpts = packMeshLineOptions(color, v_pxWidth);
+    const v_material = createMeshLineMaterial(v_matOpts);
+    const v_polylines = extractPolylines(data);
+    const v_geometry = buildMeshLineGeometry(v_polylines);
+    const v_group = wrapPickableThickMesh(v_geometry, v_material, data);
+    return v_group;
+}
+
+// slate: flows/Drawing/ThickLine/buildThickEdgesGroupFlow
+export function buildThickEdgesGroupFlow(edgeMap: Map<number, Line>, bounds: number, color: number, thickness: number): THREE.Group {
+    const v_data = collectThickEdgePolylines(edgeMap, bounds);
+    const v_nonEmpty = hasPolylines(v_data);
+    let v_chooseGroup: any;
+    if (v_nonEmpty) {
+        v_chooseGroup = buildNonEmptyThickEdgesGroup(v_data, color, thickness);
+    } else {
+        v_chooseGroup = createEmptyGroup();
+    }
+    return v_chooseGroup;
+}
+
+// slate: nodes/Drawing/ThickLine/collectThickEdgePolylines
+// intent: Scale edge polylines by bounds and collect flat picking segment coordinates and edge IDs.
+// contract: IMPORTANT: Do NOT put `export` before `function collectThickEdgePolylines`. `THREE` and `Line` are already in scope (do NOT import). Allocate `polylines: THREE.Vector3[][] = []`, `segmentPositions: number[] = []`, `segmentEdgeIds: number[] = []`. For `[edgeId, line]` of `edgeMap.entries()`: check `if (line.points.length < 2) continue;` directly (NO optional chaining). Map `const pts = line.points.map((p) => new THREE.Vector3(p.x * bounds, p.y * bounds, p.z * bounds));`, push `pts` to `polylines`, and for `i = 0..pts.length - 2`, push `a.x, a.y, a.z, b.x, b.y, b.z` to `segmentPositions` and `edgeId` to `segmentEdgeIds`. Return `{ polylines, segmentPositions, segmentEdgeIds }`.
+export function collectThickEdgePolylines(edgeMap: Map<number, Line>, bounds: number): { polylines: THREE.Vector3[][]; segmentPositions: number[]; segmentEdgeIds: number[] } {
     const polylines: THREE.Vector3[][] = [];
     const segmentPositions: number[] = [];
     const segmentEdgeIds: number[] = [];
 
     for (const [edgeId, line] of edgeMap.entries()) {
         if (line.points.length < 2) continue;
+
         const pts = line.points.map((p) => new THREE.Vector3(p.x * bounds, p.y * bounds, p.z * bounds));
         polylines.push(pts);
+
         for (let i = 0; i < pts.length - 1; i++) {
             const a = pts[i];
             const b = pts[i + 1];
-            segmentPositions.push(a.x, a.y, a.z);
-            segmentPositions.push(b.x, b.y, b.z);
+            segmentPositions.push(a.x, a.y, a.z, b.x, b.y, b.z);
             segmentEdgeIds.push(edgeId);
         }
     }
 
-    const group = new THREE.Group();
-    if (polylines.length === 0) return group;
+    return { polylines, segmentPositions, segmentEdgeIds };
+}
 
-    const material = createMeshLineMaterial({ color, lineWidth: toPixelWidth(thickness) });
-    const mesh = new THREE.Mesh(buildMeshLineGeometry(polylines), material);
-    mesh.userData = { segmentEdgeIds };
+// slate: nodes/Drawing/ThickLine/createEmptyGroup
+// intent: Create and return an empty Three.js Group.
+// contract: IMPORTANT: Do NOT put `export` before `function createEmptyGroup`. `THREE` is already in scope (do NOT import). Write ONLY `return new THREE.Group();`. Zero extra branches.
+export function createEmptyGroup(): THREE.Group {
+    return new THREE.Group();
+}
 
-    const pickLines = new THREE.LineSegments(
-        new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(segmentPositions, 3))
-    );
+// slate: nodes/Drawing/ThickLine/createThickEdgesGroup
+// intent: Create pickable billboarded thick-edge THREE.Group from an edge map.
+// contract: THREE, Line, buildMeshLineGeometry, createMeshLineMaterial, and toPixelWidth are already in scope (do NOT import). Collect polylines: THREE.Vector3[][], segmentPositions: number[], segmentEdgeIds: number[] over [edgeId, line] of edgeMap.entries(); IMPORTANT FOR 100% COVERAGE: check `if (line.points.length < 2) continue;` directly (NO optional chaining `!line?.points`). Map pts = line.points.map((p) => new THREE.Vector3(p.x * bounds, p.y * bounds, p.z * bounds)), push pts to polylines, and push segment pairs a/b into segmentPositions and edgeId into segmentEdgeIds. Create group = new THREE.Group(); if (polylines.length === 0) return group; Create material = createMeshLineMaterial({ color, lineWidth: toPixelWidth(thickness) }); mesh = new THREE.Mesh(buildMeshLineGeometry(polylines), material); mesh.userData = { segmentEdgeIds }; Create pickLines = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(segmentPositions, 3))); Set mesh.raycast = (raycaster, intersects) => { pickLines.matrixWorld.copy(mesh.matrixWorld); const hits: THREE.Intersection[] = []; pickLines.raycast(raycaster, hits); for (const hit of hits) intersects.push({ ...hit, object: mesh }); }; Set mesh.onBeforeRender = (renderer) => { renderer.getSize(material.uniforms.resolution.value); }; group.add(mesh); return group.
+export function createThickEdgesGroup(edgeMap: Map<number, Line>, bounds: number, color: number, thickness: number = 2): THREE.Group {
+    return buildThickEdgesGroupFlow(edgeMap, bounds, color, thickness);
+}
 
-    mesh.raycast = (raycaster, intersects) => {
-        pickLines.matrixWorld.copy(mesh.matrixWorld);
-        const hits: THREE.Intersection[] = [];
-        pickLines.raycast(raycaster, hits);
-        for (const hit of hits) intersects.push({ ...hit, object: mesh });
-    };
+// slate: nodes/Drawing/ThickLine/extractPolylines
+// intent: Extract the polylines array from collected thick-edge data.
+// contract: IMPORTANT: Do NOT put `export` before `function extractPolylines`. `THREE` is already in scope (do NOT import). Write ONLY `return data.polylines;`. Zero extra branches.
+export function extractPolylines(data: { polylines: THREE.Vector3[][]; segmentPositions: number[]; segmentEdgeIds: number[] }): THREE.Vector3[][] {
+    return data.polylines;
+}
 
-    mesh.onBeforeRender = (renderer) => {
-        renderer.getSize(material.uniforms.resolution.value);
-    };
+// slate: nodes/Drawing/ThickLine/hasPolylines
+// intent: Return true when collected thick-edge data contains at least one polyline.
+// contract: IMPORTANT: Do NOT put `export` before `function hasPolylines`. `THREE` is already in scope (do NOT import). Write ONLY `return data.polylines.length > 0;`. Zero extra branches.
+export function hasPolylines(data: { polylines: THREE.Vector3[][]; segmentPositions: number[]; segmentEdgeIds: number[] }): boolean {
+    return data.polylines.length > 0;
+}
 
-    group.add(mesh);
-    return group;
+// slate: nodes/Drawing/ThickLine/packMeshLineOptions
+// intent: Package color and pixel lineWidth into the options object for createMeshLineMaterial.
+// contract: IMPORTANT: Do NOT put `export` before `function packMeshLineOptions`. Write ONLY `return { color, lineWidth };`. Zero extra branches.
+export function packMeshLineOptions(color: number, lineWidth: number): { color: number; lineWidth: number } {
+    return { color, lineWidth };
 }
 
 // slate: nodes/Drawing/ThickLine/toPixelWidth
@@ -66,4 +103,25 @@ export function toPixelWidth(thickness: number): number {
         return Math.max(1, Math.round(thickness));
     }
     return Math.max(1, Math.round(thickness * 100));
+}
+
+// slate: nodes/Drawing/ThickLine/wrapPickableThickMesh
+// intent: Assemble a pickable Three.js Mesh from thick-edge geometry, shader material, and picking segments inside a Group.
+// contract: IMPORTANT: Do NOT put `export` before `function wrapPickableThickMesh`. `THREE` is already in scope (do NOT import). Create `const group = new THREE.Group(); const mesh = new THREE.Mesh(geometry, material); mesh.userData = { segmentEdgeIds: data.segmentEdgeIds }; const pickLines = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(data.segmentPositions, 3))); mesh.raycast = (raycaster, intersects) => { pickLines.matrixWorld.copy(mesh.matrixWorld); const hits: THREE.Intersection[] = []; pickLines.raycast(raycaster, hits); for (const hit of hits) intersects.push({ ...hit, object: mesh }); }; mesh.onBeforeRender = (renderer) => { renderer.getSize(material.uniforms.resolution.value); }; group.add(mesh); return group;`. Zero extra branches.
+export function wrapPickableThickMesh(geometry: THREE.BufferGeometry, material: THREE.ShaderMaterial, data: { polylines: THREE.Vector3[][]; segmentPositions: number[]; segmentEdgeIds: number[] }): THREE.Group {
+    const group = new THREE.Group();
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.userData = { segmentEdgeIds: data.segmentEdgeIds };
+    const pickLines = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(data.segmentPositions, 3)));
+    mesh.raycast = (raycaster, intersects) => {
+        pickLines.matrixWorld.copy(mesh.matrixWorld);
+        const hits: THREE.Intersection[] = [];
+        pickLines.raycast(raycaster, hits);
+        for (const hit of hits) intersects.push({ ...hit, object: mesh });
+    };
+    mesh.onBeforeRender = (renderer) => {
+        renderer.getSize(material.uniforms.resolution.value);
+    };
+    group.add(mesh);
+    return group;
 }

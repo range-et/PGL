@@ -5,10 +5,10 @@ import { Graph } from "../Core/Graph";
 import { _Node } from "../Core/_Node";
 import { Point } from "../HelperClasses/Point";
 import { Edge } from "../Core/Edge";
-import { zkc } from "./ZKC";
 import { ConstructGraphNodeEdgesList } from "../HelperClasses/GraphConstructors";
-import { zkc_simulated } from "./ZKC_simulated";
+import { zkc } from "./ZKC";
 import { DrawEdgeLines } from "../Drawing/Drawing";
+import { zkc_simulated } from "./ZKC_simulated";
 
 // slate: nodes/SampleData/DataLoader/LoadGraphFromEdgeListText
 // intent: Parse s_gd2-style whitespace edge list text into an initialized Graph.

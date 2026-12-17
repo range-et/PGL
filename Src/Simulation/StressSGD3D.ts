@@ -3,7 +3,7 @@
 
 import { Graph } from "../Core/Graph";
 import { Point } from "../HelperClasses/Point";
-import { integer, finiteNumber } from "../HelperClasses/Validation";
+import { finiteNumber, integer } from "../HelperClasses/Validation";
 
 // slate: nodes/Simulation/StressSGD3D/_prelude
 // intent: Default options constant for StressSGD3D simulation.
@@ -20,6 +20,68 @@ const DEFAULT_OPTIONS: Omit<Required<StressSGD3DOptions>, "initialPositions" | "
     eps: 0.01,
     initialPreservation: 0,
 };
+
+// slate: flows/Simulation/StressSGD3D/createStressSGD3DFlow
+export async function createStressSGD3DFlow(graph: Graph, options: StressSGD3DOptions, stepEpoch: (positions: Float32Array, pairs: StressPairs, rng: () => number, eta: number, dims: 2 | 3) => void, postprocess: (positions: Float32Array, n: number, opts: ResolvedStressOptions, initialPositionsBackup: Float32Array | null) => void): Promise<StressSGD3DSimulation> {
+    const v_idx = prepareStressGraphIndex(graph);
+    const v_opts = validateStressOptionsForIndex(options, v_idx);
+    const v_pairs = computeStressPairsForIndex(graph, v_idx);
+    const v_getEta = buildStressScheduleForOpts(v_pairs, v_opts);
+    const v_rng = createRngForOpts(v_opts);
+    const v_init = initStressPositionsForIndex(v_idx, v_opts, v_rng);
+    const v_handle = assembleStressSimulationHandle(v_idx, v_opts, v_pairs, v_getEta, v_rng, v_init, stepEpoch, postprocess);
+    return v_handle;
+}
+
+// slate: nodes/Simulation/StressSGD3D/assembleStressSimulationHandle
+// intent: Assemble the stateful StressSGD3DSimulation handle using injected epoch-step and postprocessing callbacks.
+// contract: IMPORTANT: Do NOT put `export` before `function assembleStressSimulationHandle`. `Point`, `StressGraphIndex`, `ResolvedStressOptions`, `StressPairs`, `StressSGD3DSimulation` are in scope (do NOT import). Destructure `const { nodeIds, n, idToIndex } = idx;` and `const { positions, initialPositionsBackup } = init;`. Track `let epochIndex = 0;`. Implement `step(_deltaTime: number): void`: `const epochs = Math.max(1, opts.epochsPerStep); const epochsBefore = epochIndex; for (let ep = 0; ep < epochs && epochIndex < opts.tMax; ep++) { const eta = opts.useSchedule ? getEta(epochIndex) : opts.learningRate; stepEpoch(positions, pairs, rng, eta, opts.dimensions); epochIndex++; } if (epochIndex === epochsBefore) return; postprocess(positions, n, opts, initialPositionsBackup);`. Implement `getPositions(): Float32Array => positions` and `getPositionMap(): Map<number, Point>` iterating `i = 0..n-1` reading `const index = idToIndex.get(nodeIds[i])!;` and setting `new Point(positions[index * 3], positions[index * 3 + 1], positions[index * 3 + 2])`. Return `{ step, getPositions, getPositionMap }`.
+export function assembleStressSimulationHandle(
+    idx: StressGraphIndex,
+    opts: ResolvedStressOptions,
+    pairs: StressPairs,
+    getEta: (epoch: number) => number,
+    rng: () => number,
+    init: { positions: Float32Array; initialPositionsBackup: Float32Array | null },
+    stepEpoch: (positions: Float32Array, pairs: StressPairs, rng: () => number, eta: number, dims: 2 | 3) => void,
+    postprocess: (positions: Float32Array, n: number, opts: ResolvedStressOptions, initialPositionsBackup: Float32Array | null) => void
+): StressSGD3DSimulation {
+    const { nodeIds, n, idToIndex } = idx;
+    const { positions, initialPositionsBackup } = init;
+    let epochIndex = 0;
+
+    const step = (_deltaTime: number): void => {
+        const epochs = Math.max(1, opts.epochsPerStep);
+        const epochsBefore = epochIndex;
+        for (let ep = 0; ep < epochs && epochIndex < opts.tMax; ep++) {
+            const eta = opts.useSchedule ? getEta(epochIndex) : opts.learningRate;
+            stepEpoch(positions, pairs, rng, eta, opts.dimensions);
+            epochIndex++;
+        }
+        if (epochIndex === epochsBefore) return;
+        postprocess(positions, n, opts, initialPositionsBackup);
+    };
+
+    const getPositions = (): Float32Array => positions;
+
+    const getPositionMap = (): Map<number, Point> => {
+        const map = new Map<number, Point>();
+        for (let i = 0; i < n; i++) {
+            const index = idToIndex.get(nodeIds[i])!;
+            map.set(nodeIds[i], new Point(positions[index * 3], positions[index * 3 + 1], positions[index * 3 + 2]));
+        }
+        return map;
+    };
+
+    return { step, getPositions, getPositionMap };
+}
+
+// slate: nodes/Simulation/StressSGD3D/buildStressScheduleForOpts
+// intent: Build the exponential step-size schedule function from StressPairs and ResolvedStressOptions.
+// contract: IMPORTANT: Do NOT put `export` before `function buildStressScheduleForOpts`. `StressPairs`, `ResolvedStressOptions`, `computeStressSchedule` are in scope (do NOT import). Write ONLY `return computeStressSchedule(pairs, opts.eps, opts.tMax);`. Zero extra branches.
+export function buildStressScheduleForOpts(pairs: StressPairs, opts: ResolvedStressOptions): (epoch: number) => number {
+    return computeStressSchedule(pairs, opts.eps, opts.tMax);
+}
 
 // slate: nodes/Simulation/StressSGD3D/computeStressPairs
 // intent: Compute all-pairs hop distances (i < j, d) across connected components via runIndexBfs.
@@ -76,6 +138,13 @@ export function computeStressPairs(graph: Graph, nodeIds: number[], idToIndex: M
     return pairs;
 }
 
+// slate: nodes/Simulation/StressSGD3D/computeStressPairsForIndex
+// intent: Compute all-pairs shortest-path stress pairs for an indexed Graph.
+// contract: IMPORTANT: Do NOT put `export` before `function computeStressPairsForIndex`. `Graph`, `StressGraphIndex`, `StressPairs`, `computeStressPairs` are in scope (do NOT import). Write ONLY `return computeStressPairs(graph, idx.nodeIds, idx.idToIndex);`. Zero extra branches.
+export function computeStressPairsForIndex(graph: Graph, idx: StressGraphIndex): StressPairs {
+    return computeStressPairs(graph, idx.nodeIds, idx.idToIndex);
+}
+
 // slate: nodes/Simulation/StressSGD3D/computeStressSchedule
 // intent: Compute exponential learning-rate schedule eta(t) = etaMax * exp(-lambda * t) from stress pair weights.
 // contract: Module-internal helper: do NOT add export keyword (no export keyword). StressPairs is in scope (do NOT import). Loop k = 0..pairs.d.length-1 computing w = 1 / (pairs.d[k] * pairs.d[k]) tracking wMin and wMax starting from Infinity and -Infinity. Then if (wMin <= 0 || wMax <= 0) wMin = 1; if (wMax <= 0) wMax = 1; Set etaMax = 1 / wMin, etaMin = eps / wMax, lambda = tMax > 1 ? Math.log(etaMax / etaMin) / (tMax - 1) : 0. Return (t: number): number => etaMax * Math.exp(-lambda * t).
@@ -114,48 +183,18 @@ export function createRng(seed: number): () => number {
     };
 }
 
+// slate: nodes/Simulation/StressSGD3D/createRngForOpts
+// intent: Create a seeded deterministic RNG from ResolvedStressOptions.
+// contract: IMPORTANT: Do NOT put `export` before `function createRngForOpts`. `ResolvedStressOptions` and `createRng` are in scope (do NOT import). Write ONLY `return createRng(opts.seed);`. Zero extra branches.
+export function createRngForOpts(opts: ResolvedStressOptions): () => number {
+    return createRng(opts.seed);
+}
+
 // slate: nodes/Simulation/StressSGD3D/createStressSGD3D
 // intent: Create a 2D/3D stochastic gradient descent stress-minimization simulation handle.
 // contract: Graph, Point, StressSGD3DOptions, StressSGD3DSimulation, validateStressOptions, computeStressPairs, computeStressSchedule, createRng, initStressPositions, runStressEpoch, postprocessStressPositions are in scope (do NOT import). Read nodeIds = graph.get_node_ids_order(), n = nodeIds.length. Call opts = validateStressOptions(options, n). Build idToIndex = new Map<number, number>() mapping nodeIds[i] -> i. Call pairs = computeStressPairs(graph, nodeIds, idToIndex), getEta = computeStressSchedule(pairs, opts.eps, opts.tMax), rng = createRng(opts.seed), { positions, initialPositionsBackup } = initStressPositions(n, opts, rng). Track let epochIndex = 0. Implement step(_deltaTime: number): void: epochs = Math.max(1, opts.epochsPerStep), epochsBefore = epochIndex; loop ep = 0..epochs-1 while epochIndex < opts.tMax calling eta = opts.useSchedule ? getEta(epochIndex) : opts.learningRate, epochIndex++, runStressEpoch(positions, pairs, rng, eta, opts.dimensions). If (epochIndex === epochsBefore) return; call postprocessStressPositions(positions, n, opts, initialPositionsBackup). Implement getPositions() returning positions and getPositionMap() building Map<number, Point>. Return { step, getPositions, getPositionMap }.
 export async function createStressSGD3D(graph: Graph, options: StressSGD3DOptions = {}): Promise<StressSGD3DSimulation> {
-    const nodeIds = graph.get_node_ids_order();
-    const n = nodeIds.length;
-    const opts = validateStressOptions(options, n);
-    const idToIndex = new Map<number, number>();
-    for (let i = 0; i < n; i++) idToIndex.set(nodeIds[i], i);
-    const pairs = computeStressPairs(graph, nodeIds, idToIndex);
-    const getEta = computeStressSchedule(pairs, opts.eps, opts.tMax);
-    const rng = createRng(opts.seed);
-    const { positions, initialPositionsBackup } = initStressPositions(n, opts, rng);
-    let epochIndex = 0;
-
-    return {
-        step(_deltaTime: number): void {
-            const epochs = Math.max(1, opts.epochsPerStep);
-            const epochsBefore = epochIndex;
-            for (let ep = 0; ep < epochs && epochIndex < opts.tMax; ep++) {
-                const eta = opts.useSchedule ? getEta(epochIndex) : opts.learningRate;
-                runStressEpoch(positions, pairs, rng, eta, opts.dimensions);
-                epochIndex++;
-            }
-            if (epochIndex === epochsBefore) return;
-            postprocessStressPositions(positions, n, opts, initialPositionsBackup);
-        },
-        getPositions(): Float32Array {
-            return positions;
-        },
-        getPositionMap(): Map<number, Point> {
-            const map = new Map<number, Point>();
-            for (let i = 0; i < n; i++) {
-                const idx = idToIndex.get(nodeIds[i])!;
-                const x = positions[idx * 3];
-                const y = positions[idx * 3 + 1];
-                const z = positions[idx * 3 + 2];
-                map.set(nodeIds[i], new Point(x, y, z));
-            }
-            return map;
-        }
-    };
+    return createStressSGD3DFlow(graph, options, runStressEpoch, postprocessStressPositions);
 }
 
 // slate: nodes/Simulation/StressSGD3D/fisherYatesShuffle
@@ -205,6 +244,13 @@ export function initStressPositions(n: number, opts: ResolvedStressOptions, rng:
     }
 
     return { positions, initialPositionsBackup };
+}
+
+// slate: nodes/Simulation/StressSGD3D/initStressPositionsForIndex
+// intent: Initialize StressSGD3D position buffers for an indexed graph.
+// contract: IMPORTANT: Do NOT put `export` before `function initStressPositionsForIndex`. `StressGraphIndex`, `ResolvedStressOptions`, `initStressPositions` are in scope (do NOT import). Write ONLY `return initStressPositions(idx.n, opts, rng);`. Zero extra branches.
+export function initStressPositionsForIndex(idx: StressGraphIndex, opts: ResolvedStressOptions, rng: () => number): { positions: Float32Array; initialPositionsBackup: Float32Array | null } {
+    return initStressPositions(idx.n, opts, rng);
 }
 
 // slate: nodes/Simulation/StressSGD3D/postprocessStressPositions
@@ -267,6 +313,19 @@ export function postprocessStressPositions(positions: Float32Array, n: number, o
     }
 }
 
+// slate: nodes/Simulation/StressSGD3D/prepareStressGraphIndex
+// intent: Build ordered nodeIds, count n, and idToIndex map from graph.
+// contract: IMPORTANT: Do NOT put `export` before `function prepareStressGraphIndex`. `Graph` and `StressGraphIndex` are in scope (do NOT import). Read `const nodeIds = graph.get_node_ids_order(); const n = nodeIds.length; const idToIndex = new Map<number, number>(); for (let i = 0; i < n; i++) idToIndex.set(nodeIds[i], i); return { nodeIds, n, idToIndex };`. Zero extra branches.
+export function prepareStressGraphIndex(graph: Graph): StressGraphIndex {
+    const nodeIds = graph.get_node_ids_order();
+    const n = nodeIds.length;
+    const idToIndex = new Map<number, number>();
+    for (let i = 0; i < n; i++) {
+        idToIndex.set(nodeIds[i], i);
+    }
+    return { nodeIds, n, idToIndex };
+}
+
 // slate: nodes/Simulation/StressSGD3D/ResolvedStressOptions
 // intent: Resolved options type for StressSGD3D with required fields except optional initialPositions.
 // contract: Internal type alias referencing StressSGD3DOptions.
@@ -320,6 +379,15 @@ export function runStressEpoch(positions: Float32Array, pairs: StressPairs, rng:
         positions[j * 3 + 1] += r * dy;
         if (dims === 3) positions[j * 3 + 2] += r * dz;
     }
+}
+
+// slate: nodes/Simulation/StressSGD3D/StressGraphIndex
+// intent: Indexed node order and reverse ID lookup table for StressSGD3D.
+// contract: Internal interface storing nodeIds, node count n, and idToIndex map.
+export interface StressGraphIndex {
+    nodeIds: number[];
+    n: number;
+    idToIndex: Map<number, number>;
 }
 
 // slate: nodes/Simulation/StressSGD3D/StressPairs
@@ -388,4 +456,11 @@ export function validateStressOptions(options: StressSGD3DOptions, n: number): R
     }
     
     return opts;
+}
+
+// slate: nodes/Simulation/StressSGD3D/validateStressOptionsForIndex
+// intent: Validate StressSGD3DOptions against an indexed graph's node count.
+// contract: IMPORTANT: Do NOT put `export` before `function validateStressOptionsForIndex`. `StressSGD3DOptions`, `StressGraphIndex`, `ResolvedStressOptions`, `validateStressOptions` are in scope (do NOT import). Write ONLY `return validateStressOptions(options, idx.n);`. Zero extra branches.
+export function validateStressOptionsForIndex(options: StressSGD3DOptions, idx: StressGraphIndex): ResolvedStressOptions {
+    return validateStressOptions(options, idx.n);
 }

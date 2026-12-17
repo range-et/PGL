@@ -12,6 +12,10 @@
     "Drawing/ThreeJSDrawer/createPointMaterial",
     "Core/_Node/_Node"
   ],
+  "uses": [
+    "Drawing/ThreeJSDrawer/buildPointCloudGeometry",
+    "Drawing/ThreeJSDrawer/createPointMaterial"
+  ],
   "cases": [
     {
       "name": "mutable_vertices",

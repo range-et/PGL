@@ -2,6 +2,7 @@
   "slate": 3,
   "name": "pgl",
   "language": "typescript",
+  "slateToolVersion": "0.2.0",
   "compile": {
     "outDir": "Src"
   },
@@ -25,5 +26,19 @@
     "contextWindow": 6000,
     "inputBudgetTokens": 4000,
     "outputTokens": 2000
+  },
+  "forge": {
+    "policy": {
+      "candidates": 2,
+      "autoMerge": true,
+      "reviewer": {
+        "enabled": true,
+        "provider": "jev",
+        "endpoint": "https://openrouter.ai/api/alpha/decisions",
+        "model": "typesafe/jev-1.14",
+        "apiKeyEnv": "OPENROUTER_API_KEY",
+        "when": "always"
+      }
+    }
   }
 }

@@ -11,6 +11,10 @@
     "Drawing/InteractionLayer/resolveEdgeId",
     "Drawing/InteractionLayer/InteractionLayer/constructor"
   ],
+  "uses": [
+    "Drawing/InteractionLayer/resolveEdgeId",
+    "Drawing/InteractionLayer/resolveNodeId"
+  ],
   "cases": [
     {
       "name": "pick_ties",

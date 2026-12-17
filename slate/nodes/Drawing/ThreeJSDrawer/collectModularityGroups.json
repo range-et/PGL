@@ -1,0 +1,53 @@
+{
+  "slate": 3,
+  "name": "collectModularityGroups",
+  "language": "typescript",
+  "intent": "Collect rendered modularity group entries into nodeGroups and EdgeGroups maps keyed by modularity ID.",
+  "contract": "IMPORTANT: Do NOT put `export` before `function collectModularityGroups`. `THREE` is already in scope (do NOT import). Allocate `meshGraphVertices = new Map<number, THREE.Group>()` and `meshGraphEdges = new Map<number, THREE.Group>()`. For each `item` of `entries`, set `meshGraphVertices.set(item.modularity, item.vertices)` and `meshGraphEdges.set(item.modularity, item.edges)`. Return `{ nodeGroups: meshGraphVertices, EdgeGroups: meshGraphEdges }`. Zero extra branches.",
+  "cases": [
+    {
+      "name": "collects_maps",
+      "code": "{ const v = new THREE.Group(); const e = new THREE.Group(); const res = collectModularityGroups([{ modularity: 2, vertices: v, edges: e }]); if (res.nodeGroups.get(2) !== v || res.EdgeGroups.get(2) !== e) throw new Error('bad collectModularityGroups'); }"
+    }
+  ],
+  "check": [
+    "test('collectModularityGroups', () => {",
+    "    const v = new THREE.Group();",
+    "    const e = new THREE.Group();",
+    "    const res = collectModularityGroups([{ modularity: 2, vertices: v, edges: e }]);",
+    "    ",
+    "    expect(res.nodeGroups.get(2)).toBe(v);",
+    "    expect(res.EdgeGroups.get(2)).toBe(e);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Drawing/ThreeJSDrawer/collectModularityGroups",
+    "state": "passed",
+    "timestamp": 1797556195654,
+    "sourceHash": "sha256:e9a2aebd4ad9908519af66bef7f84dae05810c769a5cdca5eda5b01e995d4fd5",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "imports": [
+    "import * as THREE from \"three\";"
+  ],
+  "extension": ".ts",
+  "modulePath": "Drawing/ThreeJSDrawer.ts",
+  "exported": false,
+  "code": [
+    "function collectModularityGroups(entries: Array<{ modularity: number; vertices: THREE.Group; edges: THREE.Group }>): { nodeGroups: Map<number, THREE.Group>; EdgeGroups: Map<number, THREE.Group> } {",
+    "    const meshGraphVertices = new Map<number, THREE.Group>();",
+    "    const meshGraphEdges = new Map<number, THREE.Group>();",
+    "    ",
+    "    for (const item of entries) {",
+    "        meshGraphVertices.set(item.modularity, item.vertices);",
+    "        meshGraphEdges.set(item.modularity, item.edges);",
+    "    }",
+    "    ",
+    "    return { nodeGroups: meshGraphVertices, EdgeGroups: meshGraphEdges };",
+    "}"
+  ]
+}

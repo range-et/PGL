@@ -9,6 +9,9 @@
     "HelperClasses/Point/Point",
     "HelperClasses/Line/Line"
   ],
+  "uses": [
+    "HelperClasses/Validation/integer"
+  ],
   "cases": [
     {
       "code": "const line = line_from_start_end_divisions(new Point(0, 0, 0), new Point(2, 4, 6), 2); if (line.points.length !== 3 || line.points[1].x !== 1 || line.points[2].z !== 6) throw new Error(\"bad div\");",

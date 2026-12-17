@@ -1,0 +1,62 @@
+{
+  "slate": 3,
+  "name": "runKamada2DIterations",
+  "language": "typescript",
+  "intent": "Run 2D Kamada-Kawai relaxation iterations and convert the final X/Y maps into a 3D Point map on the XZ plane.",
+  "contract": "IMPORTANT: Do NOT put `export` before `function runKamada2DIterations`. `Graph`, `Point`, and `stepKamada2DNode` are already in scope (do NOT import). Destructure `const { posMapX, posMapY } = state;`. Loop `for (let i = 0; i < iterations; i++) { for (const node of adjList.keys()) { stepKamada2DNode(node, graph, adjList, posMapX, posMapY, cohesionValue, repulsionValue); } }`. Build `const posMap = new Map<number, Point>();` setting `posMap.set(p, new Point(posMapX.get(p)!, 0, posMapY.get(p)!))` for each `p` of `posMapX.keys()`. Return `posMap`.",
+  "context": [
+    "Core/Graph/Graph",
+    "Core/_Node/_Node",
+    "Core/Edge/Edge",
+    "HelperClasses/Point/Point",
+    "Drawing/Drawing/stepKamada2DNode"
+  ],
+  "uses": [
+    "Drawing/Drawing/stepKamada2DNode"
+  ],
+  "cases": [
+    {
+      "name": "runs_iterations",
+      "code": "{ const g = await Graph.create(new Map([[0, new _Node()], [1, new _Node()]]), new Map([[0, new Edge(0, 1)]])); const pm = runKamada2DIterations(g, g.get_adjacency(), { posMapX: new Map([[0, 0], [1, 10]]), posMapY: new Map([[0, 0], [1, 5]]) }, 1, 0.3, 0.2); if (pm.size !== 2 || !Number.isFinite(pm.get(0)!.x)) throw new Error('bad runKamada2DIterations'); }"
+    }
+  ],
+  "check": [
+    "test('runKamada2DIterations', async () => {",
+    "    const g = await Graph.create(new Map([[0, new _Node()], [1, new _Node()]]), new Map([[0, new Edge(0, 1)]]));",
+    "    const pm = runKamada2DIterations(g, g.get_adjacency(), { posMapX: new Map([[0, 0], [1, 10]]), posMapY: new Map([[0, 0], [1, 5]]) }, 1, 0.3, 0.2);",
+    "    if (pm.size !== 2 || !Number.isFinite(pm.get(0)!.x)) throw new Error('bad runKamada2DIterations');",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Drawing/Drawing/runKamada2DIterations",
+    "state": "passed",
+    "timestamp": 1797556635025,
+    "sourceHash": "sha256:de25de624a4dc23d4c89e96bdcf8da8f771c0a71e401028579d4b6e8af8daf5b",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Drawing/Drawing.ts",
+  "exported": false,
+  "code": [
+    "function runKamada2DIterations(graph: Graph, adjList: Map<number, number[]>, state: { posMapX: Map<number, number>; posMapY: Map<number, number> }, iterations: number, cohesionValue: number, repulsionValue: number): Map<number, Point> {",
+    "    const { posMapX, posMapY } = state;",
+    "",
+    "    for (let i = 0; i < iterations; i++) {",
+    "        for (const node of adjList.keys()) {",
+    "            stepKamada2DNode(node, graph, adjList, posMapX, posMapY, cohesionValue, repulsionValue);",
+    "        }",
+    "    }",
+    "",
+    "    const posMap = new Map<number, Point>();",
+    "    for (const p of posMapX.keys()) {",
+    "        posMap.set(p, new Point(posMapX.get(p)!, 0, posMapY.get(p)!));",
+    "    }",
+    "",
+    "    return posMap;",
+    "}"
+  ]
+}

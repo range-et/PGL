@@ -1,0 +1,51 @@
+{
+  "slate": 3,
+  "name": "computeStressPairsForIndex",
+  "language": "typescript",
+  "intent": "Compute all-pairs shortest-path stress pairs for an indexed Graph.",
+  "contract": "IMPORTANT: Do NOT put `export` before `function computeStressPairsForIndex`. `Graph`, `StressGraphIndex`, `StressPairs`, `computeStressPairs` are in scope (do NOT import). Write ONLY `return computeStressPairs(graph, idx.nodeIds, idx.idToIndex);`. Zero extra branches.",
+  "context": [
+    "Core/Graph/Graph",
+    "Core/_Node/_Node",
+    "Core/Edge/Edge",
+    "Simulation/StressSGD3D/StressGraphIndex",
+    "Simulation/StressSGD3D/StressPairs",
+    "Simulation/StressSGD3D/computeStressPairs"
+  ],
+  "uses": [
+    "Simulation/StressSGD3D/computeStressPairs"
+  ],
+  "cases": [
+    {
+      "name": "pairs_for_index",
+      "code": "{ const g = await Graph.create(new Map([[0, new _Node()], [1, new _Node()]]), new Map([[0, new Edge(0, 1)]])); const p = computeStressPairsForIndex(g, { nodeIds: [0, 1], n: 2, idToIndex: new Map([[0, 0], [1, 1]]) }); if (p.d.length !== 1 || p.d[0] !== 1) throw new Error('bad computeStressPairsForIndex'); }"
+    }
+  ],
+  "check": [
+    "test('computeStressPairsForIndex', async () => {",
+    "    const g = await Graph.create(new Map([[0, new _Node()], [1, new _Node()]]), new Map([[0, new Edge(0, 1)]]));",
+    "    const p = computeStressPairsForIndex(g, { nodeIds: [0, 1], n: 2, idToIndex: new Map([[0, 0], [1, 1]]) });",
+    "    expect(p.d.length).toBe(1);",
+    "    expect(p.d[0]).toBe(1);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Simulation/StressSGD3D/computeStressPairsForIndex",
+    "state": "passed",
+    "timestamp": 1797556814439,
+    "sourceHash": "sha256:51c91a4870d3b11f3c81af7d39c58226a38723137c7eff3b82c4be57bc1012f3",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Simulation/StressSGD3D.ts",
+  "exported": false,
+  "code": [
+    "function computeStressPairsForIndex(graph: Graph, idx: StressGraphIndex): StressPairs {",
+    "    return computeStressPairs(graph, idx.nodeIds, idx.idToIndex);",
+    "}"
+  ]
+}
