@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as THREE from 'three';
 import Graph from '../../Src/Core/Graph';
 import _Node from '../../Src/Core/_Node';
@@ -14,10 +14,13 @@ import {
   validateKamadaOptions,
 } from '../../Src/Simulation/KamadaKawai3D';
 import {
+  createRng,
   createStressSGD3DFlow,
   postprocessStressPositions,
   runStressEpoch,
 } from '../../Src/Simulation/StressSGD3D';
+
+afterEach(() => vi.restoreAllMocks());
 
 async function lineGraph(): Promise<Graph> {
   return Graph.create(
@@ -34,7 +37,8 @@ async function lineGraph(): Promise<Graph> {
 }
 
 describe('Slate First-Class Flows', () => {
-  it('simulateKamadaKawaiFlow produces centered finite 2D positions', async () => {
+  it('simulateKamadaKawaiFlow produces deterministic centered finite 2D positions', async () => {
+    vi.spyOn(Math, 'random').mockImplementation(createRng(23));
     const g = await lineGraph();
     const pm = await simulateKamadaKawaiFlow(g, 2, 10, 0.3, 0.2);
     expect(pm.size).toBe(3);
@@ -67,7 +71,8 @@ describe('Slate First-Class Flows', () => {
     expect(direct.children[0].userData.segmentEdgeIds).toEqual([9]);
   });
 
-  it('createKamadaKawai3DFlow and stepKamada3DPass advance simulation positions', async () => {
+  it('createKamadaKawai3DFlow and stepKamada3DPass advance simulation positions deterministically', async () => {
+    vi.spyOn(Math, 'random').mockImplementation(createRng(19));
     const g = await lineGraph();
     const state = initKamada3DState(g, validateKamadaOptions({ simulationBound: 10 }));
     stepKamada3DPass(state);
