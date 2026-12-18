@@ -1,0 +1,64 @@
+{
+  "slate": 3,
+  "name": "createKamadaKawai3DFlow",
+  "inputs": [
+    {
+      "name": "graph",
+      "annotation": "Graph"
+    },
+    {
+      "name": "options",
+      "annotation": "KamadaKawai3DOptions"
+    },
+    {
+      "name": "runPass",
+      "annotation": "(state: Kamada3DState) => void"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "result",
+      "annotation": "KamadaKawai3DSimulation"
+    }
+  ],
+  "instances": [
+    {
+      "id": "opts",
+      "node": "Simulation/KamadaKawai3D/validateKamadaOptions"
+    },
+    {
+      "id": "state",
+      "node": "Simulation/KamadaKawai3D/initKamada3DState"
+    },
+    {
+      "id": "handle",
+      "node": "Simulation/KamadaKawai3D/assembleKamada3DHandle"
+    }
+  ],
+  "wires": [
+    {
+      "from": "input:options",
+      "to": "opts.in:options"
+    },
+    {
+      "from": "input:graph",
+      "to": "state.in:graph"
+    },
+    {
+      "from": "opts.out",
+      "to": "state.in:opts"
+    },
+    {
+      "from": "state.out",
+      "to": "handle.in:state"
+    },
+    {
+      "from": "input:runPass",
+      "to": "handle.in:runPass"
+    },
+    {
+      "from": "handle.out",
+      "to": "output:result"
+    }
+  ]
+}

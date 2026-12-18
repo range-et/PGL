@@ -1,4 +1,272 @@
 {
   "positions": {},
-  "notes": []
+  "notes": [],
+  "flowPositions": {
+    "HelperClasses/GeometryHelpers/line_from_start_end_distance": {
+      "dist": {
+        "x": 200,
+        "y": 80
+      },
+      "divs": {
+        "x": 460,
+        "y": 140
+      },
+      "line": {
+        "x": 720,
+        "y": 100
+      }
+    },
+    "Hierarchy/index/clusterByDistance": {
+      "strategy": {
+        "x": 180,
+        "y": 160
+      },
+      "clusterRes": {
+        "x": 440,
+        "y": 120
+      },
+      "simplified": {
+        "x": 720,
+        "y": 100
+      }
+    },
+    "Hierarchy/index/clusterByStrategy": {
+      "clusterRes": {
+        "x": 260,
+        "y": 120
+      },
+      "simplified": {
+        "x": 560,
+        "y": 100
+      }
+    },
+    "Hierarchy/KDTree/pointsWithinRadius": {
+      "validated": {
+        "x": 200,
+        "y": 100
+      },
+      "depth0": {
+        "x": 220,
+        "y": 240
+      },
+      "tree": {
+        "x": 460,
+        "y": 140
+      },
+      "neighbors": {
+        "x": 740,
+        "y": 120
+      }
+    },
+    "Drawing/Drawing/HivePlot": {
+      "depths": {
+        "x": 180,
+        "y": 80
+      },
+      "pmap": {
+        "x": 420,
+        "y": 80
+      },
+      "positioned": {
+        "x": 680,
+        "y": 140
+      },
+      "divDist1": {
+        "x": 700,
+        "y": 260
+      },
+      "lmap": {
+        "x": 940,
+        "y": 140
+      },
+      "iters12": {
+        "x": 940,
+        "y": 260
+      },
+      "bundleDist5": {
+        "x": 940,
+        "y": 340
+      },
+      "emap": {
+        "x": 1200,
+        "y": 140
+      },
+      "packed": {
+        "x": 1460,
+        "y": 100
+      }
+    },
+    "Drawing/ThreeJSDrawer/renderModularityGroup": {
+      "nodeIds": {
+        "x": 180,
+        "y": 140
+      },
+      "subgraph": {
+        "x": 420,
+        "y": 100
+      },
+      "vBounds1": {
+        "x": 440,
+        "y": 240
+      },
+      "vertices": {
+        "x": 700,
+        "y": 60
+      },
+      "edgeAmt": {
+        "x": 440,
+        "y": 320
+      },
+      "edges": {
+        "x": 700,
+        "y": 200
+      },
+      "packed": {
+        "x": 980,
+        "y": 120
+      }
+    },
+    "Drawing/ThreeJSDrawer/AddInModularityBasedPointGroups": {
+      "groups": {
+        "x": 200,
+        "y": 100
+      },
+      "collected": {
+        "x": 800,
+        "y": 120
+      },
+      "renderEach": {
+        "x": 480,
+        "y": 120
+      }
+    },
+    "Drawing/ThickLine/buildNonEmptyThickEdgesGroup": {
+      "pxWidth": {
+        "x": 180,
+        "y": 80
+      },
+      "matOpts": {
+        "x": 420,
+        "y": 80
+      },
+      "material": {
+        "x": 660,
+        "y": 80
+      },
+      "polylines": {
+        "x": 180,
+        "y": 240
+      },
+      "geometry": {
+        "x": 460,
+        "y": 240
+      },
+      "group": {
+        "x": 940,
+        "y": 160
+      }
+    },
+    "Drawing/ThickLine/buildThickEdgesGroupFlow": {
+      "data": {
+        "x": 180,
+        "y": 100
+      },
+      "nonEmpty": {
+        "x": 440,
+        "y": 60
+      },
+      "chooseGroup": {
+        "x": 740,
+        "y": 120
+      }
+    },
+    "Drawing/Drawing/simulateKamadaKawaiFlow": {
+      "adj": {
+        "x": 160,
+        "y": 80
+      },
+      "initState": {
+        "x": 400,
+        "y": 80
+      },
+      "posMap": {
+        "x": 660,
+        "y": 100
+      },
+      "negCentroid": {
+        "x": 920,
+        "y": 160
+      },
+      "centered": {
+        "x": 1180,
+        "y": 100
+      }
+    },
+    "Simulation/KamadaKawai3D/stepKamada3DPass": {
+      "octree": {
+        "x": 200,
+        "y": 100
+      },
+      "stepAll": {
+        "x": 500,
+        "y": 100
+      }
+    },
+    "Simulation/KamadaKawai3D/createKamadaKawai3DFlow": {
+      "opts": {
+        "x": 180,
+        "y": 100
+      },
+      "state": {
+        "x": 440,
+        "y": 100
+      },
+      "passFn": {
+        "x": 460,
+        "y": 240
+      },
+      "handle": {
+        "x": 720,
+        "y": 120
+      }
+    },
+    "Simulation/StressSGD3D/createStressSGD3DFlow": {
+      "idx": {
+        "x": 140,
+        "y": 80
+      },
+      "opts": {
+        "x": 380,
+        "y": 60
+      },
+      "pairs": {
+        "x": 380,
+        "y": 180
+      },
+      "getEta": {
+        "x": 640,
+        "y": 140
+      },
+      "rng": {
+        "x": 640,
+        "y": 260
+      },
+      "init": {
+        "x": 900,
+        "y": 200
+      },
+      "stepEpochFn": {
+        "x": 900,
+        "y": 340
+      },
+      "postprocessFn": {
+        "x": 900,
+        "y": 420
+      },
+      "handle": {
+        "x": 1180,
+        "y": 160
+      }
+    }
+  }
 }

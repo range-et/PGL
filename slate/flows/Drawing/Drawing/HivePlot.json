@@ -1,0 +1,136 @@
+{
+  "slate": 3,
+  "name": "HivePlot",
+  "inputs": [
+    {
+      "name": "graph",
+      "annotation": "Graph"
+    },
+    {
+      "name": "selectedNode",
+      "annotation": "number"
+    },
+    {
+      "name": "step",
+      "annotation": "number"
+    },
+    {
+      "name": "startPosition",
+      "annotation": "Point"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "result",
+      "annotation": "{ pmap: Map<any, any>; emap: Map<number, Line> }"
+    }
+  ],
+  "instances": [
+    {
+      "id": "depths",
+      "node": "GraphAlgorithms/GraphMethods/Dijkstra"
+    },
+    {
+      "id": "pmap",
+      "node": "Drawing/Drawing/computeHivePlotPositions"
+    },
+    {
+      "id": "positioned",
+      "node": "Drawing/Drawing/applyPositionMapToGraph"
+    },
+    {
+      "id": "divDist1",
+      "kind": "value",
+      "value": "1"
+    },
+    {
+      "id": "lmap",
+      "node": "Drawing/Drawing/DrawEdgeLines"
+    },
+    {
+      "id": "iters12",
+      "kind": "value",
+      "value": "12"
+    },
+    {
+      "id": "bundleDist5",
+      "kind": "value",
+      "value": "5"
+    },
+    {
+      "id": "emap",
+      "node": "Drawing/Drawing/DrawEdgeBundling"
+    },
+    {
+      "id": "packed",
+      "node": "Drawing/Drawing/packHivePlotResult"
+    }
+  ],
+  "wires": [
+    {
+      "from": "input:graph",
+      "to": "depths.in:graph"
+    },
+    {
+      "from": "input:selectedNode",
+      "to": "depths.in:startNode"
+    },
+    {
+      "from": "input:graph",
+      "to": "pmap.in:graph"
+    },
+    {
+      "from": "depths.out",
+      "to": "pmap.in:dijkstraDepth"
+    },
+    {
+      "from": "input:step",
+      "to": "pmap.in:step"
+    },
+    {
+      "from": "input:startPosition",
+      "to": "pmap.in:startPosition"
+    },
+    {
+      "from": "input:graph",
+      "to": "positioned.in:graph"
+    },
+    {
+      "from": "pmap.out",
+      "to": "positioned.in:pmap"
+    },
+    {
+      "from": "positioned.out",
+      "to": "lmap.in:graph"
+    },
+    {
+      "from": "divDist1.out",
+      "to": "lmap.in:divDistance"
+    },
+    {
+      "from": "lmap.out",
+      "to": "emap.in:lineMap"
+    },
+    {
+      "from": "iters12.out",
+      "to": "emap.in:iterations"
+    },
+    {
+      "from": "bundleDist5.out",
+      "to": "emap.in:distance"
+    },
+    {
+      "from": "pmap.out",
+      "to": "packed.in:pmap"
+    },
+    {
+      "from": "emap.out",
+      "to": "packed.in:emap"
+    },
+    {
+      "from": "packed.out",
+      "to": "output:result"
+    }
+  ],
+  "async": true
+}

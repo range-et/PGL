@@ -1,0 +1,82 @@
+{
+  "slate": 3,
+  "name": "buildThickEdgesGroupFlow",
+  "inputs": [
+    {
+      "name": "edgeMap",
+      "annotation": "Map<number, Line>"
+    },
+    {
+      "name": "bounds",
+      "annotation": "number"
+    },
+    {
+      "name": "color",
+      "annotation": "number"
+    },
+    {
+      "name": "thickness",
+      "annotation": "number"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "result",
+      "annotation": "THREE.Group"
+    }
+  ],
+  "instances": [
+    {
+      "id": "data",
+      "node": "Drawing/ThickLine/collectThickEdgePolylines"
+    },
+    {
+      "id": "nonEmpty",
+      "node": "Drawing/ThickLine/hasPolylines"
+    }
+  ],
+  "wires": [
+    {
+      "from": "input:edgeMap",
+      "to": "data.in:edgeMap"
+    },
+    {
+      "from": "input:bounds",
+      "to": "data.in:bounds"
+    },
+    {
+      "from": "data.out",
+      "to": "nonEmpty.in:data"
+    },
+    {
+      "from": "nonEmpty.out",
+      "to": "chooseGroup.in:condition"
+    },
+    {
+      "from": "data.out",
+      "to": "chooseGroup.in:data"
+    },
+    {
+      "from": "input:color",
+      "to": "chooseGroup.in:color"
+    },
+    {
+      "from": "input:thickness",
+      "to": "chooseGroup.in:thickness"
+    },
+    {
+      "from": "chooseGroup.out",
+      "to": "output:result"
+    }
+  ],
+  "regions": [
+    {
+      "id": "chooseGroup",
+      "kind": "branch",
+      "label": "Build thick mesh or empty group",
+      "conditionPort": "condition",
+      "thenFlow": "flow:Drawing/ThickLine/buildNonEmptyThickEdgesGroup",
+      "elseFlow": "Drawing/ThickLine/createEmptyGroup"
+    }
+  ]
+}

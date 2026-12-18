@@ -1,0 +1,42 @@
+{
+  "slate": 3,
+  "name": "extractPolylines",
+  "language": "typescript",
+  "intent": "Extract the polylines array from collected thick-edge data.",
+  "contract": "IMPORTANT: Do NOT put `export` before `function extractPolylines`. `THREE` is already in scope (do NOT import). Write ONLY `return data.polylines;`. Zero extra branches.",
+  "cases": [
+    {
+      "name": "extracts_polylines",
+      "code": "{ const p = [[new THREE.Vector3()]]; if (extractPolylines({ polylines: p, segmentPositions: [], segmentEdgeIds: [] }) !== p) throw new Error('bad extractPolylines'); }"
+    }
+  ],
+  "check": [
+    "test('extractPolylines', () => {",
+    "    const p = [[new THREE.Vector3()]];",
+    "    const result = extractPolylines({ polylines: p, segmentPositions: [], segmentEdgeIds: [] });",
+    "    expect(result).toBe(p);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Drawing/ThickLine/extractPolylines",
+    "state": "passed",
+    "timestamp": 1797556640276,
+    "sourceHash": "sha256:669f7158776f417abf8f5b198d2030fc61b45e491bb123e4078d61d0276c3ad3",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "imports": [
+    "import * as THREE from \"three\";"
+  ],
+  "extension": ".ts",
+  "modulePath": "Drawing/ThickLine.ts",
+  "exported": false,
+  "code": [
+    "function extractPolylines(data: { polylines: THREE.Vector3[][]; segmentPositions: number[]; segmentEdgeIds: number[] }): THREE.Vector3[][] {",
+    "    return data.polylines;",
+    "}"
+  ]
+}

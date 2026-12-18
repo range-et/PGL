@@ -12,6 +12,9 @@
     "Core/Edge/Edge",
     "HelperClasses/Point/Point"
   ],
+  "uses": [
+    "HelperClasses/GeometryHelpers/line_from_start_end_distance"
+  ],
   "cases": [
     {
       "name": "draw_edge_lines_dist",

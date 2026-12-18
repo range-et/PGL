@@ -11,6 +11,9 @@
     "Core/_Node/_Node",
     "Core/Edge/Edge"
   ],
+  "uses": [
+    "Simulation/StressSGD3D/runIndexBfs"
+  ],
   "cases": [
     {
       "name": "stress_pairs_chain",

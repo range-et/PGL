@@ -7,6 +7,9 @@
   "context": [
     "HelperClasses/ColorHelper/componentToHex"
   ],
+  "uses": [
+    "HelperClasses/ColorHelper/componentToHex"
+  ],
   "cases": [
     {
       "code": "if (rgbToHex(255, 0, 16) !== \"#ff0010\" || rgbToHex(127.6, -5, 300) !== \"#8000ff\") throw new Error(\"bad rgbToHex\");",

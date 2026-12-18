@@ -9,6 +9,9 @@
     "HelperClasses/Point/Point",
     "Drawing/ThreeJSDrawer/buildEdgeSegments"
   ],
+  "uses": [
+    "Drawing/ThreeJSDrawer/buildEdgeSegments"
+  ],
   "cases": [
     {
       "name": "thin_from_map",

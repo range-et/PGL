@@ -11,6 +11,9 @@
     "Core/Edge/Edge",
     "HelperClasses/Point/Point"
   ],
+  "uses": [
+    "Drawing/ThreeJSDrawer/DrawThinEdgesFromEdgeMap"
+  ],
   "cases": [
     {
       "name": "graph_edges_thin",

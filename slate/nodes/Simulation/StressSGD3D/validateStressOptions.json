@@ -10,6 +10,10 @@
     "HelperClasses/Validation/finiteNumber",
     "HelperClasses/Validation/integer"
   ],
+  "uses": [
+    "HelperClasses/Validation/finiteNumber",
+    "HelperClasses/Validation/integer"
+  ],
   "cases": [
     {
       "name": "validate_stress_ok",

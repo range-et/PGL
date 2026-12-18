@@ -1,0 +1,45 @@
+{
+  "slate": 3,
+  "name": "packHivePlotResult",
+  "language": "typescript",
+  "intent": "Package position and bundled edge maps into the HivePlot result object.",
+  "contract": "IMPORTANT: Do NOT put `export` before `function packHivePlotResult`. `Line` is already in scope (do NOT import). Write ONLY `return { pmap, emap };`. Zero extra branches.",
+  "context": [
+    "HelperClasses/Line/Line",
+    "HelperClasses/Point/Point"
+  ],
+  "cases": [
+    {
+      "name": "packs_hive_result",
+      "code": "{ const pm = new Map([[0, new Point(0, 0, 0)]]); const em = new Map([[0, new Line([new Point(0, 0, 0)])]]); const r = packHivePlotResult(pm, em); if (r.pmap !== pm || r.emap !== em) throw new Error('bad packHivePlotResult'); }"
+    }
+  ],
+  "check": [
+    "test('packHivePlotResult', () => {",
+    "    const pm = new Map([[0, new Point(0, 0, 0)]]);",
+    "    const em = new Map([[0, new Line([new Point(0, 0, 0)])]]);",
+    "    const r = packHivePlotResult(pm, em);",
+    "    expect(r.pmap).toBe(pm);",
+    "    expect(r.emap).toBe(em);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Drawing/Drawing/packHivePlotResult",
+    "state": "passed",
+    "timestamp": 1797556190027,
+    "sourceHash": "sha256:5555552d6acb3bf80a15ac1494c4362702f7e1b1c3ce0180189dd196adf3d565",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Drawing/Drawing.ts",
+  "exported": false,
+  "code": [
+    "function packHivePlotResult(pmap: Map<any, any>, emap: Map<number, Line>): { pmap: Map<any, any>; emap: Map<number, Line> } {",
+    "    return { pmap, emap };",
+    "}"
+  ]
+}

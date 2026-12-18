@@ -1,0 +1,53 @@
+{
+  "slate": 3,
+  "name": "prepareStressGraphIndex",
+  "language": "typescript",
+  "intent": "Build ordered nodeIds, count n, and idToIndex map from graph.",
+  "contract": "IMPORTANT: Do NOT put `export` before `function prepareStressGraphIndex`. `Graph` and `StressGraphIndex` are in scope (do NOT import). Read `const nodeIds = graph.get_node_ids_order(); const n = nodeIds.length; const idToIndex = new Map<number, number>(); for (let i = 0; i < n; i++) idToIndex.set(nodeIds[i], i); return { nodeIds, n, idToIndex };`. Zero extra branches.",
+  "context": [
+    "Core/Graph/Graph",
+    "Core/_Node/_Node",
+    "Simulation/StressSGD3D/StressGraphIndex"
+  ],
+  "cases": [
+    {
+      "name": "indexes_nodes",
+      "code": "{ const g = await Graph.create(new Map([[10, new _Node()], [20, new _Node()]]), new Map()); const idx = prepareStressGraphIndex(g); if (idx.n !== 2 || idx.idToIndex.get(20) !== 1) throw new Error('bad prepareStressGraphIndex'); }"
+    }
+  ],
+  "check": [
+    "test('prepareStressGraphIndex', async () => {",
+    "    const g = await Graph.create(new Map([[10, new _Node()], [20, new _Node()]]), new Map());",
+    "    const idx = prepareStressGraphIndex(g);",
+    "    expect(idx.n).toBe(2);",
+    "    expect(idx.idToIndex.get(20)).toBe(1);",
+    "    expect(idx.nodeIds.length).toBe(2);",
+    "    expect(idx.idToIndex.get(10)).toBe(0);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Simulation/StressSGD3D/prepareStressGraphIndex",
+    "state": "passed",
+    "timestamp": 1797556821383,
+    "sourceHash": "sha256:013caba093e640eb81181c5e02a0e954b2286e1f643ad8c1b111b96b3af8efae",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Simulation/StressSGD3D.ts",
+  "exported": false,
+  "code": [
+    "function prepareStressGraphIndex(graph: Graph): StressGraphIndex {",
+    "    const nodeIds = graph.get_node_ids_order();",
+    "    const n = nodeIds.length;",
+    "    const idToIndex = new Map<number, number>();",
+    "    for (let i = 0; i < n; i++) {",
+    "        idToIndex.set(nodeIds[i], i);",
+    "    }",
+    "    return { nodeIds, n, idToIndex };",
+    "}"
+  ]
+}

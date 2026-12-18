@@ -11,6 +11,9 @@
     "Drawing/ThreeJSDrawer/buildBoxInstancedMesh",
     "Core/_Node/_Node"
   ],
+  "uses": [
+    "Drawing/ThreeJSDrawer/buildBoxInstancedMesh"
+  ],
   "cases": [
     {
       "name": "mutable_box_vertices",

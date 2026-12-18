@@ -1,0 +1,47 @@
+{
+  "slate": 3,
+  "name": "createRngForOpts",
+  "language": "typescript",
+  "intent": "Create a seeded deterministic RNG from ResolvedStressOptions.",
+  "contract": "IMPORTANT: Do NOT put `export` before `function createRngForOpts`. `ResolvedStressOptions` and `createRng` are in scope (do NOT import). Write ONLY `return createRng(opts.seed);`. Zero extra branches.",
+  "context": [
+    "Simulation/StressSGD3D/ResolvedStressOptions",
+    "Simulation/StressSGD3D/StressSGD3DOptions",
+    "Simulation/StressSGD3D/createRng"
+  ],
+  "uses": [
+    "Simulation/StressSGD3D/createRng"
+  ],
+  "cases": [
+    {
+      "name": "creates_rng",
+      "code": "{ const r = createRngForOpts({ dimensions: 3, simulationBound: 100, epochsPerStep: 1, centerPull: 0, scaleBound: 0, useSchedule: true, learningRate: 0.1, tMax: 10, eps: 0.01, initialPreservation: 0, seed: 42 }); const v = r(); if (!(v >= 0 && v < 1)) throw new Error('bad createRngForOpts'); }"
+    }
+  ],
+  "check": [
+    "test('createRngForOpts', () => {",
+    "    const r = createRngForOpts({ dimensions: 3, simulationBound: 100, epochsPerStep: 1, centerPull: 0, scaleBound: 0, useSchedule: true, learningRate: 0.1, tMax: 10, eps: 0.01, initialPreservation: 0, seed: 42 });",
+    "    const v = r();",
+    "    expect(v >= 0 && v < 1).toBe(true);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Simulation/StressSGD3D/createRngForOpts",
+    "state": "passed",
+    "timestamp": 1797556817664,
+    "sourceHash": "sha256:ac0d2368570042c38552480897058502c76970aecc67a4de3f95f66d77c7b48e",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Simulation/StressSGD3D.ts",
+  "exported": false,
+  "code": [
+    "function createRngForOpts(opts: ResolvedStressOptions): () => number {",
+    "    return createRng(opts.seed);",
+    "}"
+  ]
+}

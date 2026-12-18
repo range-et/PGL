@@ -1,0 +1,47 @@
+{
+  "slate": 3,
+  "name": "validateStressOptionsForIndex",
+  "language": "typescript",
+  "intent": "Validate StressSGD3DOptions against an indexed graph's node count.",
+  "contract": "IMPORTANT: Do NOT put `export` before `function validateStressOptionsForIndex`. `StressSGD3DOptions`, `StressGraphIndex`, `ResolvedStressOptions`, `validateStressOptions` are in scope (do NOT import). Write ONLY `return validateStressOptions(options, idx.n);`. Zero extra branches.",
+  "context": [
+    "Simulation/StressSGD3D/StressSGD3DOptions",
+    "Simulation/StressSGD3D/StressGraphIndex",
+    "Simulation/StressSGD3D/ResolvedStressOptions",
+    "Simulation/StressSGD3D/validateStressOptions"
+  ],
+  "uses": [
+    "Simulation/StressSGD3D/validateStressOptions"
+  ],
+  "cases": [
+    {
+      "name": "validates_for_index",
+      "code": "{ const o = validateStressOptionsForIndex({ tMax: 5 }, { nodeIds: [0, 1], n: 2, idToIndex: new Map([[0, 0], [1, 1]]) }); if (o.tMax !== 5) throw new Error('bad validateStressOptionsForIndex'); }"
+    }
+  ],
+  "check": [
+    "test('validateStressOptionsForIndex', () => {",
+    "    const o = validateStressOptionsForIndex({ tMax: 5 }, { nodeIds: [0, 1], n: 2, idToIndex: new Map([[0, 0], [1, 1]]) });",
+    "    expect(o.tMax).toBe(5);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Simulation/StressSGD3D/validateStressOptionsForIndex",
+    "state": "passed",
+    "timestamp": 1797556823190,
+    "sourceHash": "sha256:492cbf25e3e900b676416bd9dc333e624d502d1f85bcd370fe2b29f9e426bcd2",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Simulation/StressSGD3D.ts",
+  "exported": false,
+  "code": [
+    "function validateStressOptionsForIndex(options: StressSGD3DOptions, idx: StressGraphIndex): ResolvedStressOptions {",
+    "    return validateStressOptions(options, idx.n);",
+    "}"
+  ]
+}

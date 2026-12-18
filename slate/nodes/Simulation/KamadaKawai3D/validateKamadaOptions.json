@@ -9,6 +9,10 @@
     "HelperClasses/Validation/finiteNumber",
     "HelperClasses/Validation/integer"
   ],
+  "uses": [
+    "HelperClasses/Validation/finiteNumber",
+    "HelperClasses/Validation/integer"
+  ],
   "cases": [
     {
       "name": "validate_kamada_defaults",

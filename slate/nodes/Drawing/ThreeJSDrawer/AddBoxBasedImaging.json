@@ -8,6 +8,9 @@
     "HelperClasses/Point/Point",
     "Drawing/ThreeJSDrawer/buildBoxInstancedMesh"
   ],
+  "uses": [
+    "Drawing/ThreeJSDrawer/buildBoxInstancedMesh"
+  ],
   "cases": [
     {
       "name": "add_box_imaging",

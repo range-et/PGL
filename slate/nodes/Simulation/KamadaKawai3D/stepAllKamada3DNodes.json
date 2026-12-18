@@ -1,0 +1,82 @@
+{
+  "slate": 3,
+  "name": "stepAllKamada3DNodes",
+  "language": "typescript",
+  "intent": "Apply one Kamada-Kawai force step to every node in state.positions.",
+  "contract": "IMPORTANT: Do NOT put `export` before `function stepAllKamada3DNodes`. `Kamada3DState`, `OctreeCell`, `applyKamadaNodeStep` are in scope (do NOT import). Loop `for (let i = 0; i < state.n; i++) { applyKamadaNodeStep(i, state.n, state.positions, state.nodeIds, state.adj, state.idToIndex, state.opts, state.scratch, state.useOctree, octree); }`. Zero extra branches.",
+  "context": [
+    "Simulation/KamadaKawai3D/Kamada3DState",
+    "Simulation/KamadaKawai3D/applyKamadaNodeStep",
+    "Simulation/Octree/OctreeCell",
+    "Simulation/Octree/OctreePoint",
+    "Simulation/KamadaKawai3D/KamadaScratch",
+    "Simulation/KamadaKawai3D/KamadaKawai3DOptions"
+  ],
+  "uses": [
+    "Simulation/KamadaKawai3D/applyKamadaNodeStep"
+  ],
+  "cases": [
+    {
+      "name": "steps_nodes",
+      "code": "{ const st = { opts: { simulationBound: 10, cohesionValue: 1, repulsionValue: 1, centerPull: 0.1, iterationsPerStep: 1, useOctree: false, octreeThreshold: 64, octreeTheta: 0.8 }, nodeIds: [0, 1], n: 2, adj: new Map([[0, [1]], [1, [0]]]), idToIndex: new Map([[0, 0], [1, 1]]), positions: new Float32Array([0, 0, 0, 5, 0, 0]), scratch: { force: vec3.create(), diff: vec3.create(), neighborAvg: vec3.create(), posI: vec3.create(), posJ: vec3.create() }, useOctree: false, octreePoints: [] }; stepAllKamada3DNodes(st, null); if (!Number.isFinite(st.positions[0])) throw new Error('bad stepAllKamada3DNodes'); }"
+    }
+  ],
+  "check": [
+    "test('stepAllKamada3DNodes', () => {",
+    "    const st = {",
+    "        opts: {",
+    "            simulationBound: 10,",
+    "            cohesionValue: 1,",
+    "            repulsionValue: 1,",
+    "            centerPull: 0.1,",
+    "            iterationsPerStep: 1,",
+    "            useOctree: false,",
+    "            octreeThreshold: 64,",
+    "            octreeTheta: 0.8",
+    "        },",
+    "        nodeIds: [0, 1],",
+    "        n: 2,",
+    "        adj: new Map([[0, [1]], [1, [0]]]),",
+    "        idToIndex: new Map([[0, 0], [1, 1]]),",
+    "        positions: new Float32Array([0, 0, 0, 5, 0, 0]),",
+    "        scratch: {",
+    "            force: vec3.create(),",
+    "            diff: vec3.create(),",
+    "            neighborAvg: vec3.create(),",
+    "            posI: vec3.create(),",
+    "            posJ: vec3.create()",
+    "        },",
+    "        useOctree: false,",
+    "        octreePoints: []",
+    "    };",
+    "    stepAllKamada3DNodes(st, null);",
+    "    expect(Number.isFinite(st.positions[0])).toBe(true);",
+    "    expect(Number.isFinite(st.positions[1])).toBe(true);",
+    "    expect(Number.isFinite(st.positions[2])).toBe(true);",
+    "    expect(Number.isFinite(st.positions[3])).toBe(true);",
+    "    expect(Number.isFinite(st.positions[4])).toBe(true);",
+    "    expect(Number.isFinite(st.positions[5])).toBe(true);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Simulation/KamadaKawai3D/stepAllKamada3DNodes",
+    "state": "passed",
+    "timestamp": 1797556800243,
+    "sourceHash": "sha256:aae8e6d55abfc9444a15bfacb9e291ea7fadc1f00a6288ae0f7f31979328f836",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Simulation/KamadaKawai3D.ts",
+  "exported": false,
+  "code": [
+    "function stepAllKamada3DNodes(state: Kamada3DState, octree: OctreeCell | null): void {",
+    "    for (let i = 0; i < state.n; i++) {",
+    "        applyKamadaNodeStep(i, state.n, state.positions, state.nodeIds, state.adj, state.idToIndex, state.opts, state.scratch, state.useOctree, octree);",
+    "    }",
+    "}"
+  ]
+}

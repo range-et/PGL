@@ -1,0 +1,99 @@
+{
+  "slate": 3,
+  "name": "renderModularityGroup",
+  "inputs": [
+    {
+      "name": "graph",
+      "annotation": "Graph"
+    },
+    {
+      "name": "entry",
+      "annotation": "{ modularity: number; nodeIds: number[] }"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "result",
+      "annotation": "{ modularity: number; vertices: THREE.Group; edges: THREE.Group }"
+    }
+  ],
+  "instances": [
+    {
+      "id": "nodeIds",
+      "node": "Drawing/ThreeJSDrawer/extractModularityNodeIds"
+    },
+    {
+      "id": "subgraph",
+      "node": "GraphAlgorithms/GraphMethods/SelectSubgraph"
+    },
+    {
+      "id": "vBounds1",
+      "kind": "value",
+      "value": "1"
+    },
+    {
+      "id": "vertices",
+      "node": "Drawing/ThreeJSDrawer/DrawTHREEGraphVertices"
+    },
+    {
+      "id": "edgeAmt",
+      "kind": "value",
+      "value": "0.03"
+    },
+    {
+      "id": "edges",
+      "node": "Drawing/ThreeJSDrawer/DrawSimplifiedEdges"
+    },
+    {
+      "id": "packed",
+      "node": "Drawing/ThreeJSDrawer/packRenderedModularityGroup"
+    }
+  ],
+  "wires": [
+    {
+      "from": "input:entry",
+      "to": "nodeIds.in:entry"
+    },
+    {
+      "from": "input:graph",
+      "to": "subgraph.in:graph"
+    },
+    {
+      "from": "nodeIds.out",
+      "to": "subgraph.in:nodeList"
+    },
+    {
+      "from": "subgraph.out",
+      "to": "vertices.in:graph"
+    },
+    {
+      "from": "vBounds1.out",
+      "to": "vertices.in:bounds"
+    },
+    {
+      "from": "subgraph.out",
+      "to": "edges.in:graph"
+    },
+    {
+      "from": "edgeAmt.out",
+      "to": "edges.in:amount"
+    },
+    {
+      "from": "input:entry",
+      "to": "packed.in:entry"
+    },
+    {
+      "from": "vertices.out",
+      "to": "packed.in:vertices"
+    },
+    {
+      "from": "edges.out",
+      "to": "packed.in:edges"
+    },
+    {
+      "from": "packed.out",
+      "to": "output:result"
+    }
+  ],
+  "async": true
+}

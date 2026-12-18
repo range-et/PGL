@@ -1,0 +1,44 @@
+{
+  "slate": 3,
+  "name": "getGraphAdjacency",
+  "language": "typescript",
+  "intent": "Return the adjacency list map of a Graph for dataflow wiring.",
+  "contract": "IMPORTANT: Do NOT put `export` before `function getGraphAdjacency`. `Graph` is already in scope (do NOT import). Write ONLY `return graph.get_adjacency();`. Zero extra branches.",
+  "context": [
+    "Core/Graph/Graph",
+    "Core/_Node/_Node",
+    "Core/Edge/Edge"
+  ],
+  "cases": [
+    {
+      "name": "gets_adj",
+      "code": "{ const g = await Graph.create(new Map([[0, new _Node()], [1, new _Node()]]), new Map([[0, new Edge(0, 1)]])); const adj = getGraphAdjacency(g); if (adj.get(0)![0] !== 1) throw new Error('bad getGraphAdjacency'); }"
+    }
+  ],
+  "check": [
+    "test('getGraphAdjacency', async () => {",
+    "    const g = await Graph.create(new Map([[0, new _Node()], [1, new _Node()]]), new Map([[0, new Edge(0, 1)]]));",
+    "    const adj = getGraphAdjacency(g);",
+    "    if (adj.get(0)![0] !== 1) throw new Error('bad getGraphAdjacency');",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Drawing/Drawing/getGraphAdjacency",
+    "state": "passed",
+    "timestamp": 1797556629112,
+    "sourceHash": "sha256:ca5025dccf447367c2a9ef415d15d8bd6def410d2e2704b04e28bdac3f094088",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Drawing/Drawing.ts",
+  "exported": false,
+  "code": [
+    "function getGraphAdjacency(graph: Graph): Map<number, number[]> {",
+    "    return graph.get_adjacency();",
+    "}"
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "slate": 3,
+  "name": "buildNonEmptyThickEdgesGroup",
+  "inputs": [
+    {
+      "name": "data",
+      "annotation": "{ polylines: THREE.Vector3[][]; segmentPositions: number[]; segmentEdgeIds: number[] }"
+    },
+    {
+      "name": "color",
+      "annotation": "number"
+    },
+    {
+      "name": "thickness",
+      "annotation": "number"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "result",
+      "annotation": "THREE.Group"
+    }
+  ],
+  "instances": [
+    {
+      "id": "pxWidth",
+      "node": "Drawing/ThickLine/toPixelWidth"
+    },
+    {
+      "id": "matOpts",
+      "node": "Drawing/ThickLine/packMeshLineOptions"
+    },
+    {
+      "id": "material",
+      "node": "Drawing/MeshLineMaterial/createMeshLineMaterial"
+    },
+    {
+      "id": "polylines",
+      "node": "Drawing/ThickLine/extractPolylines"
+    },
+    {
+      "id": "geometry",
+      "node": "Drawing/MeshLineGeometry/buildMeshLineGeometry"
+    },
+    {
+      "id": "group",
+      "node": "Drawing/ThickLine/wrapPickableThickMesh"
+    }
+  ],
+  "wires": [
+    {
+      "from": "input:thickness",
+      "to": "pxWidth.in:thickness"
+    },
+    {
+      "from": "input:color",
+      "to": "matOpts.in:color"
+    },
+    {
+      "from": "pxWidth.out",
+      "to": "matOpts.in:lineWidth"
+    },
+    {
+      "from": "matOpts.out",
+      "to": "material.in:options"
+    },
+    {
+      "from": "input:data",
+      "to": "polylines.in:data"
+    },
+    {
+      "from": "polylines.out",
+      "to": "geometry.in:polylines"
+    },
+    {
+      "from": "geometry.out",
+      "to": "group.in:geometry"
+    },
+    {
+      "from": "material.out",
+      "to": "group.in:material"
+    },
+    {
+      "from": "input:data",
+      "to": "group.in:data"
+    },
+    {
+      "from": "group.out",
+      "to": "output:result"
+    }
+  ]
+}

@@ -11,6 +11,10 @@
     "Drawing/InteractionLayer/buildEdgePickDetails",
     "Drawing/InteractionLayer/InteractionLayer/constructor"
   ],
+  "uses": [
+    "Drawing/InteractionLayer/buildEdgePickDetails",
+    "Drawing/InteractionLayer/buildNodePickDetails"
+  ],
   "cases": [
     {
       "name": "hover_transitions",

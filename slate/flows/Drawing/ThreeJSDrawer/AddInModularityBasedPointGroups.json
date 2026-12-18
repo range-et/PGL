@@ -1,0 +1,67 @@
+{
+  "slate": 3,
+  "name": "AddInModularityBasedPointGroups",
+  "inputs": [
+    {
+      "name": "graph",
+      "annotation": "Graph"
+    },
+    {
+      "name": "propertyName",
+      "annotation": "string"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "result",
+      "annotation": "{ nodeGroups: Map<number, THREE.Group>; EdgeGroups: Map<number, THREE.Group> }"
+    }
+  ],
+  "instances": [
+    {
+      "id": "groups",
+      "node": "Drawing/ThreeJSDrawer/groupNodesByProperty"
+    },
+    {
+      "id": "collected",
+      "node": "Drawing/ThreeJSDrawer/collectModularityGroups"
+    }
+  ],
+  "wires": [
+    {
+      "from": "input:graph",
+      "to": "groups.in:graph"
+    },
+    {
+      "from": "input:propertyName",
+      "to": "groups.in:propertyName"
+    },
+    {
+      "from": "groups.out",
+      "to": "renderEach.in:items"
+    },
+    {
+      "from": "input:graph",
+      "to": "renderEach.in:graph"
+    },
+    {
+      "from": "renderEach.out",
+      "to": "collected.in:entries"
+    },
+    {
+      "from": "collected.out",
+      "to": "output:result"
+    }
+  ],
+  "regions": [
+    {
+      "id": "renderEach",
+      "kind": "foreach",
+      "label": "Render each modularity subgraph",
+      "bodyFlow": "flow:Drawing/ThreeJSDrawer/renderModularityGroup",
+      "collectionPort": "items",
+      "itemPort": "entry"
+    }
+  ],
+  "async": true
+}

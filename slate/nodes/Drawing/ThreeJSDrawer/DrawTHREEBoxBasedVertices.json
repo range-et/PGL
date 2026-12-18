@@ -10,6 +10,9 @@
     "Core/_Node/_Node",
     "HelperClasses/Point/Point"
   ],
+  "uses": [
+    "Drawing/ThreeJSDrawer/AddBoxBasedImaging"
+  ],
   "cases": [
     {
       "name": "graph_box_vertices",

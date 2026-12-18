@@ -9,6 +9,9 @@
     "HelperClasses/Point/Point",
     "Drawing/Drawing/bundlePointStep"
   ],
+  "uses": [
+    "Drawing/Drawing/bundlePointStep"
+  ],
   "cases": [
     {
       "name": "edge_bundling",

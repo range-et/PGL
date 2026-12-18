@@ -9,6 +9,9 @@
     "HelperClasses/Point/Point",
     "Drawing/ThickLine/createThickEdgesGroup"
   ],
+  "uses": [
+    "Drawing/ThickLine/createThickEdgesGroup"
+  ],
   "cases": [
     {
       "name": "thick_from_map",

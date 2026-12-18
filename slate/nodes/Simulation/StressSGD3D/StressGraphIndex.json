@@ -1,0 +1,20 @@
+{
+  "slate": 3,
+  "name": "StressGraphIndex",
+  "language": "typescript",
+  "kind": "type",
+  "intent": "Indexed node order and reverse ID lookup table for StressSGD3D.",
+  "contract": "Internal interface storing nodeIds, node count n, and idToIndex map.",
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "Simulation/StressSGD3D.ts",
+  "exported": false,
+  "code": [
+    "interface StressGraphIndex {",
+    "    nodeIds: number[];",
+    "    n: number;",
+    "    idToIndex: Map<number, number>;",
+    "}"
+  ]
+}

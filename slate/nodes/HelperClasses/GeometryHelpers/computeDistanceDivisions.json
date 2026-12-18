@@ -1,0 +1,62 @@
+{
+  "slate": 3,
+  "name": "computeDistanceDivisions",
+  "language": "typescript",
+  "intent": "Validate positive finite step distance and compute line subdivision count Math.round(dist / distance) + 2.",
+  "contract": "IMPORTANT: Do NOT put `export` before `function computeDistanceDivisions`. `finiteNumber` is already in scope (do NOT import it). Call `finiteNumber(distance, \"distance\", Number.MIN_VALUE);` and return `Math.round(dist / distance) + 2;`. Zero extra branches for 100% V8 branch coverage.",
+  "context": [
+    "HelperClasses/Validation/finiteNumber"
+  ],
+  "uses": [
+    "HelperClasses/Validation/finiteNumber"
+  ],
+  "cases": [
+    {
+      "name": "valid_divisions",
+      "code": "if (computeDistanceDivisions(10, 3) !== 5 || computeDistanceDivisions(0, 1) !== 2) throw new Error(\"bad divisions\");"
+    },
+    {
+      "name": "invalid_distance_throws",
+      "code": "{ let threw = false; try { computeDistanceDivisions(10, 0); } catch (e) { threw = e instanceof RangeError; } if (!threw) throw new Error(\"expected RangeError\"); }"
+    }
+  ],
+  "check": [
+    "test('computeDistanceDivisions', () => {",
+    "    // Case \"valid_divisions\"",
+    "    if (computeDistanceDivisions(10, 3) !== 5 || computeDistanceDivisions(0, 1) !== 2) {",
+    "        throw new Error(\"bad divisions\");",
+    "    }",
+    "    ",
+    "    // Case \"invalid_distance_throws\"",
+    "    let threw = false;",
+    "    try {",
+    "        computeDistanceDivisions(10, 0);",
+    "    } catch (e) {",
+    "        threw = e instanceof RangeError;",
+    "    }",
+    "    if (!threw) {",
+    "        throw new Error(\"expected RangeError\");",
+    "    }",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "HelperClasses/GeometryHelpers/computeDistanceDivisions",
+    "state": "passed",
+    "timestamp": 1797555784740,
+    "sourceHash": "sha256:9d9b390548a2285fc45d9c23f5c6b23159c41b00bc99233a87bf863b15d1b237",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "extension": ".ts",
+  "modulePath": "HelperClasses/GeometryHelpers.ts",
+  "exported": false,
+  "code": [
+    "function computeDistanceDivisions(dist: number, distance: number): number {",
+    "    finiteNumber(distance, \"distance\", Number.MIN_VALUE);",
+    "    return Math.round(dist / distance) + 2;",
+    "}"
+  ]
+}

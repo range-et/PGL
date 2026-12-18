@@ -1,0 +1,61 @@
+{
+  "slate": 3,
+  "name": "clusterByDistance",
+  "inputs": [
+    {
+      "name": "graph",
+      "annotation": "Graph"
+    },
+    {
+      "name": "options",
+      "annotation": "ClusterByDistanceOptions"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "result",
+      "annotation": "Graph"
+    }
+  ],
+  "instances": [
+    {
+      "id": "strategy",
+      "node": "Hierarchy/KDDistanceStrategy/createKDDistanceStrategy"
+    },
+    {
+      "id": "clusterRes",
+      "node": "Hierarchy/KDDistanceStrategy/runKDDistanceCluster"
+    },
+    {
+      "id": "simplified",
+      "node": "Hierarchy/buildSimplifiedGraph/buildSimplifiedGraph"
+    }
+  ],
+  "wires": [
+    {
+      "from": "input:graph",
+      "to": "clusterRes.in:graph"
+    },
+    {
+      "from": "strategy.out",
+      "to": "clusterRes.in:strategy"
+    },
+    {
+      "from": "input:options",
+      "to": "clusterRes.in:options"
+    },
+    {
+      "from": "input:graph",
+      "to": "simplified.in:originalGraph"
+    },
+    {
+      "from": "clusterRes.out",
+      "to": "simplified.in:clusterResult"
+    },
+    {
+      "from": "simplified.out",
+      "to": "output:result"
+    }
+  ],
+  "async": true
+}

@@ -2,9 +2,9 @@
 // Source: slate/nodes/Simulation/KamadaKawai3D/
 
 import * as glMatrix from "gl-matrix";
-import type { OctreeCell, OctreePoint } from "./Octree";
-import { computeRepulsionForce, buildOctree } from "./Octree";
 import { Graph } from "../Core/Graph";
+import { computeRepulsionForce, buildOctree } from "./Octree";
+import type { OctreeCell, OctreePoint } from "./Octree";
 import { Point } from "../HelperClasses/Point";
 import { finiteNumber, integer } from "../HelperClasses/Validation";
 
@@ -22,6 +22,20 @@ const DEFAULT_OPTIONS: Required<KamadaKawai3DOptions> = {
     octreeThreshold: 64,
     octreeTheta: 0.8,
 };
+
+// slate: flows/Simulation/KamadaKawai3D/createKamadaKawai3DFlow
+export function createKamadaKawai3DFlow(graph: Graph, options: KamadaKawai3DOptions, runPass: (state: Kamada3DState) => void): KamadaKawai3DSimulation {
+    const v_opts = validateKamadaOptions(options);
+    const v_state = initKamada3DState(graph, v_opts);
+    const v_handle = assembleKamada3DHandle(v_state, runPass);
+    return v_handle;
+}
+
+// slate: flows/Simulation/KamadaKawai3D/stepKamada3DPass
+export function stepKamada3DPass(state: Kamada3DState): void {
+    const v_octree = buildOptionalKamadaOctree(state);
+    const v_stepAll = stepAllKamada3DNodes(state, v_octree);
+}
 
 // slate: nodes/Simulation/KamadaKawai3D/applyKamadaNodeStep
 // intent: Compute cohesion, octree or exact O(n^2) repulsion, and centerPull for node i and update positions in-place.
@@ -76,6 +90,35 @@ export function applyKamadaNodeStep(i: number, n: number, positions: Float32Arra
     positions[i * 3 + 2] += scratch.force[2];
 }
 
+// slate: nodes/Simulation/KamadaKawai3D/assembleKamada3DHandle
+// intent: Assemble the KamadaKawai3DSimulation handle over state using an injected per-iteration pass callback.
+// contract: IMPORTANT: Do NOT put `export` before `function assembleKamada3DHandle`. `Point`, `Kamada3DState`, `KamadaKawai3DSimulation` are in scope (do NOT import). Implement `step(_deltaTime: number): void` looping `for (let iter = 0; iter < Math.max(1, state.opts.iterationsPerStep); iter++) { runPass(state); }`. Implement `getPositions(): Float32Array => state.positions`. Implement `getPositionMap(): Map<number, Point>` iterating `i = 0..state.n-1` setting `map.set(state.nodeIds[i], new Point(state.positions[i * 3], state.positions[i * 3 + 1], state.positions[i * 3 + 2]))`. Return `{ step, getPositions, getPositionMap }`.
+export function assembleKamada3DHandle(state: Kamada3DState, runPass: (state: Kamada3DState) => void): KamadaKawai3DSimulation {
+    function step(_deltaTime: number): void {
+        for (let iter = 0; iter < Math.max(1, state.opts.iterationsPerStep); iter++) {
+            runPass(state);
+        }
+    }
+
+    function getPositions(): Float32Array {
+        return state.positions;
+    }
+
+    function getPositionMap(): Map<number, Point> {
+        const map = new Map<number, Point>();
+        for (let i = 0; i < state.n; i++) {
+            const id = state.nodeIds[i];
+            const x = state.positions[i * 3];
+            const y = state.positions[i * 3 + 1];
+            const z = state.positions[i * 3 + 2];
+            map.set(id, new Point(x, y, z));
+        }
+        return map;
+    }
+
+    return { step, getPositions, getPositionMap };
+}
+
 // slate: nodes/Simulation/KamadaKawai3D/buildKamadaOctree
 // intent: Update octreePoints coordinates from positions and build cubic bounding octree.
 // contract: IMPORTANT: Do NOT put the `export` keyword in front of `function buildKamadaOctree` — write `function buildKamadaOctree(...)` with NO `export`. OctreePoint, OctreeCell, buildOctree are in scope (do NOT import). Initialize minX = Infinity, minY = Infinity, minZ = Infinity, maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity. Loop i = 0..n-1: read x, y, z at i*3..i*3+2, assign octreePoints[i].x = x, .y = y, .z = z, and update minX/maxX/minY/maxY/minZ/maxZ. Set pad = 1e-6, size = Math.max(maxX - minX, maxY - minY, maxZ - minZ, pad) / 2 + pad, cx = (minX + maxX) / 2, cy = (minY + maxY) / 2, cz = (minZ + maxZ) / 2. Return buildOctree(octreePoints, cx - size, cy - size, cz - size, size).
@@ -107,16 +150,31 @@ export function buildKamadaOctree(positions: Float32Array, octreePoints: OctreeP
     return buildOctree(octreePoints, cx - size, cy - size, cz - size, size);
 }
 
+// slate: nodes/Simulation/KamadaKawai3D/buildOptionalKamadaOctree
+// intent: Build Barnes-Hut octree when state.useOctree is enabled, otherwise return null.
+// contract: IMPORTANT: Do NOT put `export` before `function buildOptionalKamadaOctree`. `Kamada3DState`, `OctreeCell`, `buildKamadaOctree` are in scope (do NOT import). Write ONLY `return state.useOctree ? buildKamadaOctree(state.positions, state.octreePoints, state.n) : null;`.
+export function buildOptionalKamadaOctree(state: Kamada3DState): OctreeCell | null {
+    return state.useOctree ? buildKamadaOctree(state.positions, state.octreePoints, state.n) : null;
+}
+
 // slate: nodes/Simulation/KamadaKawai3D/createKamadaKawai3D
 // intent: Create a 3D Kamada-Kawai force simulation handle over a Graph.
 // contract: Graph, Point, vec3, validateKamadaOptions, buildKamadaOctree, applyKamadaNodeStep, KamadaKawai3DOptions, KamadaKawai3DSimulation, KamadaScratch, OctreePoint, OctreeCell are in scope (do NOT import). Call opts = validateKamadaOptions(options). Read nodeIds = graph.get_node_ids_order(), n = nodeIds.length, adj = graph.get_adjacency(), idToIndex = new Map<number, number>() mapping nodeIds[i] -> i. Allocate positions = new Float32Array(n * 3); for i = 0..n-1 assign positions[i*3] = Math.random() * opts.simulationBound; positions[i*3+1] = Math.random() * opts.simulationBound; positions[i*3+2] = Math.random() * opts.simulationBound; (exact order). Allocate scratch: KamadaScratch with vec3.create() for force, diff, neighborAvg, posI, posJ. Compute useOctree = opts.useOctree && n >= opts.octreeThreshold; octreePoints: OctreePoint[] = useOctree ? Array.from({ length: n }, (_, i) => ({ x: 0, y: 0, z: 0, index: i })) : []. Implement step(_deltaTime: number): void looping iter = 0..Math.max(1, opts.iterationsPerStep)-1, building octree = useOctree ? buildKamadaOctree(positions, octreePoints, n) : null, and calling applyKamadaNodeStep(i, n, positions, nodeIds, adj, idToIndex, opts, scratch, useOctree, octree) for i = 0..n-1. Implement getPositions() returning positions and getPositionMap() building Map<number, Point>. Return { step, getPositions, getPositionMap }.
 export function createKamadaKawai3D(graph: Graph, options: KamadaKawai3DOptions = {}): KamadaKawai3DSimulation {
-    const opts = validateKamadaOptions(options);
+    return createKamadaKawai3DFlow(graph, options, stepKamada3DPass);
+}
+
+// slate: nodes/Simulation/KamadaKawai3D/initKamada3DState
+// intent: Allocate initial random 3D positions, scratch vectors, index map, and optional octree point pool for KamadaKawai3D.
+// contract: IMPORTANT: Do NOT put `export` before `function initKamada3DState`. `Graph`, `vec3`, `KamadaKawai3DOptions`, `KamadaScratch`, `OctreePoint`, `Kamada3DState` are in scope (do NOT import). Read `nodeIds = graph.get_node_ids_order()`, `n = nodeIds.length`, `adj = graph.get_adjacency()`, `idToIndex = new Map<number, number>()` mapping `nodeIds[i] -> i`. Allocate `positions = new Float32Array(n * 3)`; for `i = 0..n-1` assign `positions[i*3] = Math.random() * opts.simulationBound; positions[i*3+1] = Math.random() * opts.simulationBound; positions[i*3+2] = Math.random() * opts.simulationBound;` (exact order). Allocate `scratch: KamadaScratch = { force: vec3.create(), diff: vec3.create(), neighborAvg: vec3.create(), posI: vec3.create(), posJ: vec3.create() }`. Compute `useOctree = opts.useOctree && n >= opts.octreeThreshold;`, `octreePoints: OctreePoint[] = useOctree ? Array.from({ length: n }, (_, i) => ({ x: 0, y: 0, z: 0, index: i })) : []`. Return `{ opts, nodeIds, n, adj, idToIndex, positions, scratch, useOctree, octreePoints }`.
+export function initKamada3DState(graph: Graph, opts: Required<KamadaKawai3DOptions>): Kamada3DState {
     const nodeIds = graph.get_node_ids_order();
     const n = nodeIds.length;
     const adj = graph.get_adjacency();
     const idToIndex = new Map<number, number>();
-    for (let i = 0; i < n; i++) idToIndex.set(nodeIds[i], i);
+    for (let i = 0; i < n; i++) {
+        idToIndex.set(nodeIds[i], i);
+    }
 
     const positions = new Float32Array(n * 3);
     for (let i = 0; i < n; i++) {
@@ -138,30 +196,22 @@ export function createKamadaKawai3D(graph: Graph, options: KamadaKawai3DOptions 
         ? Array.from({ length: n }, (_, i) => ({ x: 0, y: 0, z: 0, index: i }))
         : [];
 
-    const step = (_deltaTime: number): void => {
-        for (let iter = 0; iter < Math.max(1, opts.iterationsPerStep); iter++) {
-            const octree = useOctree ? buildKamadaOctree(positions, octreePoints, n) : null;
-            for (let i = 0; i < n; i++) {
-                applyKamadaNodeStep(i, n, positions, nodeIds, adj, idToIndex, opts, scratch, useOctree, octree);
-            }
-        }
-    };
+    return { opts, nodeIds, n, adj, idToIndex, positions, scratch, useOctree, octreePoints };
+}
 
-    const getPositions = (): Float32Array => positions;
-
-    const getPositionMap = (): Map<number, Point> => {
-        const map = new Map<number, Point>();
-        for (let i = 0; i < n; i++) {
-            const id = nodeIds[i];
-            const x = positions[i * 3];
-            const y = positions[i * 3 + 1];
-            const z = positions[i * 3 + 2];
-            map.set(id, new Point(x, y, z));
-        }
-        return map;
-    };
-
-    return { step, getPositions, getPositionMap };
+// slate: nodes/Simulation/KamadaKawai3D/Kamada3DState
+// intent: Internal simulation state bundle for 3D Kamada-Kawai force layout.
+// contract: Internal interface referencing KamadaKawai3DOptions, KamadaScratch, and OctreePoint.
+export interface Kamada3DState {
+    opts: Required<KamadaKawai3DOptions>;
+    nodeIds: number[];
+    n: number;
+    adj: Map<number, number[]>;
+    idToIndex: Map<number, number>;
+    positions: Float32Array;
+    scratch: KamadaScratch;
+    useOctree: boolean;
+    octreePoints: OctreePoint[];
 }
 
 // slate: nodes/Simulation/KamadaKawai3D/KamadaKawai3DOptions
@@ -196,6 +246,15 @@ export interface KamadaScratch {
     neighborAvg: glMatrix.vec3;
     posI: glMatrix.vec3;
     posJ: glMatrix.vec3;
+}
+
+// slate: nodes/Simulation/KamadaKawai3D/stepAllKamada3DNodes
+// intent: Apply one Kamada-Kawai force step to every node in state.positions.
+// contract: IMPORTANT: Do NOT put `export` before `function stepAllKamada3DNodes`. `Kamada3DState`, `OctreeCell`, `applyKamadaNodeStep` are in scope (do NOT import). Loop `for (let i = 0; i < state.n; i++) { applyKamadaNodeStep(i, state.n, state.positions, state.nodeIds, state.adj, state.idToIndex, state.opts, state.scratch, state.useOctree, octree); }`. Zero extra branches.
+export function stepAllKamada3DNodes(state: Kamada3DState, octree: OctreeCell | null): void {
+    for (let i = 0; i < state.n; i++) {
+        applyKamadaNodeStep(i, state.n, state.positions, state.nodeIds, state.adj, state.idToIndex, state.opts, state.scratch, state.useOctree, octree);
+    }
 }
 
 // slate: nodes/Simulation/KamadaKawai3D/validateKamadaOptions

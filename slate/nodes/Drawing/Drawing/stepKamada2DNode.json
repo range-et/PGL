@@ -10,6 +10,9 @@
     "Core/_Node/_Node",
     "Core/Edge/Edge"
   ],
+  "uses": [
+    "HelperClasses/Utilities/calculateAverage"
+  ],
   "cases": [
     {
       "name": "step_2d_node",

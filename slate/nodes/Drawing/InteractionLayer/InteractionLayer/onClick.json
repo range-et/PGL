@@ -13,6 +13,10 @@
     "Drawing/InteractionLayer/InteractionLayer/pick",
     "Drawing/InteractionLayer/InteractionLayer/constructor"
   ],
+  "uses": [
+    "Drawing/InteractionLayer/buildEdgePickDetails",
+    "Drawing/InteractionLayer/buildNodePickDetails"
+  ],
   "cases": [
     {
       "name": "click_node",

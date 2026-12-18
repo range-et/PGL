@@ -1,0 +1,41 @@
+{
+  "slate": 3,
+  "name": "createEmptyGroup",
+  "language": "typescript",
+  "intent": "Create and return an empty Three.js Group.",
+  "contract": "IMPORTANT: Do NOT put `export` before `function createEmptyGroup`. `THREE` is already in scope (do NOT import). Write ONLY `return new THREE.Group();`. Zero extra branches.",
+  "cases": [
+    {
+      "name": "empty_group",
+      "code": "{ if (createEmptyGroup().children.length !== 0) throw new Error('expected empty group'); }"
+    }
+  ],
+  "check": [
+    "test('createEmptyGroup', () => {",
+    "    const group = createEmptyGroup();",
+    "    expect(group.children.length).toBe(0);",
+    "});"
+  ],
+  "verification": {
+    "nodeId": "Drawing/ThickLine/createEmptyGroup",
+    "state": "passed",
+    "timestamp": 1797556637219,
+    "sourceHash": "sha256:59b0b7ec2b64e8544a2ab247393ff651130794ffeac13e70382482fa283ca753",
+    "pydanticValid": true,
+    "testsPassed": 2,
+    "testsTotal": 2
+  },
+  "describedBy": "human",
+  "locked": false,
+  "imports": [
+    "import * as THREE from \"three\";"
+  ],
+  "extension": ".ts",
+  "modulePath": "Drawing/ThickLine.ts",
+  "exported": false,
+  "code": [
+    "function createEmptyGroup(): THREE.Group {",
+    "    return new THREE.Group();",
+    "}"
+  ]
+}

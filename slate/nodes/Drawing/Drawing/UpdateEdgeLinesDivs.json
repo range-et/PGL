@@ -11,6 +11,9 @@
     "Core/Edge/Edge",
     "HelperClasses/Point/Point"
   ],
+  "uses": [
+    "HelperClasses/GeometryHelpers/line_from_start_end_divisions"
+  ],
   "cases": [
     {
       "name": "update_edge_divs",

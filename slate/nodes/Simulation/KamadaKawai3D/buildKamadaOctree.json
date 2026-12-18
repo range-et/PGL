@@ -9,6 +9,9 @@
     "Simulation/Octree/OctreeCell",
     "Simulation/Octree/buildOctree"
   ],
+  "uses": [
+    "Simulation/Octree/buildOctree"
+  ],
   "cases": [
     {
       "name": "kamada_octree_build",

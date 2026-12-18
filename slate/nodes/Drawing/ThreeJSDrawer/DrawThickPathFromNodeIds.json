@@ -11,6 +11,9 @@
     "Drawing/ThickLine/createThickEdgesGroup",
     "Core/_Node/_Node"
   ],
+  "uses": [
+    "Drawing/ThickLine/createThickEdgesGroup"
+  ],
   "cases": [
     {
       "name": "thick_path",

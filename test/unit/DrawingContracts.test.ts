@@ -6,7 +6,7 @@ import Edge from '../../Src/Core/Edge';
 import Point from '../../Src/HelperClasses/Point';
 import Line from '../../Src/HelperClasses/Line';
 import Drawing from '../../Src/Drawing/Drawing';
-import Three from '../../Src/Drawing/ThreeJSDrawer';
+import Three, { renderModularityGroup } from '../../Src/Drawing/ThreeJSDrawer';
 import { buildMeshLineGeometry } from '../../Src/Drawing/MeshLineGeometry';
 
 beforeEach(() => vi.stubGlobal('document', { createElementNS: () => new EventTarget() }));
@@ -98,4 +98,7 @@ it('cylinders, paths, sampling and modularity groups preserve node membership', 
   const groups = await Three.AddInModularityBasedPointGroups(g, 'group');
   expect([...groups.nodeGroups.keys()]).toEqual([1]);
   expect([...attr(groups.nodeGroups.get(1)!, 'label').array]).toEqual([7, 12]);
+  const singleGroup = await renderModularityGroup(g, { modularity: 1, nodeIds: [7] });
+  expect(singleGroup.modularity).toBe(1);
+  expect([...attr(singleGroup.vertices, 'label').array]).toEqual([7]);
 });
