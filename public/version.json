@@ -1,0 +1,7 @@
+{
+  "monadVersion": "1.1.0",
+  "schemaVersion": 1,
+  "minCompatibleVersion": "1.0.0",
+  "manifestUrl": "https://range-et.github.io/monad_system/version.json",
+  "releaseUrl": "https://github.com/range-et/monad_system/releases"
+}

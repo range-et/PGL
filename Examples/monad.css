@@ -1,5 +1,3 @@
-/* Vendored from https://github.com/range-et/monad_system (build/monad.css @ 062c705).
- * MIT License, Copyright (c) 2025 Indrajeet Haldar. Do not edit; re-copy to update. */
 /*
  * Monad System
  * Generated from colors.json — do not edit directly.
@@ -215,11 +213,9 @@ a:hover {
 code, pre {
   font-family: var(--font-mono);
   font-size: var(--type-sm);
-  background: var(--strata-layer-01);
-  border: 1px solid var(--strata-border-subtle);
 }
-code { padding: 1px 5px; }
-pre  { padding: var(--space-2); overflow-x: auto; border-left: 2px solid var(--strata-text-primary); }
+code { color: var(--strata-text-primary); }
+pre  { padding: var(--space-2); overflow-x: auto; background: var(--strata-layer-01); }
 
 ::selection {
   background: var(--strata-text-primary);
@@ -423,8 +419,6 @@ pre  { padding: var(--space-2); overflow-x: auto; border-left: 2px solid var(--s
   background: var(--strata-layer-01);
   color: var(--strata-text-primary);
   font-weight: 500;
-  border-left: 2px solid var(--strata-text-primary);
-  padding-left: calc(var(--space-2) - 2px);
 }
 
 .monad-content {
@@ -652,6 +646,14 @@ pre  { padding: var(--space-2); overflow-x: auto; border-left: 2px solid var(--s
 .atomos-card--interactive { cursor: pointer; transition: border-color var(--threshold-fast), background var(--threshold-fast); }
 .atomos-card--interactive:hover { border-color: var(--strata-text-primary); background: var(--strata-layer-02); }
 .atomos-card--flat { background: var(--strata-bg); border-color: var(--strata-border-subtle); }
+/* Never nest boxed cards inside cards — flatten nested containers to open rules. */
+.atomos-card .atomos-card {
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--strata-border-subtle);
+  padding: var(--space-2) 0 0;
+}
+.atomos-card .atomos-table-wrap { border-bottom: 0; }
 
 .atomos-card__header {
   display: flex;
@@ -675,8 +677,7 @@ pre  { padding: var(--space-2); overflow-x: auto; border-left: 2px solid var(--s
 .atomos-tile:hover  { background: var(--strata-layer-02); border-color: var(--strata-text-primary); text-decoration: none; }
 .atomos-tile.active {
   background: var(--strata-layer-02);
-  border-left: 2px solid var(--strata-text-primary);
-  padding-left: calc(var(--space-3) - 2px);
+  border-color: var(--strata-text-primary);
 }
 
 /* Stat readout — nominal metrics stay monochrome; warning/error fire by exception */
@@ -742,29 +743,43 @@ pre  { padding: var(--space-2); overflow-x: auto; border-left: 2px solid var(--s
 }
 
 /* =========================================================================
-   ATOMOS — TAGS & BADGES  (crisp hairline rectangles, zero pastel washes)
+   ATOMOS — TAGS & BADGES  (square pip + plain text, solid red for errors)
    ========================================================================= */
 .atomos-tag {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 1px 6px;
+  gap: 6px;
+  padding: 0;
   font-size: var(--type-xs);
   font-weight: 500;
   font-family: var(--font-sans);
   font-variant-numeric: tabular-nums;
   background: transparent;
   color: var(--strata-text-secondary);
-  border: 1px solid var(--strata-border);
   white-space: nowrap;
 }
-.atomos-tag--neutral { background: transparent; color: var(--strata-text-secondary); border-color: var(--strata-border); }
-.atomos-tag--info    { background: transparent; color: var(--strata-info-text);    border-color: var(--strata-info-text); }
-.atomos-tag--start   { background: transparent; color: var(--strata-start-text);   border-color: var(--strata-start-text); }
-.atomos-tag--success { background: transparent; color: var(--strata-success-text); border-color: var(--strata-success-text); }
-.atomos-tag--warning { background: transparent; color: var(--strata-warning-text); border-color: var(--strata-warning-text); }
-.atomos-tag--end     { background: transparent; color: var(--strata-end-text);     border-color: var(--strata-end-text); }
-.atomos-tag--error   { background: var(--strata-error); color: var(--strata-on-error); border-color: var(--strata-error); font-weight: 600; }
+.atomos-tag::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  background: var(--strata-border);
+}
+.atomos-tag--neutral         { color: var(--strata-text-secondary); }
+.atomos-tag--neutral::before { display: none; }
+.atomos-tag--info            { color: var(--strata-info-text); }
+.atomos-tag--info::before    { background: var(--strata-info); }
+.atomos-tag--start           { color: var(--strata-start-text); }
+.atomos-tag--start::before   { background: var(--strata-start); }
+.atomos-tag--success         { color: var(--strata-success-text); }
+.atomos-tag--success::before { background: var(--strata-success); }
+.atomos-tag--warning         { color: var(--strata-warning-text); }
+.atomos-tag--warning::before { background: var(--strata-warning); }
+.atomos-tag--end             { color: var(--strata-end-text); }
+.atomos-tag--end::before     { background: var(--strata-end); }
+.atomos-tag--error           { padding: 1px 6px; background: var(--strata-error); color: var(--strata-on-error); font-weight: 600; }
+.atomos-tag--error::before   { display: none; }
 
 .atomos-badge {
   display: inline-flex;
@@ -783,16 +798,16 @@ pre  { padding: var(--space-2); overflow-x: auto; border-left: 2px solid var(--s
 .atomos-badge--error { background: var(--strata-error); color: var(--strata-on-error); }
 
 /* =========================================================================
-   ATOMOS — NOTICES  (peripheral technical status, clean surface + rule)
+   ATOMOS — NOTICES  (quiet horizontal-rule strip for inline status)
    ========================================================================= */
 .atomos-notice {
   display: flex;
   align-items: flex-start;
   gap: var(--space-2);
-  padding: var(--space-15) var(--space-2);
-  background: var(--strata-layer-01);
-  border: 1px solid var(--strata-border);
-  border-left: 3px solid var(--strata-text-primary);
+  padding: var(--space-15) 0;
+  background: transparent;
+  border-top: 1px solid var(--strata-border);
+  border-bottom: 1px solid var(--strata-border-subtle);
   font-size: var(--type-sm);
 }
 .atomos-notice__icon  { flex-shrink: 0; margin-top: 1px; font-family: var(--font-mono); font-size: var(--type-xs); color: var(--strata-text-secondary); }
@@ -806,13 +821,9 @@ pre  { padding: var(--space-2); overflow-x: auto; border-left: 2px solid var(--s
 }
 .atomos-notice__close:hover { color: var(--strata-text-primary); }
 
-.atomos-notice--info    { border-left-color: var(--strata-info); }
 .atomos-notice--info .atomos-notice__icon    { color: var(--strata-info-text); }
-.atomos-notice--success { border-left-color: var(--strata-success); }
 .atomos-notice--success .atomos-notice__icon { color: var(--strata-success-text); }
-.atomos-notice--warning { border-left-color: var(--strata-warning); }
 .atomos-notice--warning .atomos-notice__icon { color: var(--strata-warning-text); }
-.atomos-notice--error   { border-left-color: var(--strata-error); }
 .atomos-notice--error .atomos-notice__icon   { color: var(--strata-error-text); }
 
 /* =========================================================================
@@ -924,7 +935,6 @@ pre  { padding: var(--space-2); overflow-x: auto; border-left: 2px solid var(--s
 .atomos-input::placeholder, .atomos-textarea::placeholder { color: var(--strata-text-disabled); }
 .atomos-input:focus, .atomos-select:focus, .atomos-textarea:focus {
   border-color: var(--strata-text-primary);
-  box-shadow: inset 2px 0 0 var(--strata-text-primary);
 }
 .atomos-input:disabled {
   opacity: 0.45;
@@ -932,7 +942,7 @@ pre  { padding: var(--space-2); overflow-x: auto; border-left: 2px solid var(--s
   background: var(--strata-layer-02);
 }
 .atomos-input--error { border-color: var(--strata-error); }
-.atomos-input--error:focus { border-color: var(--strata-error); box-shadow: inset 2px 0 0 var(--strata-error); }
+.atomos-input--error:focus { border-color: var(--strata-error); }
 
 .atomos-helper { font-size: var(--type-xs); color: var(--strata-text-disabled); font-family: var(--font-mono); }
 .atomos-helper--error { color: var(--strata-error-text); }

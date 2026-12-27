@@ -1,5 +1,3 @@
-/* Vendored from https://github.com/range-et/monad_system (build/monad.js @ 062c705).
- * MIT License, Copyright (c) 2025 Indrajeet Haldar. Do not edit; re-copy to update. */
 /**
  * Monad System — Runtime
  * Generated from the Monad System build. Do not edit directly.
